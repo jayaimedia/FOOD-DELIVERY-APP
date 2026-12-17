@@ -1,10 +1,11 @@
 # Changelog
 
 ## Unreleased
-- Home opens with a large seaside picture, an "Explore" tab and page links, in place of the sliding banner
-  (not live). The store menu now sits above the dish pictures, so it shows as soon as a store opens.
-- Colours changed from black and gold to a light sea palette: sea mist, white and lagoon teal (not live).
-- Cart restyled: larger pictures, hairline rows and a total that stays in reach on phones (not live).
+
+## 2026-12-17 (tenth release, live)
+- Home opens with a large seaside picture, an "Explore" tab and page links, in place of the sliding banner. The store menu now sits above the dish pictures, so it shows as soon as a store opens.
+- Colours changed from black and gold to a light sea palette: sea mist, white and lagoon teal.
+- Cart restyled: larger pictures, hairline rows and a total that stays in reach on phones.
 
 ## 2026-12-17 (ninth release, live)
 - Sign in with a phone number or email. "Continue with Google" for customers, off until a client ID is saved in
