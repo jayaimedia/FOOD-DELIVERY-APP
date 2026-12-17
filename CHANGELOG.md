@@ -1,8 +1,10 @@
 # Changelog
 
 ## Unreleased
+
+## 2026-12-17 (eleventh release, live)
 - Checkout restyled, with "Place order" always in reach on phones. Fixes the delivery/pickup switch, where the
-  chosen option was barely marked (not live).
+  chosen option was barely marked.
 
 ## 2026-12-17 (tenth release, live)
 - Home opens with a large seaside picture, an "Explore" tab and page links, in place of the sliding banner. The store menu now sits above the dish pictures, so it shows as soon as a store opens.
