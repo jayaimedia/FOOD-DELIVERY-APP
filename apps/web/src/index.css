@@ -4,7 +4,7 @@
   --accent-ink: color-mix(in srgb, var(--brand) 72%, var(--text));
   --tint: color-mix(in srgb, var(--brand) 10%, var(--surface));
   --shadow: none;
-  --shadow-lift: 0 24px 48px -24px rgb(0 0 0 / .8);
+  --shadow-lift: 0 20px 40px -22px rgb(13 43 54 / .35);
   --top: 4rem;
   font-family: var(--font-body);
   color: var(--text);

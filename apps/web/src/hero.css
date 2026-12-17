@@ -1,0 +1,36 @@
+/* Opening section: a rounded picture with a tab cut into its lower left corner. */
+.shore-hero { position: relative; margin-bottom: var(--space-4); }
+.shore-frame { position: relative; overflow: hidden; height: clamp(23rem, 68vh, 38rem); border-radius: 2.5rem; isolation: isolate; }
+.shore { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.shore .boat { animation: bob calc(5s * var(--motion)) ease-in-out infinite; }
+.shore .wave { animation: drift calc(9s * var(--motion)) linear infinite; }
+@keyframes bob { 50% { transform: translateY(7px); } }
+@keyframes drift { to { transform: translateX(-60px); } }
+
+.shore-copy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); max-width: 30rem; padding: var(--space-6); color: #0d2b36; }
+.shore-copy small { font-size: var(--fs-caption); font-weight: 700; letter-spacing: var(--tracking-caps); text-transform: uppercase; }
+.shore-copy b { text-shadow: 0 0 14px #eaf7f5, 0 0 4px #eaf7f5; font-family: var(--font-display); font-size: var(--fs-hero); font-weight: 600; line-height: var(--leading-tight); text-wrap: balance; }
+.shore-action { min-height: var(--touch); padding: 0 var(--space-5); border: 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--brand-contrast); font-weight: 700; }
+
+.shore-links { position: absolute; top: 50%; right: var(--space-4); display: flex; flex-direction: column; align-items: flex-end; padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: rgb(255 255 255 / .82); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); transform: translateY(-50%); }
+.shore-links a { display: inline-flex; align-items: center; min-height: 40px; color: #0d2b36; font-size: var(--fs-small); font-weight: 600; text-decoration: none; }
+.shore-links a:hover { text-decoration: underline; }
+.shore-next { position: absolute; right: var(--space-5); bottom: var(--space-5); width: var(--touch); height: var(--touch); border: 0; border-radius: 50%; background: rgb(255 255 255 / .85); color: #0d2b36; font-size: 1.25rem; }
+
+/* the tab: page colour, rounded, with the two inward curves that make it look cut out */
+.shore-explore { position: absolute; left: 0; bottom: 0; display: flex; align-items: center; gap: var(--space-4); min-height: 4rem; padding: 0 var(--space-6) 0 var(--space-4); border: 0; border-radius: 0 2rem 0 0; background: var(--bg); color: var(--text); font-family: var(--font-display); font-size: var(--fs-section); }
+.shore-explore::before, .shore-explore::after { content: ''; position: absolute; width: 2rem; height: 2rem; background: radial-gradient(circle at 100% 0, transparent 2rem, var(--bg) calc(2rem + .5px)); pointer-events: none; }
+.shore-explore::before { left: 0; bottom: 100%; }
+.shore-explore::after { left: 100%; bottom: 0; }
+.shore-explore span { transition: transform var(--dur) var(--ease); }
+.shore-explore:hover span { transform: translateX(.35rem); }
+
+@media (max-width: 800px) {
+  .shore-frame { height: 24rem; border-radius: 2rem; }
+  .shore-copy { padding: var(--space-5); max-width: 17rem; }
+  .shore-copy b { font-size: var(--fs-page); }
+  /* the footer carries every link; only the two invitations stay on the picture */
+  .shore-links { top: auto; bottom: 5rem; right: var(--space-3); transform: none; padding: var(--space-1) var(--space-3); }
+  .shore-links a:nth-child(n+3) { display: none; }
+  .shore-next { right: var(--space-3); bottom: var(--space-3); }
+}

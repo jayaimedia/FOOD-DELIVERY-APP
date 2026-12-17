@@ -10,7 +10,8 @@ import { Info, Footer, infoFromHash } from './Info'
 import { Cuisines, DishSheet, Profile } from './Shop'
 import Bell from './Bell'
 import { stopAlerts } from './Notify'
-import { Slider, SideMenu, Rail } from './Premium'
+import { SideMenu, Rail } from './Premium'
+import Hero from './Hero'
 import { Logo } from './Logo'
 import { Photos } from './Photos'
 import { api, session, money, errorText, type Auth } from './api'
@@ -284,10 +285,10 @@ function App() {
           <input type="search" value={search} onChange={e => { setSearch(e.target.value); if (!e.target.value && searched) loadMerchants() }} placeholder="Search stores" aria-label="Search stores by name" enterKeyHint="search" />
           <button className="primary" type="submit">Search</button>
         </form>
-        {!searched && <Slider slides={[
-          { kicker: brand.appName, title: brand.tagline, action: 'Order food', art: 'biryani', onClick: () => { setKind('Food'); setCuisine('') } },
-          { kicker: 'Groceries', title: 'Daily needs from shops in your town', action: 'Shop groceries', art: 'grocery basket', onClick: () => { setKind('Grocery'); setCuisine('') } },
-          { kicker: 'Work with us', title: `Bring ${brand.appName} to your town`, action: 'Franchise enquiry', art: 'juice', onClick: () => { location.hash = 'franchise' } },
+        {!searched && <Hero slides={[
+          { kicker: brand.appName, title: brand.tagline, action: 'Order food', onClick: () => { setKind('Food'); setCuisine('') } },
+          { kicker: 'Groceries', title: 'Daily needs from shops in your town', action: 'Shop groceries', onClick: () => { setKind('Grocery'); setCuisine('') } },
+          { kicker: 'Work with us', title: `Bring ${brand.appName} to your town`, action: 'Franchise enquiry', onClick: () => { location.hash = 'franchise' } },
         ]} />}
         <div className="segmented kinds" role="group" aria-label="Show">
           <i style={{ transform: `translateX(${KINDS.indexOf(kind) * 100}%)` }} />
@@ -338,12 +339,6 @@ function App() {
           <Icon name="alert" /><span>Your cart has items from <b>{cartStore.name}</b>. One order can come from one store.</span>
           <span><button className="chip" onClick={openCart}>View cart</button><button className="chip" onClick={emptyCart}>Clear cart</button></span>
         </div>}
-        {!selectedCategory && !menuLoading && menu.length > 2 && <Rail key={merchant.id} label={`Dishes from ${merchant.name}`}>
-          {menu.slice(0, 10).map((item, i) => <button key={item.id} type="button" style={{ '--i': Math.min(i, 5) } as React.CSSProperties} onClick={() => setDish(item)}>
-            <Thumb className="rail-image" src={item.imageUrl} name={item.name} />
-            <span className="overlay"><b>{item.name}</b><small>{money(item.price)}{item.ratingCount ? ` · ★ ${item.rating!.toFixed(1)} (${item.ratingCount})` : ''}</small></span>
-          </button>)}
-        </Rail>}
         <div ref={menuTop} className="anchor" />
         {!!merchant.categories?.length && <nav className="category-bar" aria-label="Menu categories">
           {[{ id: '', name: 'All items' }, ...merchant.categories].map(category => <button key={category.id} className="category" aria-pressed={selectedCategory === category.id}
@@ -361,6 +356,12 @@ function App() {
               onChange={quantity => inCart && updateQuantity(inCart, quantity)} onOpen={() => setDish(product)} />
           })}</div>}
         <LoadMore show={!menuLoading && !menuError && moreMenu} onClick={() => loadMenu(merchant.id, selectedCategory, false, menuPages + 1)} />
+        {!selectedCategory && !menuLoading && menu.length > 2 && <Rail key={merchant.id} label={`Dishes from ${merchant.name}`}>
+          {menu.slice(0, 10).map((item, i) => <button key={item.id} type="button" style={{ '--i': Math.min(i, 5) } as React.CSSProperties} onClick={() => setDish(item)}>
+            <Thumb className="rail-image" src={item.imageUrl} name={item.name} />
+            <span className="overlay"><b>{item.name}</b><small>{money(item.price)}{item.ratingCount ? ` · ★ ${item.rating!.toFixed(1)} (${item.ratingCount})` : ''}</small></span>
+          </button>)}
+        </Rail>}
       </main>}
 
       {screen === 'cart' && <CartView cart={cart} busy={pending} onBack={() => go('home')} onChange={updateQuantity} onClear={emptyCart} onCheckout={() => go('checkout')} />}

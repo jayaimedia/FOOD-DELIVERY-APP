@@ -11,7 +11,7 @@ type Config = Brand & {
 
 const defaults: Config = {
   appName: 'OORILO', tagline: 'Your Town. Everything Delivered.', city: 'Bapatla, Andhra Pradesh', logoDataUrl: null,
-  colors: { brand: '#d4af37', brandContrast: '#14120b', bg: '#0b0b0c', surface: '#141416', text: '#f4f1ea' },
+  colors: { brand: '#0e6e78', brandContrast: '#ffffff', bg: '#f2f8f8', surface: '#ffffff', text: '#0d2b36' },
   fontBody: 'Plus Jakarta Sans', fontDisplay: 'Fraunces', fontScale: 1, radius: 16, motion: 'full',
 }
 const KEY = 'oorilo-brand'
@@ -48,8 +48,8 @@ function stylesheet(c: Config) {
   const vars = {
     brand: colors.brand, 'brand-contrast': colors.brandContrast, bg: colors.bg, surface: colors.surface, text: colors.text,
     muted: readable(mix(colors.text, colors.bg, 0.4), colors),
-    border: mix(colors.surface, colors.text, 0.09),
-    success: readable('#8fb59a', colors), warning: readable('#d5a865', colors), danger: readable('#e08b8b', colors),
+    border: mix(colors.surface, colors.text, 0.13),
+    success: readable('#2c7250', colors), warning: readable('#8a5810', colors), danger: readable('#a92f45', colors),
     radius: `${c.radius}px`,
     'font-body': family(c.fontBody), 'font-display': family(c.fontDisplay),
     'font-scale': c.fontScale,

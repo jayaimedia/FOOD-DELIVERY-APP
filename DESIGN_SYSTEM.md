@@ -1,21 +1,22 @@
-# OORILO design system: "quiet luxury" (Obsidian)
+# OORILO design system: "coastal boutique" (sea palette)
 
-Near-black surfaces, hairlines instead of shadows, one champagne-gold accent, editorial titles. Dark was chosen
-because the gold is readable on it and not on a light background.
+Light sea-mist surfaces, white cards, deep-water ink and one lagoon-teal accent, for towns by the sea. Light is
+also easier to read outdoors than a dark theme.
 
 ## Colour
 | Token | Value | Use |
 |---|---|---|
-| `--bg` | `#0b0b0c` obsidian | page |
-| `--surface` | `#141416` charcoal | cards, bars, sheets |
-| `--text` | `#f4f1ea` alabaster | text |
-| `--muted` | `#a29d93` | secondary text |
-| `--border` | white 8% | 1px hairline around every surface |
-| `--brand` / `--accent` | `#d4af37` champagne gold | the one accent: main action, current tab, key figures |
-| `--brand-contrast` | `#14120b` | text on gold (never white on gold) |
-| `--success` `--warning` `--danger` | `#8fb59a` `#d5a865` `#e08b8b` | states only, muted, always with words or an icon |
+| `--bg` | `#f2f8f8` sea mist | page |
+| `--surface` | `#ffffff` foam | cards, bars, sheets |
+| `--text` | `#0d2b36` deep water | text |
+| `--muted` | `#53707a` | secondary text |
+| `--border` | `#d5e7e7` | 1px hairline around every surface |
+| `--brand` / `--accent` | `#0e6e78` lagoon teal | the one accent: main action, current tab, key figures |
+| `--brand-contrast` | `#ffffff` | text on the accent |
+| `--secondary` `--sky` `--offer` | `#135572` `#c4eae7` `#f2d59c` | banners, text on banners, sand highlight (dark text only) |
+| `--success` `--warning` `--danger` | `#2c7250` `#8a5810` `#a92f45` | states only, always with words or an icon |
 
-No loud red, orange or neon green. The admin's Appearance page can still override colours, fonts and corner size.
+No black surfaces. The admin's Appearance page can still override colours, fonts and corner size.
 
 ## Type
 - **Fraunces** 600 for page, section, store and dish titles.

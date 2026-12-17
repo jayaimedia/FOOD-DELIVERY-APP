@@ -189,9 +189,9 @@ footer.site-footer span:first-child { color: inherit; font-weight: 400; }
 /* home */
 .has-nav .home-search { min-height: 3.75rem; padding-left: var(--space-5); border-radius: var(--radius-pill); box-shadow: var(--shadow); }
 .has-nav .slides { border-radius: var(--radius-lg); }
-.slide.s0 { background: linear-gradient(125deg, #141416, color-mix(in srgb, var(--brand) 22%, #141416)); }
-.slide.s1 { background: linear-gradient(125deg, #141416, #26302a); }
-.slide.s2 { background: linear-gradient(125deg, #141416, #2e2a22); }
+.slide.s0 { background: linear-gradient(125deg, #0a2f3d, color-mix(in srgb, var(--brand) 85%, #0a2f3d)); }
+.slide.s1 { background: linear-gradient(125deg, #0b3a34, #1d6b57); }
+.slide.s2 { background: linear-gradient(125deg, #0a2f3d, var(--secondary)); }
 .has-nav .slide { min-height: 13.5rem; }
 .has-nav .slide-text small { letter-spacing: var(--tracking-caps); color: var(--sky); }
 .has-nav .slide-text b { font-weight: 600; letter-spacing: var(--tracking-display); }
@@ -234,11 +234,11 @@ footer.site-footer span:first-child { color: inherit; font-weight: 400; }
 /* ---------- town boutique: store and menu ---------- */
 .has-nav .rail .overlay { background: var(--scrim); color: #fff; }
 .has-nav .store-head { overflow: visible; background: none; box-shadow: none; }
-.has-nav .store-cover { height: clamp(17rem, 44vw, 22rem); border-radius: var(--radius-lg); }
-.has-nav .store-info { margin: -3.5rem var(--space-3) 0; padding: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); box-shadow: var(--shadow-lift); text-align: center; }
-.has-nav .store-info h1 { font-size: var(--fs-hero); line-height: var(--leading-tight); margin: var(--space-1) 0 var(--space-2); }
+.has-nav .store-cover { height: clamp(10rem, 24vw, 15rem); border-radius: var(--radius-lg); }
+.has-nav .store-info { margin: -2.5rem var(--space-3) 0; padding: var(--space-3) var(--space-4) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); box-shadow: var(--shadow-lift); text-align: center; }
+.has-nav .store-info h1 { font-size: var(--fs-page); line-height: var(--leading-tight); margin: var(--space-1) 0 var(--space-2); }
 .has-nav .store-info .badge { background: none; font-size: var(--fs-caption); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
-.has-nav .store-info .meta { justify-content: center; gap: var(--space-2); margin-top: var(--space-4); }
+.has-nav .store-info .meta { justify-content: center; gap: var(--space-2); margin-top: var(--space-2); }
 .has-nav .store-info .meta > * { min-height: 2rem; padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-pill); background: none; color: var(--text); font-size: var(--fs-caption); font-weight: 600; }
 .has-nav .store-head + .carousel, .has-nav .conflict + .carousel { margin-top: var(--space-6); }
 
@@ -280,3 +280,24 @@ footer.site-footer span:first-child { color: inherit; font-weight: 400; }
 }
 /* over bright pictures and text, frost needs more body to stay readable */
 .has-nav .store-info, .has-nav .cart-bar { background: color-mix(in srgb, var(--surface) 92%, transparent); }
+
+/* ---------- town boutique: cart ---------- */
+.has-nav .cart-store { padding-bottom: var(--space-2); border-bottom: 1px solid var(--border); }
+.has-nav .cart-store .muted { font-size: var(--fs-caption); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
+.has-nav .cart-store b { display: block; margin-top: var(--space-1); color: var(--text); font-family: var(--font-display); font-size: var(--fs-section); letter-spacing: 0; text-transform: none; }
+.has-nav .cart-item { gap: var(--space-4); margin: 0; padding: var(--space-4) 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
+.has-nav .cart-thumb { width: 5.5rem; height: 5.5rem; border-radius: var(--radius); }
+.has-nav .cart-item-info h3 { margin-bottom: var(--space-2); font-family: var(--font-display); font-size: var(--fs-card); line-height: var(--leading-tight); }
+.has-nav .cart-item-info b { color: var(--accent-ink); font-size: var(--fs-body); font-variant-numeric: tabular-nums; }
+.has-nav .cart-item .stepper { width: 6.75rem; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); border-radius: var(--radius-pill); background: none; color: var(--accent-ink); }
+.has-nav .split:has(.cart-item) > aside.panel { padding: var(--space-5); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-lift); }
+.has-nav .split:has(.cart-item) .line:first-child { font-family: var(--font-display); font-size: var(--fs-section); }
+.has-nav .split:has(.cart-item) .line:first-child span:last-child { font-variant-numeric: tabular-nums; }
+.has-nav .split:has(.cart-item) > aside.panel > .primary { min-height: 3.25rem; }
+@media (max-width: 800px) {
+  /* the total and the way forward stay in reach while the list scrolls */
+  .has-nav .split:has(.cart-item) > aside.panel { position: sticky; top: auto; bottom: calc(5.75rem + env(safe-area-inset-bottom)); z-index: 6; margin: 0; }
+}
+
+/* the dish pictures come after the menu, so the menu is on the first screen */
+.has-nav .product-grid + * + .carousel, .has-nav .product-grid + .carousel { margin-top: var(--space-6); }
