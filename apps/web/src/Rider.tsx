@@ -95,7 +95,7 @@ export default function Rider() {
   return <main className="ops">
     <div className="ops-wrap ops-narrow">
       <header className="ops-head">
-        <div><p className="ops-kicker">Rider</p><h1>{me.isOnline ? 'You are online' : 'You are offline'}</h1></div>
+        <div><p className="ops-kicker">Rider</p><h1>{me.isOnline ? 'You are online' : mine?.length ? 'Delivery in progress' : 'You are offline'}</h1></div>
         <button className="ops-switch" role="switch" aria-checked={me.isOnline} disabled={busy === 'online'} onClick={() => run('online', () => send('PATCH', '/rider/online', { isOnline: !me.isOnline }))}>
           <span className="ops-knob" aria-hidden="true" /><span>{me.isOnline ? 'Online' : 'Offline'}</span>
         </button>

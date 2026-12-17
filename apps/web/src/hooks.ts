@@ -18,3 +18,18 @@ export function usePolling(load: () => Promise<void>) {
   }
   return { error, act }
 }
+
+/** A section tab that the phone's Back button understands. */
+export function useHistoryTab<T extends string>(initial: T): [T, (next: T) => void] {
+  const [tab, setTab] = useState<T>(initial)
+  useEffect(() => {
+    const back = (event: PopStateEvent) => setTab((event.state?.tab as T) || initial)
+    window.addEventListener('popstate', back)
+    return () => window.removeEventListener('popstate', back)
+  }, [initial])
+  return [tab, next => {
+    if (next === tab) return
+    window.history.pushState({ ...window.history.state, tab: next }, '')
+    setTab(next)
+  }]
+}

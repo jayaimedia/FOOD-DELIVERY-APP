@@ -185,6 +185,7 @@ model Product {
   name          String
   description   String?
   imageUrl      String?
+  moreImages    String?  // JSON list of extra photo links
   price         Float
   originalPrice Float?   // for discounts
   isVegetarian  Boolean  @default(false)

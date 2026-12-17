@@ -96,3 +96,46 @@ input:focus, select:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand
 .stats .card:nth-child(5) { animation-delay: calc(240ms * var(--motion)); }
 .login.card { animation: rise calc(var(--dur) * 2) var(--ease); box-shadow: 0 14px 34px color-mix(in srgb, var(--text) 13%, transparent); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- premium admin ---------- */
+#root { max-width: none; margin: 0; padding: 0; }
+.shell { display: grid; grid-template-columns: minmax(0, 1fr); }
+.shell > .topbar { grid-column: 1 / -1; position: sticky; top: 0; z-index: 5; justify-content: flex-start; padding: .625rem 1rem; background: var(--surface); border-bottom: 1px solid var(--border); }
+.topbar > button:last-child { margin-left: auto; }
+.shell > main { width: 100%; max-width: 76rem; margin: 0 auto; padding: 0 1rem 3rem; }
+.brandmark svg { width: 2.5rem; height: 2.5rem; flex: none; }
+.brandmark h1 { font-weight: 700; }
+.brandmark h1 em { font-style: normal; color: #c2560a; }
+.page-title { font-size: var(--fs-page); font-weight: 700; }
+h3 { font-size: var(--fs-card); margin: 1.5rem 0 .75rem; }
+.glyph { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.burger { display: grid; place-items: center; width: 44px; padding: 0; border: 0; background: none; }
+.side { position: fixed; inset: 0 auto 0 0; z-index: 20; display: flex; flex-direction: column; gap: .25rem; width: min(17rem, 82vw); padding: 1rem .75rem; overflow-y: auto; background: var(--surface); box-shadow: 0 14px 40px rgb(0 0 0 / .25); border-radius: 0 1.5rem 1.5rem 0; visibility: hidden; transform: translateX(-105%); transition: transform var(--dur) var(--ease), visibility var(--dur); }
+.side.open { visibility: visible; transform: none; }
+.side button { display: flex; align-items: center; gap: .75rem; min-height: 3rem; border: 0; background: none; text-align: left; }
+.side button[aria-current] { background: var(--brand); color: var(--brand-contrast); }
+.scrim { position: fixed; inset: 0; z-index: 19; background: rgb(9 18 32 / .5); }
+.card { border-radius: 1.25rem; }
+.stats { grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+button.stat { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; text-align: left; }
+.stat span { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 1rem; background: color-mix(in srgb, var(--brand) 10%, var(--surface)); color: var(--brand); }
+.stat b { font-family: var(--font-display); font-size: var(--fs-page); line-height: 1.2; }
+.attention { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; border-left: 4px solid #d9620f; }
+.find { margin-bottom: 1rem; max-width: 28rem; display: block; }
+.chip { display: inline-block; padding: .2rem .7rem; border-radius: 99px; background: color-mix(in srgb, var(--brand) 10%, var(--surface)); font-size: var(--fs-caption); font-weight: 600; text-transform: capitalize; }
+.chip.delivered { background: color-mix(in srgb, var(--success) 14%, var(--surface)); color: var(--success); }
+.chip.cancelled, .chip.refunded { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger); }
+@media (min-width: 60rem) {
+  .shell { grid-template-columns: 15rem minmax(0, 1fr); align-items: start; }
+  .burger, .scrim { display: none; }
+  .side { position: sticky; top: 4.5rem; z-index: 1; width: auto; height: calc(100dvh - 4.5rem); visibility: visible; transform: none; box-shadow: none; border-radius: 0; border-right: 1px solid var(--border); }
+  .table .row, .shell > main > .row { margin-bottom: .5rem; }
+}
+
+
+/* poster maker */
+.posters { display: grid; gap: 1rem; align-items: start; }
+.poster-form { display: flex; flex-direction: column; gap: .875rem; }
+.poster-view { display: grid; justify-items: center; min-width: 0; }
+.poster-view canvas { max-width: 100%; max-height: 80dvh; border-radius: 1.25rem; box-shadow: 0 14px 34px rgb(0 0 0 / .18); }
+@media (min-width: 70rem) { .posters { grid-template-columns: 22rem minmax(0, 1fr); } .poster-view { position: sticky; top: 5.5rem; } }

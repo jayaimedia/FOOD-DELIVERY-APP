@@ -490,10 +490,25 @@ export class MerchantService {
       this.fastify.prisma.product.count({ where }),
     ]);
 
+    // An item's stars are the ratings of delivered orders that contained it.
+    const reviews = await this.fastify.prisma.review.findMany({
+      where: { merchantId },
+      select: { rating: true, order: { select: { items: { select: { productId: true } } } } },
+    });
+    const stars = new Map<string, { sum: number; count: number }>();
+    for (const review of reviews) {
+      for (const productId of new Set(review.order.items.map(item => item.productId))) {
+        const entry = stars.get(productId) || { sum: 0, count: 0 };
+        stars.set(productId, { sum: entry.sum + review.rating, count: entry.count + 1 });
+      }
+    }
+
     // Parse allergens
     const parsedProducts = products.map(p => ({
       ...p,
       allergens: JSON.parse(p.allergens || '[]'),
+      rating: stars.has(p.id) ? stars.get(p.id)!.sum / stars.get(p.id)!.count : 0,
+      ratingCount: stars.get(p.id)?.count || 0,
     }));
 
     return {
@@ -538,6 +553,9 @@ export class MerchantService {
     }
 
     const updateData = { ...data };
+    if (updateData.moreImages) {
+      updateData.moreImages = JSON.stringify(updateData.moreImages);
+    }
     if (updateData.allergens) {
       updateData.allergens = JSON.stringify(updateData.allergens);
     }

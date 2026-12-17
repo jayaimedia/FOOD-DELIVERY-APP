@@ -5,21 +5,25 @@ import './ux.css'
 import { flushSync } from 'react-dom'
 import { LazyMotion, MotionConfig, AnimatePresence, domAnimation, m } from 'motion/react'
 import { pages, LoadMore } from './paging'
-import { HeroArt, Cuisines, DishSheet, Profile } from './Shop'
+import { Info, Footer, infoFromHash } from './Info'
+import { Cuisines, DishSheet, Profile } from './Shop'
+import { Slider, SideMenu, Rail } from './Premium'
+import { Logo } from './Logo'
+import { Photos } from './Photos'
 import { api, session, money, errorText, type Auth } from './api'
 import { useBrand } from './theme'
-import { Checkout, MyOrders, TrackOrder, Sheet, Thumb, Empty, Skeleton, Icon } from './Customer'
+import { Checkout, MyOrders, TrackOrder, Sheet, Thumb, Empty, Skeleton, Icon, Stars } from './Customer'
 import Partner from './Partner'
 import Rider from './Rider'
 
 type View = 'home' | 'merchant' | 'cart' | 'checkout' | 'order' | 'orders' | 'track' | 'profile'
 type Merchant = {
   id: string; name: string; description?: string; cuisineTypes?: string[]; rating?: number
-  deliveryFee?: number; minOrderAmount?: number; estimatedPrepTime?: number; imageUrl?: string
+  deliveryFee?: number; minOrderAmount?: number; estimatedPrepTime?: number; imageUrl?: string; reviewCount?: number
   distance?: number; opensAt?: string; closesAt?: string; logoUrl?: string; coverImageUrl?: string; isOpen?: boolean; address?: string; categories?: Category[]
 }
 type Category = { id: string; name: string }
-type Product = {
+type Product = { rating?: number; ratingCount?: number; moreImages?: string | null;
   id: string; name: string; description?: string; imageUrl?: string; price: number
   originalPrice?: number; isVegetarian?: boolean; isVegan?: boolean; isSpicy?: boolean
   prepTime?: number; category?: Category
@@ -49,6 +53,13 @@ function App() {
   const [moreStores, setMoreStores] = useState(false)
   const [menuPages, setMenuPages] = useState(1)
   const [moreMenu, setMoreMenu] = useState(false)
+  const [info, setInfo] = useState(infoFromHash)
+  const [menuOpen, setMenuOpen] = useState(false)
+  useEffect(() => {
+    const changed = () => { setInfo(infoFromHash()); window.scrollTo(0, 0) }
+    window.addEventListener('hashchange', changed)
+    return () => window.removeEventListener('hashchange', changed)
+  }, [])
   const [cart, setCart] = useState<Cart>({ items: [] })
   const [pending, setPending] = useState('')
   const [conflict, setConflict] = useState<Product | null>(null)
@@ -204,12 +215,22 @@ function App() {
     setVerifyOpen(false); signedIn(value)
   }
 
-  const brandMark = <>
-    {brand.logoDataUrl ? <img className="brand-logo" src={brand.logoDataUrl} alt="" /> : <span className="brand-mark" aria-hidden="true">{brand.appName.charAt(0)}</span>}
-    <span className="brand-name">{brand.appName}</span>
-  </>
+  // Which stores this customer has ordered from, newest orders first.
+  const [past, setPast] = useState<string[]>([])
+  useEffect(() => {
+    if (auth?.user.role !== 'CUSTOMER') return setPast([])
+    api<{ data: { merchantId?: string; merchant?: { id?: string } }[] }>('/orders?limit=30')
+      .then(result => setPast(result.data.flatMap(o => o.merchantId || o.merchant?.id || [])))
+      .catch(() => setPast([]))
+  }, [auth?.user.role, auth?.accessToken, order])
+  const brandMark = <Logo />
 
   const role = auth?.user.role
+  if (info) return <div className="app">
+    <header className="topbar"><a className="brand" href="#">{brandMark}</a></header>
+    <div className="content"><Info page={info} /></div>
+    <Footer />
+  </div>
   if (auth && role !== 'CUSTOMER') return <div className="app">
     <header className="topbar"><span className="brand">{brandMark}<span className="role-tag">{role === 'MERCHANT' ? 'Partner' : role === 'DRIVER' ? 'Rider' : 'Admin'}</span></span><div className="top-actions"><button className="ghost" onClick={signOut}>Sign out</button></div></header>
     {auth.user.status === 'PENDING_VERIFICATION'
@@ -226,12 +247,18 @@ function App() {
   const picked = cuisines.includes(cuisine) ? cuisine : ''
   const shown = picked ? ofKind.filter(store => store.cuisineTypes?.includes(picked)) : ofKind
   const menu = vegOnly ? products.filter(p => p.isVegetarian) : products
+  // Recommended: stores ordered from before, then ones with the same kind of food, then by rating and speed.
+  const liked = new Set(merchants.filter(store => past.includes(store.id)).flatMap(store => store.cuisineTypes || []))
+  const score = (store: Merchant) => (store.isOpen === false ? -100 : 0) + past.filter(id => id === store.id).length * 10
+    + (store.cuisineTypes?.some(c => liked.has(c)) ? 5 : 0) + (store.rating || 0) - (store.estimatedPrepTime || 30) / 100
+  const recommended = [...shown].sort((a, b) => score(b) - score(a)).slice(0, 6)
   const cartBar = count > 0 && (screen === 'home' || screen === 'merchant')
   const elsewhere = screen === 'merchant' && merchant && cartStore && cartStore.id !== merchant.id
 
   return <LazyMotion features={domAnimation} strict><MotionConfig reducedMotion="user"><div className={`app has-nav${cartBar ? ' has-bar' : ''}`}>
     <a className="skip" href="#content">Skip to content</a>
     <header className="topbar">
+      <button type="button" className="menu-button" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Icon name="menu" /></button>
       <button className="brand" onClick={goHome} aria-label={`${brand.appName} home`}>{brandMark}</button>
       <button type="button" className="location" onClick={() => setPlaceOpen(true)} aria-label={`Delivering to ${place?.name || brand.city}. Change location`}><Icon name="pin" /><span><small>Delivering to</small>{place?.name || brand.city}</span></button>
       <nav className="top-actions" aria-label="Account">
@@ -245,23 +272,38 @@ function App() {
       {auth?.user.status === 'PENDING_VERIFICATION' && <div className="page slim-top"><div className="notice">Verify your account to order. <button className="text-button" onClick={() => setVerifyOpen(true)}>Enter code</button></div></div>}
 
       {screen === 'home' && <main className="page">
-        <section className="hero">
-          <div>
-            <h1>{brand.tagline}</h1>
-            <p>Food and groceries from stores around {place && place.name !== 'My current location' ? place.name.split(',')[0] : place ? 'you' : brand.city.split(',')[0]}.</p>
-          </div>
-          <form className="search" role="search" onSubmit={e => { e.preventDefault(); loadMerchants(search.trim()) }}>
-            <Icon name="search" />
-            <input type="search" value={search} onChange={e => { setSearch(e.target.value); if (!e.target.value && searched) loadMerchants() }} placeholder="Search stores" aria-label="Search stores by name" enterKeyHint="search" />
-            <button className="primary" type="submit">Search</button>
-          </form>
-          <HeroArt />
-        </section>
+        <h1 className="visually-hidden">{brand.tagline}</h1>
+        <form className="search home-search" role="search" onSubmit={e => { e.preventDefault(); loadMerchants(search.trim()) }}>
+          <Icon name="search" />
+          <input type="search" value={search} onChange={e => { setSearch(e.target.value); if (!e.target.value && searched) loadMerchants() }} placeholder="Search stores" aria-label="Search stores by name" enterKeyHint="search" />
+          <button className="primary" type="submit">Search</button>
+        </form>
+        {!searched && <Slider slides={[
+          { kicker: brand.appName, title: brand.tagline, action: 'Order food', art: 'biryani', onClick: () => { setKind('Food'); setCuisine('') } },
+          { kicker: 'Groceries', title: 'Daily needs from shops in your town', action: 'Shop groceries', art: 'grocery basket', onClick: () => { setKind('Grocery'); setCuisine('') } },
+          { kicker: 'Work with us', title: `Bring ${brand.appName} to your town`, action: 'Franchise enquiry', art: 'juice', onClick: () => { location.hash = 'franchise' } },
+        ]} />}
         <div className="segmented kinds" role="group" aria-label="Show">
           <i style={{ transform: `translateX(${KINDS.indexOf(kind) * 100}%)` }} />
           {KINDS.map(k => <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>{k}</button>)}
         </div>
         <Cuisines names={cuisines} value={picked} onChange={setCuisine} />
+        {!searched && !loading && shown.length > 2 && <>
+          <div className="section-head"><h2>Recommended for you</h2></div>
+          <Rail label="Recommended for you">{recommended.map((item, i) =>
+            <button key={item.id} type="button" style={{ '--i': i } as React.CSSProperties} onClick={() => openMerchant(item)}>
+              <Thumb className="rail-image" src={item.coverImageUrl || item.imageUrl} name={`${item.name} ${item.cuisineTypes?.join(' ') || ''}`} />
+              <span className="overlay"><b>{item.name}</b><small>{item.reviewCount ? `★ ${item.rating!.toFixed(1)} (${item.reviewCount}) · ` : ''}{past.includes(item.id) ? 'You ordered here before' : item.cuisineTypes?.some(c => liked.has(c)) ? 'Like your past orders' : item.cuisineTypes?.join(' · ') || 'Local store'}</small></span>
+            </button>)}
+          </Rail>
+          <div className="section-head"><h2>Quickest to you</h2></div>
+          <Rail label="Quickest stores">{[...shown].sort((a, b) => Number(a.isOpen === false) - Number(b.isOpen === false) || (a.estimatedPrepTime || 30) - (b.estimatedPrepTime || 30)).slice(0, 6).map((item, i) =>
+            <button key={item.id} type="button" style={{ '--i': i } as React.CSSProperties} onClick={() => openMerchant(item)}>
+              <Thumb className="rail-image" src={item.coverImageUrl || item.imageUrl} name={`${item.name} ${item.cuisineTypes?.join(' ') || ''}`} />
+              <span className="overlay"><b>{item.name}</b><small>{item.reviewCount ? `★ ${item.rating!.toFixed(1)} (${item.reviewCount}) · ` : ''}{item.isOpen === false ? 'Closed now' : `${item.estimatedPrepTime || 30} min`} · {fee(item.deliveryFee)}</small></span>
+            </button>)}
+          </Rail>
+        </>}
         <div className="section-head">
           <h2>{searched ? `Results for “${searched}”` : place && kind === 'All' ? 'Stores near you' : kind === 'Grocery' ? 'Grocery stores' : kind === 'Food' ? 'Places to eat' : 'All stores'}</h2>
           {!loading && !homeError && <span className="muted" role="status">{shown.length} {shown.length === 1 ? 'place' : 'places'}</span>}
@@ -278,18 +320,24 @@ function App() {
       {screen === 'merchant' && merchant && <main className="page">
         <button className="back" onClick={() => go('home')}><Icon name="back" />All places</button>
         <section className="store-head">
-          <Thumb className="store-cover" src={merchant.coverImageUrl || merchant.imageUrl} name={merchant.name} />
+          <Thumb className="store-cover" src={merchant.coverImageUrl || merchant.imageUrl} name={`${merchant.name} ${merchant.cuisineTypes?.join(' ') || ''}`} />
           <div className="store-info">
             <p className={merchant.isOpen === false ? 'badge closed' : 'badge open'}>{merchant.isOpen === false ? 'Closed now' : 'Open now'}</p>
             <h1>{merchant.name}</h1>
             {merchant.description && <p>{merchant.description}</p>}
-            <p className="meta"><span><Icon name="star" />{merchant.rating ? merchant.rating.toFixed(1) : 'New'}</span><span><Icon name="clock" />{merchant.estimatedPrepTime || 30} min</span><span>{fee(merchant.deliveryFee)}</span>{!!merchant.minOrderAmount && <span>Min. {money(merchant.minOrderAmount)}</span>}</p>
+            <p className="meta"><Stars rating={merchant.rating} count={merchant.reviewCount} /><span><Icon name="clock" />{merchant.estimatedPrepTime || 30} min</span><span>{fee(merchant.deliveryFee)}</span>{!!merchant.minOrderAmount && <span>Min. {money(merchant.minOrderAmount)}</span>}</p>
           </div>
         </section>
         {elsewhere && <div className="notice conflict" role="status">
           <Icon name="alert" /><span>Your cart has items from <b>{cartStore.name}</b>. One order can come from one store.</span>
           <span><button className="chip" onClick={openCart}>View cart</button><button className="chip" onClick={emptyCart}>Clear cart</button></span>
         </div>}
+        {!selectedCategory && !menuLoading && menu.length > 2 && <Rail key={merchant.id} label={`Dishes from ${merchant.name}`}>
+          {menu.slice(0, 10).map((item, i) => <button key={item.id} type="button" style={{ '--i': Math.min(i, 5) } as React.CSSProperties} onClick={() => setDish(item)}>
+            <Thumb className="rail-image" src={item.imageUrl} name={item.name} />
+            <span className="overlay"><b>{item.name}</b><small>{money(item.price)}{item.ratingCount ? ` · ★ ${item.rating!.toFixed(1)} (${item.ratingCount})` : ''}</small></span>
+          </button>)}
+        </Rail>}
         <div ref={menuTop} className="anchor" />
         {!!merchant.categories?.length && <nav className="category-bar" aria-label="Menu categories">
           {[{ id: '', name: 'All items' }, ...merchant.categories].map(category => <button key={category.id} className="category" aria-pressed={selectedCategory === category.id}
@@ -333,7 +381,7 @@ function App() {
       }} />}
     </div>
 
-    <footer><span>{brand.appName}</span><span>{brand.tagline}</span></footer>
+    <Footer />
 
     <AnimatePresence>
       {cartBar && <m.div className="bar-holder" initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }}>
@@ -357,6 +405,13 @@ function App() {
       </div>}
     </div>
 
+    {menuOpen && <SideMenu title={auth?.user.firstName ? `Hi, ${auth.user.firstName}` : `Welcome to ${brand.appName}`} subtitle={brand.tagline} onClose={() => setMenuOpen(false)} items={[
+      { icon: 'home', label: 'Home', onClick: goHome },
+      { icon: 'pin', label: 'Change location', onClick: () => setPlaceOpen(true) },
+      { icon: 'receipt', label: 'My orders', onClick: openOrders },
+      { icon: 'bag', label: 'Cart', onClick: openCart },
+      { icon: 'user', label: auth ? 'Profile' : 'Sign in', onClick: openProfile },
+    ]} />}
     {conflict && <Sheet title="Start a new cart?" onClose={() => setConflict(null)}>
       <p>Your cart has items from <b>{cartStore?.name || 'another store'}</b>. To add <b>{conflict.name}</b> from <b>{merchant?.name}</b>, the current cart has to be cleared.</p>
       <button className="primary full" onClick={replaceCart} disabled={!!pending}>Clear cart and add</button>
@@ -379,12 +434,12 @@ function MerchantCard({ merchant, index, onClick }: { merchant: Merchant; index:
   const closed = merchant.isOpen === false
   return <button className={closed ? 'merchant-card is-closed' : 'merchant-card'} style={{ '--i': Math.min(index, 8) } as React.CSSProperties} onClick={onClick}>
     <span className="card-media">
-      <Thumb className="card-image" src={merchant.coverImageUrl || merchant.imageUrl} name={merchant.name} />
+      <Thumb className="card-image" src={merchant.coverImageUrl || merchant.imageUrl} name={`${merchant.name} ${merchant.cuisineTypes?.join(' ') || ''}`} />
       <span className={closed ? 'badge closed' : 'badge open'}>{closed ? 'Closed' : 'Open now'}{closed && merchant.opensAt && merchant.closesAt ? ` · hours ${merchant.opensAt}–${merchant.closesAt}` : ''}</span>
       <span className="eta">{merchant.estimatedPrepTime || 30} min</span>
     </span>
     <span className="card-content">
-      <span className="card-title"><b>{merchant.name}</b><span className="rating"><Icon name="star" />{merchant.rating ? merchant.rating.toFixed(1) : 'New'}</span></span>
+      <span className="card-title"><b>{merchant.name}</b><Stars rating={merchant.rating} count={merchant.reviewCount} /></span>
       <span className="muted">{merchant.cuisineTypes?.join(' · ') || 'Local store'}</span>
       <span className="muted">{merchant.distance !== undefined && `${merchant.distance.toFixed(1)} km · `}{fee(merchant.deliveryFee)}{merchant.minOrderAmount ? ` · Min. ${money(merchant.minOrderAmount)}` : ''}</span>
     </span>
@@ -407,11 +462,12 @@ function ProductCard({ product, quantity, busy, closed, onAdd, onChange, onOpen 
         {product.isSpicy && <span>Spicy</span>}
       </div>
       <h3><button type="button" className="dish-open" onClick={onOpen}>{product.name}</button></h3>
+      <Stars rating={product.rating} count={product.ratingCount} />
       <b>{money(product.price)}</b>
       {product.description && <p>{product.description}</p>}
     </div>
     <div className="product-side">
-      <Thumb className="product-image" src={product.imageUrl} name={product.name} />
+      <Photos item={product} className="product-image" />
       {quantity ? <Stepper name={product.name} quantity={quantity} busy={busy} onChange={onChange} />
         : <button className="add" onClick={onAdd} disabled={busy || closed} aria-label={`Add ${product.name}`}>{closed ? 'Closed' : busy ? 'Adding…' : 'Add +'}</button>}
     </div>

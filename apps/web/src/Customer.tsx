@@ -1,3 +1,4 @@
+import { FoodArt } from './art'
 import { useCallback, useEffect, useRef, useState, type ReactNode, lazy, Suspense, useMemo } from 'react'
 import type { Pin } from './LiveMap'
 import { api, send, money, label, errorText } from './api'
@@ -20,6 +21,7 @@ export type BasketLine = { id: string; quantity: number; product: { name: string
 /* ---------- shared pieces ---------- */
 
 const PATHS: Record<string, string> = {
+  menu: 'M4 7h16M4 12h16M4 17h10',
   home: 'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',
   bag: 'M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 016 0v2',
   receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6',
@@ -40,11 +42,11 @@ export function Icon({ name }: { name: string }) {
 /** Uploaded photos are stored as paths on the API's address. */
 const photoUrl = (src: string) => src.startsWith('/api/') ? new URL(src, new URL(import.meta.env.VITE_API_URL || 'http://localhost:3000/api/v1', location.origin)).href : src
 
-/** Picture, or a tinted initial when there is none or it fails to load. */
+/** Picture, or our own food drawing when there is none or it fails to load. */
 export function Thumb({ src, name, className }: { src?: string | null; name: string; className: string }) {
   const [broken, setBroken] = useState(false)
   return <span className={`thumb ${className}`} aria-hidden="true">
-    {src && !broken ? <img src={photoUrl(src)} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} /> : <span>{name.trim().charAt(0).toUpperCase()}</span>}
+    {src && !broken ? <img src={photoUrl(src)} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} /> : <FoodArt name={name} />}
   </span>
 }
 
@@ -277,6 +279,28 @@ export function TrackOrder({ id, onBack }: { id: string; onBack: () => void }) {
   </main>
 }
 
+/** Stars with the number of ratings; "New" until somebody has rated. */
+export function Stars({ rating, count }: { rating?: number; count?: number }) {
+  return count ? <span className="rating" aria-label={`Rated ${rating!.toFixed(1)} out of 5 by ${count}`}><Icon name="star" />{rating!.toFixed(1)} <small>({count})</small></span>
+    : <span className="rating new"><Icon name="star" />New</span>
+}
+
+function RateOrder({ order, onRated }: { order: Order & { review?: { rating: number } | null }; onRated: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const [mine, setMine] = useState(order.review?.rating || 0)
+  const [problem, setProblem] = useState('')
+  const rate = async (rating: number) => {
+    setBusy(true); setProblem('')
+    try { await send('POST', `/orders/${order.id}/rate`, { rating }); setMine(rating); onRated() }
+    catch (e) { setProblem(errorText(e)) } finally { setBusy(false) }
+  }
+  return <div className="rate" role="group" aria-label={mine ? `You rated this ${mine} out of 5` : 'Rate this order'}>
+    <span>{mine ? 'Your rating' : 'Rate this order'}</span>
+    {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" className={n <= mine ? 'on' : ''} disabled={busy || !!mine} aria-label={`${n} star${n > 1 ? 's' : ''}`} onClick={() => rate(n)}><Icon name="star" /></button>)}
+    {problem && <small role="alert">{problem}</small>}
+  </div>
+}
+
 export function MyOrders({ onBack, onTrack, onReordered }: { onBack: () => void; onTrack: (id: string) => void; onReordered: (missed: number) => void }) {
   const [orders, setOrders] = useState<Order[] | null>(null)
   const [again, setAgain] = useState<Order | null>(null)
@@ -321,6 +345,7 @@ export function MyOrders({ onBack, onTrack, onReordered }: { onBack: () => void;
       : orders.map(o => <article className="ticket" key={o.id}>
         <header><b>{o.merchant.name}</b><span className="status">{label(o.status)}</span></header>
         <p>{o.items.map(i => `${i.quantity} × ${i.name}`).join(', ')}</p>
+        {o.status === 'DELIVERED' && <RateOrder order={o} onRated={() => act(async () => {})} />}
         <div className="row"><span>{money(o.total)} · {label(o.deliveryType)} · #{o.orderNumber.slice(-6)}</span>
           <span>
             {CANCELLABLE.includes(o.status) && <button className="chip" onClick={() => act(() => send('POST', `/orders/${o.id}/cancel`, { reason: 'Cancelled by customer' }))}>Cancel</button>}

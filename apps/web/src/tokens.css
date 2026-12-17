@@ -1,12 +1,12 @@
 /* Theme contract: every colour, size and timing in the apps comes from these.
    Defaults only; the saved configuration overrides them at runtime (theme.ts). */
 :root {
-  --brand: #1458a6;
+  --brand: #104e8b;
   --brand-contrast: #ffffff;
   --secondary: #2678d8;
   --sky: #75c5ff;
   --offer: #ff9b45; /* dark text only */
-  --bg: #f4f8ff;
+  --bg: #f3f7fc;
   --surface: #ffffff;
   --text: #17243a;
   --muted: #546179;
@@ -25,3 +25,14 @@
 }
 html { font-size: calc(100% * var(--font-scale)); }
 @media (prefers-reduced-motion: reduce) { :root { --motion: 0; } }
+
+/* Type scale: the only text sizes the screens should use. */
+:root {
+  --fs-hero: clamp(2rem, 1.2rem + 3vw, 3rem);       /* 32-48, 700 */
+  --fs-page: clamp(1.75rem, 1.3rem + 1.6vw, 2.25rem); /* 28-36, 700 */
+  --fs-section: clamp(1.25rem, 1.1rem + .6vw, 1.5rem); /* 20-24, 600 */
+  --fs-card: 1.125rem;   /* 18, 600 */
+  --fs-body: 1rem;       /* 16, 400 */
+  --fs-small: .875rem;   /* 14, 400 */
+  --fs-caption: .75rem;  /* 12, 500 */
+}

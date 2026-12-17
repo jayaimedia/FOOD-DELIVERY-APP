@@ -11,7 +11,7 @@ type Config = Brand & {
 
 const defaults: Config = {
   appName: 'OORILO', tagline: 'Your Town. Everything Delivered.', city: 'Bapatla, Andhra Pradesh', logoDataUrl: null,
-  colors: { brand: '#1458a6', brandContrast: '#ffffff', bg: '#f4f8ff', surface: '#ffffff', text: '#17243a' },
+  colors: { brand: '#104e8b', brandContrast: '#ffffff', bg: '#f3f7fc', surface: '#ffffff', text: '#17243a' },
   fontBody: 'Plus Jakarta Sans', fontDisplay: 'Plus Jakarta Sans', fontScale: 1, radius: 14, motion: 'full',
 }
 const KEY = 'oorilo-brand'
@@ -108,8 +108,7 @@ function apply(c: Config) {
   themeColour.content = c.colors.brand
 
   // Without a logo, the icon is the first letter of the name on the brand colour.
-  const letter = [...c.appName][0].toUpperCase().replace(/[<>&]/, '')
-  const icon = c.logoDataUrl ?? `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${c.colors.brand}"/><text x="32" y="45" font-family="system-ui,sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="${c.colors.brandContrast}">${letter}</text></svg>`)}`
+  const icon = c.logoDataUrl ?? `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="${c.colors.brand}"/><path d="M39 10c-10.5 0-18 7.6-18 17.5C21 39 32 48 39 55c7-7 18-16 18-27.500C57 17.600 49.5 10 39 10z" fill="#fff"/><circle cx="39" cy="28" r="9" fill="#ff9b45"/><path d="M7 22h10M4 31h13M9 40h11" stroke="#75c5ff" stroke-width="4.5" stroke-linecap="round"/></svg>`)}`
   document.querySelectorAll('link[rel="icon"]:not(#brand-icon)').forEach(n => n.remove())
   const link = element('brand-icon', 'link')
   link.rel = 'icon'

@@ -44,6 +44,23 @@ veg-only filter, order again, automatic opening hours, theme settings in admin.
 | Rider-race test | Failed once, passed in four reruns; watch for it |
 | Play Store and App Store apps | Not in the stores. An Android test app (`apps/android-app`, built by GitHub Actions) opens the live site; not yet tried on a phone. No iPhone app |
 
+## Built but not live
+Contact/franchise forms, policy pages and admin "Messages". Before going live: add contact phone, email and
+address in `apps/web/src/Info.tsx`, owner review of the draft policies, and add `/data/enquiries.json` to the backup.
+Not yet checked in a browser.
+
+## UI audit
+`docs/ui-audit/AUDIT.md` (17 Dec) waits for owner approval. Do not repeat the audit.
+
+## Customer redesign, round 2
+Built, not live: `apps/web/src/Premium.tsx`, `premium.css`, `art.tsx`. Waits for owner approval before partner,
+rider and admin. More than one photo per store or dish would need a database change (not approved).
+
+## All-portal redesign (built 17 Dec, not live)
+Customer, partner, rider and admin, plus a poster maker (`apps/admin/src/Posters.tsx`). Before deploying: owner approval, database backup (one new column), real
+contact details and social/store links in `apps/web/src/Info.tsx`, review of policy text, add
+`/data/enquiries.json` to the backup. Not tried on a real phone.
+
 ## Demo data
 `DEMO=1` on `preview/server.mjs` adds sample stores and 1000 orders, locally only. Load more on long lists is live.
 

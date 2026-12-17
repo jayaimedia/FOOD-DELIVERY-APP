@@ -1,3 +1,6 @@
+import { extraPhotos } from './Photos'
+import { useHistoryTab } from './hooks'
+import { Thumb } from './Customer'
 import { pages, LoadMore } from './paging'
 import { useCallback, useRef, useState } from 'react'
 import { PhotoField } from './PhotoField'
@@ -9,7 +12,7 @@ import { useBrand } from './theme'
 
 type Store = { opensAt: string; closesAt: string; coverImageUrl?: string | null; id: string; name: string; isOpen: boolean; isActive: boolean }
 type Order = { id: string; orderNumber: string; status: string; deliveryType: string; total: number; createdAt?: string; notes?: string; customer: { firstName: string }; items: { id: string; name: string; quantity: number }[] }
-type Product = { imageUrl?: string | null; id: string; name: string; price: number; isAvailable: boolean; isVegetarian?: boolean; stockQuantity: number | null }
+type Product = { moreImages?: string | null; imageUrl?: string | null; id: string; name: string; price: number; isAvailable: boolean; isVegetarian?: boolean; stockQuantity: number | null }
 
 const NEXT: Record<string, [string, string]> = { PENDING: ['CONFIRMED', 'Accept order'], CONFIRMED: ['PREPARING', 'Start preparing'], PREPARING: ['READY_FOR_PICKUP', 'Mark ready'] }
 
@@ -48,7 +51,7 @@ export default function Partner() {
   const [store, setStore] = useState<Store | null | undefined>(undefined)
   const [orders, setOrders] = useState<Order[] | null>(null)
   const [products, setProducts] = useState<Product[] | null>(null)
-  const [tab, setTab] = useState<'orders' | 'menu'>('orders')
+  const [tab, setTab] = useHistoryTab<'orders' | 'menu'>('orders')
   const [group, setGroup] = useState<Group>('new')
   const [fresh, setFresh] = useState<string[]>([])
   const [rejecting, setRejecting] = useState('')
@@ -107,6 +110,8 @@ export default function Partner() {
   const savePhoto = (key: string, path: string, field: string, link: string) => run(key, () => send('PATCH', path, { [field]: link }))
   const upload = (key: string, path: string, field: string, file: File) =>
     run(key, async () => { await send('PATCH', path, { [field]: await uploadPhoto(file) }) })
+  const setPhotos = (p: Product, links: string[]) => send('PATCH', `/merchant/me/products/${p.id}`, { moreImages: links })
+  const addPhoto = (p: Product, file?: File) => file && run(p.id, async () => setPhotos(p, [...extraPhotos(p.moreImages), await uploadPhoto(file)]))
   const saveHours = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const f = new FormData(event.currentTarget)
@@ -213,23 +218,15 @@ export default function Partner() {
           <span className="ops-knob" aria-hidden="true" /><span>{!store.isOpen ? 'Store closed' : withinHours(store) ? 'Store open' : `Opens at ${clock(store.opensAt)}`}</span>
         </button>
       </header>
-      <details className="ops-card ops-add">
-        <summary>Opening hours: {clock(store.opensAt)} to {clock(store.closesAt)}</summary>
-        <form className="ops-form" key={store.opensAt + store.closesAt} onSubmit={saveHours}>
-          <div className="ops-pair">
-            <label>Opens<input name="opensAt" type="time" defaultValue={store.opensAt} required /></label>
-            <label>Closes<input name="closesAt" type="time" defaultValue={store.closesAt} required /></label>
-          </div>
-          <p className="ops-muted">Your store opens and closes by itself at these times, India time. Use the switch above to close early.</p>
-          <button className="ops-primary" type="submit" disabled={busy === 'hours'}>Save hours</button>
-        </form>
-      </details>
       {!store.isActive && <section className="ops-waiting" aria-label="Approval status">
         <h2>Waiting for approval</h2>
         <p>The {appName} team is checking your store. Add your menu now; customers see it once you are approved.</p>
         <ol className="ops-progress"><li className="ops-done">Details sent</li><li className="ops-current" aria-current="step">Admin review</li><li>Taking orders</li></ol>
       </section>}
       {alert}
+      {orders && <ul className="ops-stats" aria-label="Orders now">
+        {GROUPS.slice(0, 3).map(g => <li key={g.key} className={`ops-stat ${g.key}`}><b>{inGroup(g.key).length}</b><span>{g.title}</span></li>)}
+      </ul>}
       {tabs('ops-wide')}
 
       {tab === 'orders' && (orders === null ? <Skeleton /> : <>
@@ -239,7 +236,7 @@ export default function Partner() {
         <div className="ops-board">{GROUPS.map(g => {
           const list = inGroup(g.key)
           return <section key={g.key} className={group === g.key ? 'ops-column ops-selected' : 'ops-column'} aria-label={`${g.title} orders`}>
-            <h2>{g.title}<span className="ops-count">{list.length}</span></h2>
+            <h2 className={`ops-stage ${g.key}`}>{g.title}<span className="ops-count">{list.length}</span></h2>
             {list.length ? list.map(ticket) : <p className="ops-empty">{g.empty}</p>}
           </section>
         })}</div>
@@ -247,6 +244,17 @@ export default function Partner() {
       </>)}
 
       {tab === 'menu' && (products === null ? <Skeleton /> : <div className="ops-menu">
+        <details className="ops-card ops-add">
+          <summary>Opening hours: {clock(store.opensAt)} to {clock(store.closesAt)}</summary>
+          <form className="ops-form" key={store.opensAt + store.closesAt} onSubmit={saveHours}>
+            <div className="ops-pair">
+              <label>Opens<input name="opensAt" type="time" defaultValue={store.opensAt} required /></label>
+              <label>Closes<input name="closesAt" type="time" defaultValue={store.closesAt} required /></label>
+            </div>
+            <p className="ops-muted">Your store opens and closes by itself at these times, India time. Use the switch above to close early.</p>
+            <button className="ops-primary" type="submit" disabled={busy === 'hours'}>Save hours</button>
+          </form>
+        </details>
         <details className="ops-card ops-add" open={!products.length || undefined}>
           <summary>Add an item</summary>
           <form className="ops-form" onSubmit={addProduct}>
@@ -266,6 +274,7 @@ export default function Partner() {
         </div>
         {!products.length && <p className="ops-empty">Your menu is empty. Add your first item above.</p>}
         <div className="ops-products">{products.map(p => <article className={`ops-card${p.isAvailable ? '' : ' ops-off'}`} key={p.id}>
+          <Thumb className="ops-dish" src={p.imageUrl} name={p.name} />
           <header className="ops-row"><h3>{p.name}</h3><b>{money(p.price)}</b></header>
           <p className="ops-tags">
             {p.isVegetarian && <span className="ops-tag ops-good">Veg</span>}
@@ -274,11 +283,23 @@ export default function Partner() {
           <button className="ops-switch" role="switch" aria-checked={p.isAvailable} aria-label={`${p.name} available`} disabled={busy === p.id} onClick={() => run(p.id, () => send('PATCH', `/merchant/me/products/${p.id}/toggle-availability`, { isAvailable: !p.isAvailable }))}>
             <span className="ops-knob" aria-hidden="true" /><span>{p.isAvailable ? 'Available' : 'Unavailable'}</span>
           </button>
-          <PhotoField src={p.imageUrl} name={p.name} busy={busy === p.id} onUpload={file => upload(p.id, `/merchant/me/products/${p.id}`, 'imageUrl', file)} onLink={link => savePhoto(p.id, `/merchant/me/products/${p.id}`, 'imageUrl', link)} />
-          <form className="ops-stock" onSubmit={e => saveStock(e, p)}>
-            <label>Stock<input key={p.stockQuantity ?? 'none'} name="stock" type="number" inputMode="numeric" min="0" step="1" placeholder="Unlimited" defaultValue={p.stockQuantity ?? ''} aria-label={`Stock for ${p.name}, empty for unlimited`} /></label>
-            <button className="ops-secondary" type="submit" disabled={busy === p.id}>Save</button>
-          </form>
+          <details className="ops-edit">
+            <summary>Photo and stock</summary>
+            <PhotoField src={p.imageUrl} name={p.name} busy={busy === p.id} onUpload={file => upload(p.id, `/merchant/me/products/${p.id}`, 'imageUrl', file)} onLink={link => savePhoto(p.id, `/merchant/me/products/${p.id}`, 'imageUrl', link)} />
+            <div className="ops-more" aria-label={`More photos of ${p.name}`}>
+              {extraPhotos(p.moreImages).map((src, i) => <span key={src}>
+                <Thumb className="ops-thumb" src={src} name={p.name} />
+                <button type="button" className="ops-secondary" disabled={busy === p.id} aria-label={`Remove extra photo ${i + 1} of ${p.name}`} onClick={() => run(p.id, () => setPhotos(p, extraPhotos(p.moreImages).filter(x => x !== src)))}>Remove</button>
+              </span>)}
+              {extraPhotos(p.moreImages).length < 4 && <label className="ops-secondary photo-pick">Add another photo
+                <input type="file" accept="image/*" disabled={busy === p.id} onChange={e => { addPhoto(p, e.target.files?.[0]); e.target.value = '' }} />
+              </label>}
+            </div>
+            <form className="ops-stock" onSubmit={e => saveStock(e, p)}>
+              <label>Stock<input key={p.stockQuantity ?? 'none'} name="stock" type="number" inputMode="numeric" min="0" step="1" placeholder="Unlimited" defaultValue={p.stockQuantity ?? ''} aria-label={`Stock for ${p.name}, empty for unlimited`} /></label>
+              <button className="ops-secondary" type="submit" disabled={busy === p.id}>Save</button>
+            </form>
+          </details>
         </article>)}</div>
         <LoadMore show={more.menu} className="ops-secondary" onClick={() => setMenuPages(menuPages + 1)} />
       </div>)}

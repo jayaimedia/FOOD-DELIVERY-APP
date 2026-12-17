@@ -110,5 +110,13 @@ export async function addDemoData(prisma, passwordHash, hoursAlwaysOpen = true) 
   await prisma.order.createMany({ data: orders });
   await prisma.orderItem.createMany({ data: items });
   await prisma.orderStatusHistory.createMany({ data: history });
+  // Sample ratings on some delivered orders, so the demo shows stars with counts.
+  const reviews = orders.filter((o) => o.status === 'DELIVERED' && random(3) === 0)
+    .map((o) => ({ orderId: o.id, customerId: o.customerId, merchantId: o.merchantId, rating: 3 + random(3), images: '[]', createdAt: o.createdAt }));
+  await prisma.review.createMany({ data: reviews });
+  for (const store of stores) {
+    const own = reviews.filter((r) => r.merchantId === store.id);
+    if (own.length) await prisma.merchant.update({ where: { id: store.id }, data: { rating: own.reduce((sum, r) => sum + r.rating, 0) / own.length, reviewCount: own.length } });
+  }
   console.log(`Demo data: ${stores.length} stores, ${customers.length} customers, ${riders.length} riders, ${await prisma.order.count()} orders`);
 }

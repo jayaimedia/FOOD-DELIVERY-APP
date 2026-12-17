@@ -104,6 +104,7 @@ export const updateProductSchema = z.object({
     name: z.string().min(1).max(100).optional(),
     description: z.string().max(1000).optional(),
     imageUrl: changedImage,
+    moreImages: z.array(imageLink).max(4).optional(),
     price: z.number().positive().optional(),
     originalPrice: z.number().positive().optional().nullable(),
     isVegetarian: z.boolean().optional(),

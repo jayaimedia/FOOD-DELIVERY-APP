@@ -25,3 +25,8 @@ h2 { font-size: 1.5rem; font-weight: 600; letter-spacing: -.01em; }
 h3 { font-family: var(--font-body); font-size: 1rem; font-weight: 700; }
 p { line-height: 1.55; }
 a { color: var(--accent-ink); }
+
+/* logo */
+svg.brand-mark { display: block; background: none; }
+.brand-name { font-weight: 700; letter-spacing: .01em; }
+.brand-name em { font-style: normal; color: #c2560a; }

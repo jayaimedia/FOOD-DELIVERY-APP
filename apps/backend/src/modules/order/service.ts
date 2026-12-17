@@ -259,6 +259,7 @@ export class OrderService {
           customer: { select: { id: true, firstName: true, lastName: true } },
           driver: { select: { id: true, firstName: true, lastName: true } },
           _count: { select: { items: true } },
+          review: { select: { rating: true } },
         },
       }),
       this.fastify.prisma.order.count({ where }),
