@@ -27,32 +27,41 @@ const adminRoutes: FastifyPluginAsync = async (fastify: any) => {
     const start = new Date(`${request.query.from}T00:00:00+05:30`);
     const end = new Date(new Date(`${request.query.to}T00:00:00+05:30`).getTime() + 24 * 60 * 60 * 1000);
     const range = { gte: start, lt: end };
-    const orders = await fastify.prisma.order.findMany({
+    // The database adds up; only one row per store, rider and way of paying comes back.
+    const groups = await fastify.prisma.order.groupBy({
+      by: ['merchantId', 'driverId', 'deliveryType', 'paymentMethod'],
       where: { status: 'DELIVERED', OR: [{ actualDeliveryTime: range }, { actualDeliveryTime: null, createdAt: range }] },
-      select: {
-        subtotal: true, deliveryFee: true, platformFee: true, tax: true, total: true, deliveryType: true, paymentMethod: true,
-        merchant: { select: { id: true, name: true, commissionRate: true } }, discount: true,
-        driver: { select: { id: true, firstName: true, lastName: true } },
-      },
+      _count: { _all: true },
+      _sum: { subtotal: true, deliveryFee: true, platformFee: true, tax: true, total: true, discount: true },
     });
+    const ids = (key: string) => [...new Set(groups.map((g: any) => g[key]).filter(Boolean))];
+    const [merchants, drivers] = await Promise.all([
+      fastify.prisma.merchant.findMany({ where: { id: { in: ids('merchantId') } }, select: { id: true, name: true, commissionRate: true } }),
+      fastify.prisma.user.findMany({ where: { id: { in: ids('driverId') } }, select: { id: true, firstName: true, lastName: true } }),
+    ]);
+    const merchantOf = new Map<string, any>(merchants.map((m: any) => [m.id, m]));
+    const driverOf = new Map<string, any>(drivers.map((d: any) => [d.id, d]));
     const empty = () => ({ orders: 0, food: 0, deliveryFees: 0, platformFees: 0, tax: 0, total: 0, cash: 0, commission: 0, due: 0, discounts: 0, upi: 0 });
     const stores = new Map<string, any>(), riders = new Map<string, any>();
     const totals = empty();
-    const add = (row: any, o: any, cash: boolean) => {
-      row.orders += 1; row.food += o.subtotal; row.deliveryFees += o.deliveryFee; row.platformFees += o.platformFee;
-      row.tax += o.tax; row.total += o.total; if (cash) row.cash += o.total;
+    const add = (row: any, g: any, cash: boolean) => {
+      const s = g._sum, food = s.subtotal ?? 0;
+      row.orders += g._count._all; row.food += food; row.deliveryFees += s.deliveryFee ?? 0; row.platformFees += s.platformFee ?? 0;
+      row.tax += s.tax ?? 0; row.total += s.total ?? 0; if (cash) row.cash += s.total ?? 0;
       // At the store's rate as it is now; food sales less commission is the store's share.
-      const commission = Math.round(o.subtotal * o.merchant.commissionRate * 100) / 100;
-      row.commission += commission; row.due += o.subtotal - commission; row.discounts += o.discount; if (o.paymentMethod === 'UPI') row.upi += o.total;
+      const commission = Math.round(food * (merchantOf.get(g.merchantId)?.commissionRate ?? 0) * 100) / 100;
+      row.commission += commission; row.due += food - commission; row.discounts += s.discount ?? 0;
+      if (g.paymentMethod === 'UPI') row.upi += s.total ?? 0;
     };
     const rowFor = (map: Map<string, any>, id: string, name: string) => map.get(id) ?? map.set(id, { id, name, ...empty() }).get(id);
-    for (const o of orders) {
-      const cash = o.paymentMethod === 'CASH';
-      const pickup = o.deliveryType === 'PICKUP';
-      add(totals, o, cash);
+    for (const g of groups) {
+      const cash = g.paymentMethod === 'CASH';
+      const pickup = g.deliveryType === 'PICKUP';
+      add(totals, g, cash);
       // A store holds cash only for orders the customer collected; riders hold the rest.
-      add(rowFor(stores, o.merchant.id, o.merchant.name), o, cash && pickup);
-      if (o.driver && !pickup) add(rowFor(riders, o.driver.id, `${o.driver.firstName} ${o.driver.lastName}`), o, cash);
+      add(rowFor(stores, g.merchantId, merchantOf.get(g.merchantId)?.name ?? 'Unknown store'), g, cash && pickup);
+      const driver = g.driverId ? driverOf.get(g.driverId) : null;
+      if (driver && !pickup) add(rowFor(riders, driver.id, `${driver.firstName} ${driver.lastName}`), g, cash);
     }
     const tidy = (row: any) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v * 100) / 100 : v]));
     const list = (map: Map<string, any>) => [...map.values()].map(tidy).sort((a: any, b: any) => b.total - a.total);

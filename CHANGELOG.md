@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Fixed: on dishes without a photo, the drawing covered the "Add +" button (not live).
+- Faster store list, payouts and admin overview; four database indexes (**migration** `load_indexes`); riders see
+  and are alerted only to jobs within about 8 km (not live).
 
 ## 2026-12-17 (sixth release, live)
 - Delete-account page (in the app and at `#delete-account`), needed by Google Play.

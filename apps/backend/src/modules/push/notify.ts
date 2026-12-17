@@ -99,7 +99,7 @@ export function orderChanged(fastify: any, orderId: string) {
     const prisma = fastify.prisma;
     const order = await prisma.order.findUnique({
       where: { id: orderId },
-      select: { orderNumber: true, status: true, deliveryType: true, customerId: true, driverId: true, merchant: { select: { userId: true, name: true } } },
+      select: { orderNumber: true, status: true, deliveryType: true, customerId: true, driverId: true, merchant: { select: { userId: true, name: true, latitude: true, longitude: true } } },
     });
     if (!order) return;
     const number = `#${order.orderNumber.slice(-6)}`;
@@ -115,7 +115,12 @@ export function orderChanged(fastify: any, orderId: string) {
     if (order.status === 'CANCELLED') tell(admins, 'Order cancelled', `${order.merchant.name}, order ${number}`);
     if (order.status === 'CANCELLED') tell([order.merchant.userId, ...(order.driverId ? [order.driverId] : [])], 'Order cancelled', `Order ${number} was cancelled.`);
     if (order.status === 'READY_FOR_PICKUP' && order.deliveryType === 'DELIVERY' && !order.driverId) {
-      const riders = await prisma.driverProfile.findMany({ where: { isOnline: true, isAvailable: true }, select: { userId: true } });
+      // The same area as the job list: about 8 km, plus riders who shared no location.
+      const { latitude, longitude } = order.merchant;
+      const riders = await prisma.driverProfile.findMany({
+        where: { isOnline: true, isAvailable: true, OR: [{ currentLat: null }, { currentLat: { gte: latitude - 0.072, lte: latitude + 0.072 }, currentLng: { gte: longitude - 0.075, lte: longitude + 0.075 } }] },
+        select: { userId: true },
+      });
       tell(riders.map((r: any) => r.userId), 'New delivery job', `Pick up from ${order.merchant.name}.`);
     }
     await Promise.all(jobs);

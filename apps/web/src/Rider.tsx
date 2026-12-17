@@ -16,6 +16,11 @@ type Job = {
 const NEXT: Record<string, [string, string]> = { DRIVER_ASSIGNED: ['PICKED_UP', 'Picked up'], PICKED_UP: ['IN_TRANSIT', 'Start trip'], IN_TRANSIT: ['DELIVERED', 'Delivered, cash collected'] }
 const how = (j: { paymentMethod?: string }) => j.paymentMethod === 'UPI' ? 'UPI' : 'cash'
 const ORDER = ['DRIVER_ASSIGNED', 'PICKED_UP', 'IN_TRANSIT']
+/** Where the rider is, to show nearby jobs; nothing if they do not allow it or it takes too long. */
+const here = () => new Promise<{ latitude?: number; longitude?: number }>(done => {
+  if (!navigator.geolocation) return done({})
+  navigator.geolocation.getCurrentPosition(p => done({ latitude: p.coords.latitude, longitude: p.coords.longitude }), () => done({}), { timeout: 8000, maximumAge: 60_000 })
+})
 
 const directions = (destination: string) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`
 
@@ -101,7 +106,7 @@ export default function Rider() {
     <div className="ops-wrap ops-narrow">
       <header className="ops-head">
         <div><p className="ops-kicker">Rider</p><h1>{me.isOnline ? 'You are online' : mine?.length ? 'Delivery in progress' : 'You are offline'}</h1></div>
-        <button className="ops-switch" role="switch" aria-checked={me.isOnline} disabled={busy === 'online'} onClick={() => run('online', () => send('PATCH', '/rider/online', { isOnline: !me.isOnline }))}>
+        <button className="ops-switch" role="switch" aria-checked={me.isOnline} disabled={busy === 'online'} onClick={() => run('online', async () => send('PATCH', '/rider/online', { isOnline: !me.isOnline, ...(!me.isOnline && await here()) }))}>
           <span className="ops-knob" aria-hidden="true" /><span>{me.isOnline ? 'Online' : 'Offline'}</span>
         </button>
       </header>

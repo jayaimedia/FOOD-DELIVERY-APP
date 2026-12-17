@@ -197,20 +197,25 @@ export class MerchantService {
       ];
     }
 
-    // Get all merchants matching criteria
+    // Only stores that could be in range, so other towns are never read. The box is wider than the circle.
+    if (latitude !== undefined && longitude !== undefined) {
+      const widest = await this.fastify.prisma.merchant.aggregate({ where: { isActive: true }, _max: { deliveryRadius: true } });
+      const km = Math.max(Number(radius), widest._max.deliveryRadius ?? 0);
+      const lat = km / 110, lng = km / (110 * Math.max(Math.cos(Number(latitude) * Math.PI / 180), 0.1));
+      where.latitude = { gte: Number(latitude) - lat, lte: Number(latitude) + lat };
+      where.longitude = { gte: Number(longitude) - lng, lte: Number(longitude) + lng };
+    }
+
+    // Just enough to filter and sort; the rest is loaded for the one page shown.
     const merchants = await this.fastify.prisma.merchant.findMany({
       where,
-      include: {
-        categories: { where: { isActive: true } },
-        _count: { select: { products: true, reviews: true } },
-      },
+      select: { id: true, latitude: true, longitude: true, deliveryRadius: true, rating: true, deliveryFee: true, estimatedPrepTime: true, isOpen: true, opensAt: true, closesAt: true },
     });
 
     // Parse cuisineTypes and filter by distance if location provided
     let filtered = merchants.map(m => ({
       ...m,
       isOpen: isOpenNow(m),
-      cuisineTypes: JSON.parse(m.cuisineTypes || '[]'),
     }));
     if (isOpen !== undefined) filtered = filtered.filter(m => m.isOpen === isOpen);
 
@@ -256,9 +261,18 @@ export class MerchantService {
     const total = filtered.length;
     const paginated = filtered.slice((pageNum - 1) * limitNum, pageNum * limitNum);
 
+    const details = new Map((await this.fastify.prisma.merchant.findMany({
+      where: { id: { in: paginated.map(m => m.id) } },
+      include: {
+        categories: { where: { isActive: true } },
+        _count: { select: { products: true, reviews: true } },
+      },
+    })).map((m: any) => [m.id, m]));
+
     // Add distance to each merchant if location provided
     const results = paginated.map(m => {
-      const merchant: any = { ...m };
+      const full: any = details.get(m.id);
+      const merchant: any = { ...full, isOpen: m.isOpen, cuisineTypes: JSON.parse(full.cuisineTypes || '[]') };
       if (latitude !== undefined && longitude !== undefined) {
         merchant.distance = calculateDistance(latitude, longitude, m.latitude, m.longitude);
       }

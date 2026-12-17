@@ -297,6 +297,10 @@ model Order {
   @@index([createdAt])
   @@index([orderNumber])
   @@index([couponCode])
+  @@index([merchantId, createdAt])
+  @@index([customerId, createdAt])
+  @@index([status, actualDeliveryTime])
+  @@index([status, total])
 }
 
 model OrderItem {

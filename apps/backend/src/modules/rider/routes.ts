@@ -20,20 +20,27 @@ const riderRoutes: FastifyPluginAsync = async (fastify: any) => {
     return { approved: !!profile, isOnline: !!profile?.isOnline };
   });
 
-  fastify.patch('/online', { ...guard, schema: z.object({ body: z.object({ isOnline: z.boolean() }) }) as any },
+  fastify.patch('/online', { ...guard, schema: z.object({ body: z.object({ isOnline: z.boolean(), latitude: z.number().min(-90).max(90).optional(), longitude: z.number().min(-180).max(180).optional() }) }) as any },
     async (request: any, reply: any) => {
       if (!await profileOf(request.user.id)) return refuse(reply, 'Waiting for admin approval');
-      const { isOnline } = request.body;
-      await fastify.prisma.driverProfile.update({ where: { userId: request.user.id }, data: { isOnline, isAvailable: isOnline } });
+      const { isOnline, latitude, longitude } = request.body;
+      // Without a location, an old one is cleared rather than hiding jobs in the rider's present town.
+      const where = latitude !== undefined && longitude !== undefined ? { currentLat: latitude, currentLng: longitude, lastLocationUpdate: new Date() } : { currentLat: null, currentLng: null };
+      await fastify.prisma.driverProfile.update({ where: { userId: request.user.id }, data: { isOnline, isAvailable: isOnline, ...(isOnline && where) } });
       return { approved: true, isOnline };
     });
 
   // Open jobs show the drop area only; the full address comes after accepting.
   fastify.get('/jobs', guard, async (request: any) => {
-    if (!(await profileOf(request.user.id))?.isOnline) return [];
+    const profile = await profileOf(request.user.id);
+    if (!profile?.isOnline) return [];
+    // Stores within about 8 km of the rider; a rider who shared no location sees everything.
+    const near = profile.currentLat != null && profile.currentLng != null
+      ? { merchant: { latitude: { gte: profile.currentLat - 0.072, lte: profile.currentLat + 0.072 }, longitude: { gte: profile.currentLng - 0.075, lte: profile.currentLng + 0.075 } } } : {};
     const orders = await fastify.prisma.order.findMany({
-      where: { status: 'READY_FOR_PICKUP', deliveryType: 'DELIVERY', driverId: null },
+      where: { status: 'READY_FOR_PICKUP', deliveryType: 'DELIVERY', driverId: null, ...near },
       orderBy: { createdAt: 'asc' },
+      take: 30,
       select: {
         id: true, orderNumber: true, status: true, total: true, paymentMethod: true,
         ...include,
