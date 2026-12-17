@@ -77,7 +77,7 @@ Heavy traffic still needs a paid map provider (`apps/web/src/maps.ts`) and, with
 
 Restyle to `DESIGN_SYSTEM.md` (sea palette, live): tokens, shared pieces, Home, and Store and menu done (live). Cart done (live). Checkout done (live).
 My orders and tracking done (live).
-Next: sign-in and location. Icons and the Play Store banner are in sea colours (not committed); the Play Store phone screenshots are still the old look. Home banners are still to become small pills.
+Next: sign-in and location. Icons and the Play Store banner are in sea colours (live); the Play Store phone screenshots are still the old look. Home banners are still to become small pills.
 
 Sign-in: phone or email with password, and Google for customers (live, button off until a client ID is saved). Google needs the owner's
 OAuth client ID; SMS and email codes need provider accounts.

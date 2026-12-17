@@ -1,7 +1,9 @@
 # Changelog
 
 ## Unreleased
-- App icons, browser tab icons and the Play Store banner recoloured to the sea palette (not live).
+
+## 2026-12-17 (thirteenth release, live)
+- App icons, browser tab icons and the Play Store banner recoloured to the sea palette.
 
 ## 2026-12-17 (twelfth release, live)
 - My orders and order tracking restyled: order cards with a status pill, a clearer timeline and a larger map.
