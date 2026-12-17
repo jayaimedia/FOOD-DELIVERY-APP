@@ -11,8 +11,8 @@ export type Config = Brand & {
 
 export const defaults: Config = {
   appName: 'OORILO', tagline: 'Your Town. Everything Delivered.', city: 'Bapatla, Andhra Pradesh', logoDataUrl: null,
-  colors: { brand: '#104e8b', brandContrast: '#ffffff', bg: '#f3f7fc', surface: '#ffffff', text: '#17243a' },
-  fontBody: 'Plus Jakarta Sans', fontDisplay: 'Plus Jakarta Sans', fontScale: 1, radius: 14, motion: 'full',
+  colors: { brand: '#d4af37', brandContrast: '#14120b', bg: '#0b0b0c', surface: '#141416', text: '#f4f1ea' },
+  fontBody: 'Plus Jakarta Sans', fontDisplay: 'Fraunces', fontScale: 1, radius: 16, motion: 'full',
 }
 export const FONTS = ['DM Sans', 'Inter', 'Nunito', 'Poppins', 'Roboto', 'Fraunces', 'Lora', 'Merriweather', 'Playfair Display', 'Plus Jakarta Sans', 'System']
 const KEY = 'oorilo-admin-brand'
@@ -50,8 +50,8 @@ export function cssVars(c: Config): Record<string, string | number> {
   const vars = {
     brand: colors.brand, 'brand-contrast': colors.brandContrast, bg: colors.bg, surface: colors.surface, text: colors.text,
     muted: readable(mix(colors.text, colors.bg, 0.4), colors),
-    border: mix(colors.surface, colors.text, 0.15),
-    success: readable('#1d7a4f', colors), warning: readable('#b45309', colors), danger: readable('#b3341f', colors),
+    border: mix(colors.surface, colors.text, 0.09),
+    success: readable('#8fb59a', colors), warning: readable('#d5a865', colors), danger: readable('#e08b8b', colors),
     radius: `${c.radius}px`,
     'font-body': family(c.fontBody), 'font-display': family(c.fontDisplay),
     'font-scale': c.fontScale,

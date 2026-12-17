@@ -1,22 +1,22 @@
 /* Theme contract: every colour, size and timing in the apps comes from these.
    Defaults only; the saved configuration overrides them at runtime (theme.ts). */
 :root {
-  --brand: #104e8b;
-  --brand-contrast: #ffffff;
-  --secondary: #2678d8;
-  --sky: #75c5ff;
-  --offer: #ff9b45; /* dark text only */
-  --bg: #f3f7fc;
-  --surface: #ffffff;
-  --text: #17243a;
-  --muted: #546179;
-  --border: #dbe2ee;
-  --success: #1d7a4f;
-  --warning: #b45309;
-  --danger: #b3341f;
-  --radius: 14px;
+  --brand: #d4af37;
+  --brand-contrast: #14120b;
+  --secondary: #8a7a52;
+  --sky: #e8d9a8;
+  --offer: #d4af37; /* dark text only */
+  --bg: #0b0b0c;
+  --surface: #141416;
+  --text: #f4f1ea;
+  --muted: #a29d93;
+  --border: rgba(255, 255, 255, .08);
+  --success: #8fb59a;
+  --warning: #d5a865;
+  --danger: #e08b8b;
+  --radius: 16px;
   --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
   --font-scale: 1;
   --motion: 1; /* 1 full, 0.5 reduced, 0 off */
   --dur-fast: calc(150ms * var(--motion));
@@ -35,4 +35,18 @@ html { font-size: calc(100% * var(--font-scale)); }
   --fs-body: 1rem;       /* 16, 400 */
   --fs-small: .875rem;   /* 14, 400 */
   --fs-caption: .75rem;  /* 12, 500 */
+}
+
+/* Shape, depth and spacing. Surfaces are separated by hairlines, not shadows. */
+:root {
+  --radius-sm: calc(var(--radius) * .75);  /* chips, badges inside cards */
+  --radius-lg: calc(var(--radius) * 1.5);  /* cards, sheets, banners */
+  --radius-pill: 99px;
+  --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem; --space-5: 1.5rem; --space-6: 2rem; --space-7: 3rem;
+  --gutter: 1.25rem;   /* screen edge on phones */
+  --touch: 3rem;       /* smallest thumb target */
+  --blur: blur(22px) saturate(1.2);
+  --card-pad: 1rem;
+  --scrim: linear-gradient(transparent, rgb(5 5 6 / .88) 72%); /* text on pictures */
+  --leading-tight: 1.12; --leading-body: 1.55; --tracking-display: -.015em; --tracking-caps: .14em;
 }

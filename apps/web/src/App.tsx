@@ -1,3 +1,4 @@
+import GoogleButton from './GoogleButton'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LocationSheet, savedPlace, type Place } from './Location'
 import './App.css'
@@ -508,6 +509,24 @@ function CartView({ cart, busy, onBack, onChange, onClear, onCheckout }: { cart:
 function AuthSheet({ mode, appName, onClose, onModeChange, onSuccess }: { mode: 'login' | 'register'; appName: string; onClose: () => void; onModeChange: (mode: 'login' | 'register') => void; onSuccess: (auth: Auth) => void }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  // Signed in with Google but no phone number yet: held here until there is one.
+  const [needsPhone, setNeedsPhone] = useState<Auth & { user: { phone?: string | null } }>()
+  const google = async (credential: string) => {
+    setError('')
+    try {
+      const auth = await api<Auth & { user: { phone?: string | null } }>('/auth/google', { method: 'POST', body: JSON.stringify({ credential }) })
+      if (auth.user.phone) onSuccess(auth); else setNeedsPhone(auth)
+    } catch (e) { setError(errorText(e)) }
+  }
+  const savePhone = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault(); setBusy(true); setError('')
+    const phone = new FormData(event.currentTarget).get('phone')
+    try {
+      await api('/auth/me/phone', { method: 'POST', body: JSON.stringify({ phone }), headers: { Authorization: `Bearer ${needsPhone!.accessToken}` } })
+      onSuccess(needsPhone!)
+    } catch (e) { setError(errorText(e)) }
+    finally { setBusy(false) }
+  }
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setBusy(true); setError('')
     const form = new FormData(event.currentTarget)
@@ -517,6 +536,13 @@ function AuthSheet({ mode, appName, onClose, onModeChange, onSuccess }: { mode: 
     catch (e) { setError(errorText(e)) }
     finally { setBusy(false) }
   }
+  if (needsPhone) return <Sheet eyebrow="One more step" title="Your mobile number" onClose={onClose}>
+    {error && <div className="form-error" role="alert">{error}</div>}
+    <form className="checkout-form" onSubmit={savePhone}>
+      <label>Phone<input name="phone" type="tel" autoComplete="tel" required /></label>
+      <button className="primary full" type="submit" disabled={busy}>{busy ? 'Please wait…' : 'Continue'}</button>
+    </form>
+  </Sheet>
   return <Sheet eyebrow={`Welcome to ${appName}`} title={mode === 'login' ? 'Sign in' : 'Create your account'} onClose={onClose}>
     {error && <div className="form-error" role="alert">{error}</div>}
     <form className="checkout-form" onSubmit={submit}>
@@ -526,10 +552,12 @@ function AuthSheet({ mode, appName, onClose, onModeChange, onSuccess }: { mode: 
         <label>Last name<input name="lastName" autoComplete="family-name" required /></label>
         <label>Phone<input name="phone" type="tel" autoComplete="tel" required /></label>
       </>}
-      <label>Email<input name="email" type="email" autoComplete="email" required /></label>
+      {mode === 'login' ? <label>Phone or email<input name="email" autoComplete="username" required /></label>
+        : <label>Email<input name="email" type="email" autoComplete="email" required /></label>}
       <label>Password<input name="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={8} /></label>
       <button className="primary full" type="submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}</button>
     </form>
+    <GoogleButton onCredential={google} />
     <button className="text-button" onClick={() => { setError(''); onModeChange(mode === 'login' ? 'register' : 'login') }}>{mode === 'login' ? 'New here? Create an account' : 'Already have an account? Sign in'}</button>
   </Sheet>
 }

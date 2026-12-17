@@ -73,11 +73,11 @@ export const defaults: BrandConfig = {
   tagline: 'Your Town. Everything Delivered.',
   city: 'Bapatla, Andhra Pradesh',
   logoDataUrl: null,
-  colors: { brand: '#104e8b', brandContrast: '#ffffff', bg: '#f3f7fc', surface: '#ffffff', text: '#17243a' },
+  colors: { brand: '#d4af37', brandContrast: '#14120b', bg: '#0b0b0c', surface: '#141416', text: '#f4f1ea' },
   fontBody: 'Plus Jakarta Sans',
-  fontDisplay: 'Plus Jakarta Sans',
+  fontDisplay: 'Fraunces',
   fontScale: 1,
-  radius: 14,
+  radius: 16,
   motion: 'full',
 };
 

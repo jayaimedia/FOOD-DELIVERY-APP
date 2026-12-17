@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { send, session, errorText } from './api'
 import { stopAlerts } from './Notify'
+import GoogleButton from './GoogleButton'
 
 export default function DeleteAccount({ app }: { app: string }) {
   const [problem, setProblem] = useState('')
@@ -9,13 +10,15 @@ export default function DeleteAccount({ app }: { app: string }) {
   const [done, setDone] = useState(false)
   const signedIn = !!session.get()
 
-  const remove = async (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const password = String(new FormData(event.currentTarget).get('password'))
+    remove({ password: String(new FormData(event.currentTarget).get('password')) })
+  }
+  const remove = async (proof: { password: string } | { credential: string }) => {
     if (!confirm('Delete your account for good? This cannot be undone.')) return
     setBusy(true); setProblem('')
     try {
-      await send('POST', '/auth/me/delete', { password })
+      await send('POST', '/auth/me/delete', proof)
       await stopAlerts().catch(() => {})
       session.clear(); setDone(true)
     } catch (error) { setProblem(errorText(error)) } finally { setBusy(false) }
@@ -25,10 +28,11 @@ export default function DeleteAccount({ app }: { app: string }) {
   return <>
     <p>Deleting your {app} account removes your name, email, phone number, saved addresses, cart and alerts. A store is taken offline.</p>
     <p>We keep past orders and their amounts for accounting, without your contact details. Copies in backups are removed within a week.</p>
-    {signedIn ? <form className="panel checkout-form" onSubmit={remove}>
+    {signedIn ? <><form className="panel checkout-form" onSubmit={submit}>
       <label>Your password<input name="password" type="password" required autoComplete="current-password" /></label>
       {problem && <div className="form-error" role="alert">{problem}</div>}
       <button className="primary" type="submit" disabled={busy}>{busy ? 'Deleting…' : 'Delete my account'}</button>
-    </form> : <p>Sign in on the <a href="/">home page</a>, then open this page again. If you cannot sign in, <a href="#contact">send us a message</a> from the phone or email on the account and ask us to delete it.</p>}
+    </form>
+    <GoogleButton onCredential={credential => remove({ credential })} /></> : <p>Sign in on the <a href="/">home page</a>, then open this page again. If you cannot sign in, <a href="#contact">send us a message</a> from the phone or email on the account and ask us to delete it.</p>}
   </>
 }

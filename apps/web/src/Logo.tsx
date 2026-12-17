@@ -5,8 +5,8 @@ export function LogoMark() {
   return <svg className="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
     <rect width="64" height="64" rx="18" fill="var(--brand, #104e8b)" />
     <path d="M39 10c-10.5 0-18 7.6-18 17.5C21 39 32 48 39 55c7-7 18-16 18-27.500C57 17.600 49.5 10 39 10z" fill="#fff" />
-    <circle cx="39" cy="28" r="9" fill="#ff9b45" />
-    <path d="M7 22h10M4 31h13M9 40h11" stroke="#75c5ff" strokeWidth="4.5" strokeLinecap="round" />
+    <circle cx="39" cy="28" r="9" fill="var(--offer, #e9b44c)" />
+    <path d="M7 22h10M4 31h13M9 40h11" stroke="var(--sky, #e3c9a0)" strokeWidth="4.5" strokeLinecap="round" />
   </svg>
 }
 

@@ -5,6 +5,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { exportJWK, generateKeyPair } from 'jose';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const PORT = Number(process.env.TEST_PORT || 3104);
@@ -25,6 +26,9 @@ export default async function setup({ provide }) {
   await assertPortFree();
   const dir = mkdtempSync(path.join(tmpdir(), 'oorilo-test-'));
   const logFile = path.join(dir, 'server.log');
+  // Stands in for Google's signing key.
+  const pair = await generateKeyPair('RS256', { extractable: true });
+  provide('googleKey', await exportJWK(pair.privateKey));
   // Every value .env could supply is set here: dotenv does not override what is already set.
   const env = {
     ...process.env,
@@ -32,6 +36,7 @@ export default async function setup({ provide }) {
     PORT: String(PORT),
     HOST: '127.0.0.1',
     NODE_ENV: 'test',
+    GOOGLE_TEST_JWKS: JSON.stringify({ keys: [{ ...(await exportJWK(pair.publicKey)), kid: 'test', alg: 'RS256' }] }),
     JWT_SECRET: 'test-only-secret-not-used-anywhere-else-000',
     JWT_ACCESS_TOKEN_EXPIRY: '15m',
     LOG_LEVEL: 'info',

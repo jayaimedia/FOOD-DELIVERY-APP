@@ -285,7 +285,7 @@ footer nav a { display: inline-flex; align-items: center; min-height: 32px; colo
 .bell { display: inline-block; }
 .bell-button { position: relative; display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; }
 .bell-button svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.bell-button b { position: absolute; top: 2px; right: 0; min-width: 1.15rem; padding: 0 .25rem; border-radius: 99px; background: #c2410c; color: #fff; font-size: .7rem; line-height: 1.15rem; }
+.bell-button b { position: absolute; top: 2px; right: 0; min-width: 1.15rem; padding: 0 .25rem; border-radius: 99px; background: var(--accent); color: var(--brand-contrast); font-size: .7rem; line-height: 1.15rem; }
 .bell-panel, .bell-popup { position: fixed; z-index: 60; top: 4.25rem; right: .75rem; width: min(22rem, calc(100vw - 1.5rem)); border: 1px solid var(--border); border-radius: 1rem; background: var(--surface); color: var(--text); box-shadow: 0 14px 40px rgb(0 0 0 / .2); text-align: left; }
 .bell-popup { display: flex; flex-direction: column; padding: .875rem 1rem; border-left: 4px solid var(--brand); }
 .bell-panel { max-height: 70dvh; overflow-y: auto; }
@@ -296,3 +296,5 @@ footer nav a { display: inline-flex; align-items: center; min-height: 32px; colo
 .bell-panel li small { color: var(--text-muted, #64748b); }
 .coupon { display: flex; gap: .5rem; margin: .5rem 0; } .coupon input { flex: 1; min-width: 0; }
 .account-links { text-align: center; padding: 1rem 1rem 7rem; margin: 0; font-size: var(--fs-small); }
+
+.google-button { display: flex; justify-content: center; min-height: 44px; margin: .75rem 0 .25rem; color-scheme: light; }

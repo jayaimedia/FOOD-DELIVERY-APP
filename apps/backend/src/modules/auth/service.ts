@@ -1,3 +1,4 @@
+import { phoneForms } from './phone.js';
 import bcrypt from 'bcryptjs';
 import { SignJWT, jwtVerify } from 'jose';
 import { randomBytes, randomInt } from 'crypto';
@@ -106,8 +107,8 @@ export class AuthService {
     }
 
     if (data.phone) {
-      const existingPhone = await this.fastify.prisma.user.findUnique({
-        where: { phone: data.phone },
+      const existingPhone = await this.fastify.prisma.user.findFirst({
+        where: { phone: { in: [data.phone, ...phoneForms(data.phone)] } },
       });
       if (existingPhone) {
         throw new Error('PHONE_ALREADY_EXISTS');
@@ -158,9 +159,14 @@ export class AuthService {
   }
 
   async login(email: string, password: string, rememberMe: boolean = false) {
-    const user = await this.fastify.prisma.user.findUnique({
-      where: { email },
-    });
+    // One number typed two ways could belong to two accounts: the password says which.
+    const found = email.includes('@')
+      ? await this.fastify.prisma.user.findMany({ where: { email } })
+      : await this.fastify.prisma.user.findMany({ where: { phone: { in: phoneForms(email) } }, take: 3 });
+    let user = found[0];
+    for (const candidate of found) {
+      if (await bcrypt.compare(password, candidate.passwordHash)) { user = candidate; break; }
+    }
 
     if (!user) {
       throw new Error('INVALID_CREDENTIALS');

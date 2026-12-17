@@ -85,7 +85,7 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
     } catch (error) {
       if (error instanceof Error) {
         if (error.message === 'INVALID_CREDENTIALS') {
-          return reply.status(401).send({ statusCode: 401, error: 'Unauthorized', message: 'Invalid email or password' });
+          return reply.status(401).send({ statusCode: 401, error: 'Unauthorized', message: 'Wrong phone, email or password' });
         }
         if (error.message === 'ACCOUNT_NOT_ACTIVE') {
           return reply.status(403).send({ statusCode: 403, error: 'Forbidden', message: 'Account is not active' });

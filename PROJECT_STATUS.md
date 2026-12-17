@@ -76,6 +76,12 @@ is not installed on the server.
 Screen-off rider tracking is in the Android test app (web side live); not yet tried on a phone.
 Heavy traffic still needs a paid map provider (`apps/web/src/maps.ts`) and, with approval, a move to PostgreSQL.
 
+Restyle to `DESIGN_SYSTEM.md` (obsidian and gold): tokens, shared pieces, Home, and Store and menu done (not committed). Next: Cart, after
+the owner checks the store screen. App icons, install manifest icons and Play Store pictures are still blue. Home banners are still to become small pills.
+
+Sign-in: phone or email with password, and Google for customers (built, not committed). Google needs the owner's
+OAuth client ID; SMS and email codes need provider accounts.
+
 ## Demo data
 `DEMO=1` on `preview/server.mjs` adds sample stores and 1000 orders, locally only. Load more on long lists is live.
 

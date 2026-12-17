@@ -15,7 +15,8 @@ export const registerSchema = z.object({
 
 export const loginSchema = z.object({
   body: z.object({
-    email: z.string().email('Invalid email address'),
+    // An email address or a phone number; the field keeps its old name.
+    email: z.string().trim().min(3, 'Enter your phone number or email').max(254),
     password: z.string().min(1, 'Password is required'),
     rememberMe: z.boolean().default(false),
   }),

@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { api, send, session, money, label, errorText, type Auth } from './api'
 import Appearance from './Appearance'
+import GoogleSettings from './GoogleSettings'
 import Posters from './Posters'
 import Bell from './Bell'
 import Payouts from './Payouts'
@@ -182,7 +183,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
       {tab === 'Payouts' && <Payouts />}
       {tab === 'Offers' && <Offers />}
       {tab === 'Posters' && <Posters />}
-      {tab === 'Appearance' && <Appearance />}
+      {tab === 'Appearance' && <><Appearance /><GoogleSettings /></>}
       </>}
     </main>
   </div>

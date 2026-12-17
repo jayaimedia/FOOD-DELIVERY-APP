@@ -3,20 +3,24 @@ import type { FastifyPluginAsync } from 'fastify';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { forgetUser } from '../push/notify.js';
+import { googlePerson } from './google.js';
 
 const OPEN = { notIn: ['DELIVERED', 'CANCELLED', 'REFUNDED'] };
 
 const deleteAccountRoutes: FastifyPluginAsync = async (fastify: any) => {
   fastify.post('/auth/me/delete', {
     preHandler: [fastify.authenticate],
-    schema: z.object({ body: z.object({ password: z.string().min(1).max(200) }) }) as any,
+    // Someone who signed up with Google has no password, and proves who they are with Google again.
+    schema: z.object({ body: z.object({ password: z.string().min(1).max(200).optional(), credential: z.string().min(1).max(4096).optional() }) }) as any,
     config: { rateLimit: { max: 5, timeWindow: '1 minute' } },
   }, async (request: any, reply: any) => {
     const refuse = (message: string) => reply.status(400).send({ statusCode: 400, error: 'Bad Request', message });
     const db = fastify.prisma;
     const id = request.user.id;
     const user = await db.user.findUnique({ where: { id }, include: { merchant: { select: { id: true } } } });
-    if (!user || !await bcrypt.compare(request.body.password, user.passwordHash)) return refuse('That password is not correct');
+    const { password, credential } = request.body;
+    const proven = !!user && (credential ? (await googlePerson(credential))?.email === user.email.toLowerCase() : await bcrypt.compare(password ?? '', user.passwordHash));
+    if (!proven) return refuse(credential ? 'That is not the Google account on this sign-in' : 'That password is not correct');
     if (user.role === 'ADMIN') return refuse('An admin account cannot be deleted here');
     const open = await db.order.count({ where: { status: OPEN, OR: [{ customerId: id }, { driverId: id }, ...(user.merchant ? [{ merchantId: user.merchant.id }] : [])] } });
     if (open) return refuse('You have an order in progress. Delete your account after it is finished.');

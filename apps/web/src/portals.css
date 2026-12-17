@@ -164,8 +164,8 @@
 .ops h2 { font-size: var(--fs-card); font-weight: 600; }
 .ops h3 { font-size: var(--fs-body); font-weight: 600; }
 .ops-wrap { max-width: 80rem; }
-.ops-head { padding: 1.25rem; border-radius: 1.5rem; color: #fff; background: linear-gradient(120deg, color-mix(in srgb, var(--brand) 75%, #000), var(--brand) 55%, var(--secondary)); box-shadow: var(--shadow-lift); }
-.ops-head .ops-kicker { color: #fff; opacity: .85; font-size: var(--fs-caption); }
+.ops-head { padding: 1.25rem; border: 1px solid color-mix(in srgb, var(--brand) 40%, transparent); border-radius: var(--radius-lg); color: var(--text); background: linear-gradient(120deg, var(--surface), color-mix(in srgb, var(--brand) 18%, var(--surface))); box-shadow: var(--shadow-lift); }
+.ops-head .ops-kicker { color: var(--brand); opacity: .85; font-size: var(--fs-caption); }
 .ops button.ops-switch { min-height: 3rem; }
 .ops .ops-head .ops-switch { border: 0; background: #fff; color: #17243a; }
 .ops-card, .ops-state, .ops-waiting { border-radius: 1.25rem; }
@@ -176,7 +176,7 @@
 .ops-stat { display: flex; flex-direction: column; padding: .75rem 1rem; border: 1px solid var(--border); border-radius: 1.25rem; background: var(--surface); box-shadow: var(--shadow); }
 .ops-stat b { font-family: var(--font-display); font-size: var(--fs-page); line-height: 1.1; }
 .ops-stat span { color: var(--muted); font-size: var(--fs-caption); font-weight: 600; }
-.ops-stat.new, .ops-stage.new { --stage: #d9620f; }
+.ops-stat.new, .ops-stage.new { --stage: var(--brand); }
 .ops-stat.preparing, .ops-stage.preparing { --stage: var(--secondary); }
 .ops-stat.ready, .ops-stage.ready { --stage: var(--success); }
 .ops-stat { border-top: 4px solid var(--stage); }
