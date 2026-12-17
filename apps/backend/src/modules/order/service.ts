@@ -6,6 +6,8 @@ import { calculateDistance } from '../../utils/geo.js';
 import { fail } from '../../utils/httpError.js';
 import { claimJob } from './claim.js';
 import { orderChanged } from '../push/notify.js';
+import { readUpi } from '../payments/upi.js';
+import { discountFor, normalise } from '../coupons/discount.js';
 
 type OrderStatus = 'PENDING' | 'CONFIRMED' | 'PREPARING' | 'READY_FOR_PICKUP' | 'DRIVER_ASSIGNED' | 'PICKED_UP' | 'IN_TRANSIT' | 'DELIVERED' | 'CANCELLED' | 'REFUNDED';
 type PaymentStatus = 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'REFUNDED' | 'PARTIALLY_REFUNDED';
@@ -28,6 +30,7 @@ export class OrderService {
     paymentMethod?: PaymentMethod;
     notes?: string;
     pickupTime?: Date;
+    couponCode?: string;
   }) {
     // Validate cart
     const cart = await this.fastify.prisma.cart.findUnique({
@@ -95,6 +98,8 @@ export class OrderService {
       }
     }
 
+    if (data.paymentMethod === 'UPI' && !readUpi()) throw fail(400, 'UPI is not available. Choose cash.');
+
     // Validate pickup time for pickup orders
     if (data.deliveryType === 'PICKUP' && data.pickupTime) {
       const now = new Date();
@@ -107,13 +112,16 @@ export class OrderService {
     const deliveryFee = data.deliveryType === 'DELIVERY' ? merchant.deliveryFee : 0;
     const platformFee = Math.round(subtotal * 0.05 * 100) / 100; // 5% platform fee
     const tax = Math.round(subtotal * 0.05 * 100) / 100; // 5% tax
-    const total = subtotal + deliveryFee + platformFee + tax;
+    const beforeDiscount = subtotal + deliveryFee + platformFee + tax;
 
     // Create order
     const order = await this.fastify.prisma.$transaction(async (tx) => {
       // Emptying the cart first means a repeated checkout finds nothing to order.
       const cleared = await tx.cartItem.deleteMany({ where: { id: { in: cart.items.map(item => item.id) } } });
       if (cleared.count !== cart.items.length) throw fail(409, 'This order was already placed');
+
+      const discount = data.couponCode ? await discountFor(tx, data.couponCode, userId, subtotal) : 0;
+      const total = Math.round((beforeDiscount - discount) * 100) / 100;
 
       const order = await tx.order.create({
         data: {
@@ -127,6 +135,8 @@ export class OrderService {
           platformFee,
           tax,
           total,
+          discount,
+          couponCode: data.couponCode ? normalise(data.couponCode) : null,
           notes: data.notes,
           paymentMethod: data.paymentMethod,
           paymentStatus: data.paymentMethod === 'CASH' ? 'PENDING' : 'PENDING',
@@ -274,6 +284,7 @@ export class OrderService {
   async updateOrderStatus(orderId: string, userId: string, userRole: UserRole, data: {
     status: OrderStatus;
     note?: string;
+    paidBy?: 'CASH' | 'UPI';
   }) {
     const order = await this.getOrderById(orderId, userId, userRole);
 
@@ -330,6 +341,12 @@ export class OrderService {
       }
     }
 
+    // Whoever hands over says how the customer actually paid.
+    const delivering = data.status === 'DELIVERED';
+    if (delivering && order.paymentMethod === 'UPI' && !data.paidBy) throw fail(400, 'Say how the customer paid: UPI or cash');
+    if (delivering && data.paidBy === 'UPI' && !readUpi()) throw fail(400, 'UPI is not set up');
+    const paidBy = delivering ? data.paidBy ?? order.paymentMethod : undefined;
+
     const previousStatus = order.status;
     const updatedOrder = await this.fastify.prisma.$transaction(async (tx) => {
       const updated = await tx.order.update({
@@ -337,7 +354,8 @@ export class OrderService {
         where: { id: orderId, status: previousStatus },
         data: {
           status: data.status,
-          paymentStatus: data.status === 'DELIVERED' && order.paymentMethod === 'CASH' ? 'COMPLETED' : undefined,
+          paymentStatus: paidBy === 'CASH' || paidBy === 'UPI' ? 'COMPLETED' : undefined,
+          paymentMethod: paidBy ?? undefined,
           actualDeliveryTime: data.status === 'DELIVERED' ? new Date() : undefined,
           cancelledAt: data.status === 'CANCELLED' ? new Date() : undefined,
           cancellationReason: data.status === 'CANCELLED' ? data.note : undefined,

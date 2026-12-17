@@ -31,11 +31,11 @@ const adminRoutes: FastifyPluginAsync = async (fastify: any) => {
       where: { status: 'DELIVERED', OR: [{ actualDeliveryTime: range }, { actualDeliveryTime: null, createdAt: range }] },
       select: {
         subtotal: true, deliveryFee: true, platformFee: true, tax: true, total: true, deliveryType: true, paymentMethod: true,
-        merchant: { select: { id: true, name: true, commissionRate: true } },
+        merchant: { select: { id: true, name: true, commissionRate: true } }, discount: true,
         driver: { select: { id: true, firstName: true, lastName: true } },
       },
     });
-    const empty = () => ({ orders: 0, food: 0, deliveryFees: 0, platformFees: 0, tax: 0, total: 0, cash: 0, commission: 0, due: 0 });
+    const empty = () => ({ orders: 0, food: 0, deliveryFees: 0, platformFees: 0, tax: 0, total: 0, cash: 0, commission: 0, due: 0, discounts: 0, upi: 0 });
     const stores = new Map<string, any>(), riders = new Map<string, any>();
     const totals = empty();
     const add = (row: any, o: any, cash: boolean) => {
@@ -43,7 +43,7 @@ const adminRoutes: FastifyPluginAsync = async (fastify: any) => {
       row.tax += o.tax; row.total += o.total; if (cash) row.cash += o.total;
       // At the store's rate as it is now; food sales less commission is the store's share.
       const commission = Math.round(o.subtotal * o.merchant.commissionRate * 100) / 100;
-      row.commission += commission; row.due += o.subtotal - commission;
+      row.commission += commission; row.due += o.subtotal - commission; row.discounts += o.discount; if (o.paymentMethod === 'UPI') row.upi += o.total;
     };
     const rowFor = (map: Map<string, any>, id: string, name: string) => map.get(id) ?? map.set(id, { id, name, ...empty() }).get(id);
     for (const o of orders) {
@@ -59,8 +59,88 @@ const adminRoutes: FastifyPluginAsync = async (fastify: any) => {
     return { totals: tidy(totals), stores: list(stores), riders: list(riders) };
   });
 
-  fastify.get('/users', guard, async () =>
-    fastify.prisma.user.findMany({ select: userSelect, orderBy: { createdAt: 'desc' }, take: 200 }));
+  // Search runs on the server, so every account can be found, however many there are.
+  const listQuery = z.object({ q: z.string().trim().max(80).optional(), page: z.coerce.number().int().min(1).default(1) });
+  fastify.get('/users', { ...guard, schema: z.object({ query: listQuery }) as any }, async (request: any) => {
+    const { q, page } = request.query;
+    // Every word must match somewhere, so "Ravi Kumar" finds first and last name.
+    const where = q ? { AND: q.split(/\s+/).map((word: string) => ({ OR: ['firstName', 'lastName', 'email', 'phone', 'role', 'status']
+      .map(field => ({ [field]: { contains: field === 'role' || field === 'status' ? word.toUpperCase() : word } })) })) } : {};
+    const [data, total] = await Promise.all([
+      fastify.prisma.user.findMany({ where, select: userSelect, orderBy: { createdAt: 'desc' }, skip: (page - 1) * 50, take: 50 }),
+      fastify.prisma.user.count({ where }),
+    ]);
+    return { data, total };
+  });
+
+  const orderLine = { id: true, orderNumber: true, status: true, total: true, createdAt: true, merchant: { select: { name: true } }, customer: { select: { firstName: true } } };
+  const missing = (reply: any) => reply.status(404).send({ statusCode: 404, error: 'Not Found', message: 'Not found' });
+
+  fastify.get('/coupons', guard, async () => {
+    const [coupons, used] = await Promise.all([
+      fastify.prisma.coupon.findMany({ orderBy: { createdAt: 'desc' } }),
+      fastify.prisma.order.groupBy({ by: ['couponCode'], where: { couponCode: { not: null }, status: { not: 'CANCELLED' } }, _count: true, _sum: { discount: true } }),
+    ]);
+    return coupons.map((c: any) => {
+      const row = used.find((u: any) => u.couponCode === c.code);
+      return { ...c, used: row?._count ?? 0, given: row?._sum.discount ?? 0 };
+    });
+  });
+
+  fastify.post('/coupons', withBody(z.object({
+    code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{3,20}$/, 'use 3 to 20 letters or digits'),
+    percent: z.boolean(),
+    value: z.number().positive().max(10000),
+    maxDiscount: z.number().positive().max(10000).optional(),
+    minSubtotal: z.number().min(0).max(100000).default(0),
+    totalUses: z.number().int().positive().optional(),
+    expiresOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(d => !Number.isNaN(Date.parse(d))).optional(),
+  }).refine(c => !c.percent || c.value <= 90, { message: 'a percentage can be at most 90', path: ['value'] })), async (request: any, reply: any) => {
+    const { expiresOn, ...coupon } = request.body;
+    if (await fastify.prisma.coupon.findUnique({ where: { code: coupon.code } })) {
+      return reply.status(409).send({ statusCode: 409, error: 'Conflict', message: 'That code already exists' });
+    }
+    // Valid to the end of that day in India.
+    const expiresAt = expiresOn ? new Date(`${expiresOn}T23:59:59+05:30`) : null;
+    return reply.status(201).send(await fastify.prisma.coupon.create({ data: { ...coupon, expiresAt } }));
+  });
+
+  fastify.patch('/coupons/:id', withBody(z.object({ isActive: z.boolean() })), async (request: any) =>
+    fastify.prisma.coupon.update({ where: { id: request.params.id }, data: { isActive: request.body.isActive } }));
+
+  fastify.get('/users/:id', guard, async (request: any, reply: any) => {
+    const user = await fastify.prisma.user.findUnique({
+      where: { id: request.params.id },
+      select: { ...userSelect, addresses: { select: { id: true, street: true, city: true, postalCode: true } }, merchant: { select: { id: true, name: true } } },
+    });
+    if (!user) return missing(reply);
+    const where = user.role === 'DRIVER' ? { driverId: user.id } : user.role === 'MERCHANT' ? { merchant: { userId: user.id } } : { customerId: user.id };
+    const [orders, orderCount] = await Promise.all([
+      fastify.prisma.order.findMany({ where, select: orderLine, orderBy: { createdAt: 'desc' }, take: 20 }),
+      fastify.prisma.order.count({ where }),
+    ]);
+    return { ...user, orders, orderCount };
+  });
+
+  fastify.get('/merchants/:id', guard, async (request: any, reply: any) => {
+    const store = await fastify.prisma.merchant.findUnique({
+      where: { id: request.params.id },
+      select: {
+        id: true, name: true, description: true, address: true, phone: true, email: true, isActive: true, isOpen: true,
+        opensAt: true, closesAt: true, deliveryFee: true, minOrderAmount: true, commissionRate: true, rating: true, reviewCount: true,
+        user: { select: { id: true, firstName: true, lastName: true } },
+        products: { select: { id: true, name: true, price: true, isAvailable: true }, orderBy: { name: 'asc' } },
+      },
+    });
+    if (!store) return missing(reply);
+    const where = { merchantId: store.id };
+    const [orders, orderCount, delivered] = await Promise.all([
+      fastify.prisma.order.findMany({ where, select: orderLine, orderBy: { createdAt: 'desc' }, take: 20 }),
+      fastify.prisma.order.count({ where }),
+      fastify.prisma.order.aggregate({ where: { ...where, status: 'DELIVERED' }, _sum: { subtotal: true } }),
+    ]);
+    return { ...store, orders, orderCount, foodSales: delivered._sum.subtotal ?? 0 };
+  });
 
   fastify.patch('/users/:id/status', withBody(z.object({ status: z.enum(['ACTIVE', 'SUSPENDED']) })),
     async (request: any, reply: any) => {

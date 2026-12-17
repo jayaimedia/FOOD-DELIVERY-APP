@@ -58,6 +58,16 @@ Notifications with ring tone, Payouts report, site check, backup download. Not t
 alerts with the app closed need a web app manifest (not added). Stores have a saved commission rate of 15%:
 the owner to confirm it, and give a rider pay rule.
 
+Built after that, not live: offer codes (platform pays the discount; tax is still worked out on the full food
+value, to confirm with an accountant), admin detail pages, installable site.
+
+Phone apps: the Android test app is a Capacitor shell; closed-app alerts in it need Firebase, screen-off rider
+tracking needs a background-location plugin and testing on a phone; iPhone needs a Mac and an Apple developer
+account.
+
+UPI on delivery is built, not live. Owner to save the UPI ID (admin, Payouts) and scan a code to check the name.
+Payment is checked by a person; a gateway would confirm it automatically. `payment.json` sits beside the database.
+
 ## Demo data
 `DEMO=1` on `preview/server.mjs` adds sample stores and 1000 orders, locally only. Load more on long lists is live.
 

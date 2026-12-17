@@ -2,16 +2,17 @@ import { extraPhotos } from './Photos'
 import { useHistoryTab } from './hooks'
 import { Thumb } from './Customer'
 import { pages, LoadMore } from './paging'
-import { useCallback, useRef, useState } from 'react'
+import { useEffect, useCallback, useRef, useState } from 'react'
 import { PhotoField } from './PhotoField'
 import { uploadPhoto } from './photo'
 import './portals.css'
 import { api, send, money, label } from './api'
 import { usePolling } from './hooks'
 import { useBrand } from './theme'
+import UpiPay from './UpiPay'
 
 type Store = { opensAt: string; closesAt: string; coverImageUrl?: string | null; id: string; name: string; isOpen: boolean; isActive: boolean }
-type Order = { id: string; orderNumber: string; status: string; deliveryType: string; total: number; createdAt?: string; notes?: string; customer: { firstName: string }; items: { id: string; name: string; quantity: number }[] }
+type Order = { id: string; orderNumber: string; status: string; deliveryType: string; total: number; paymentMethod?: string; createdAt?: string; notes?: string; customer: { firstName: string }; items: { id: string; name: string; quantity: number }[] }
 type Product = { moreImages?: string | null; imageUrl?: string | null; id: string; name: string; price: number; isAvailable: boolean; isVegetarian?: boolean; stockQuantity: number | null }
 
 const NEXT: Record<string, [string, string]> = { PENDING: ['CONFIRMED', 'Accept order'], CONFIRMED: ['PREPARING', 'Start preparing'], PREPARING: ['READY_FOR_PICKUP', 'Mark ready'] }
@@ -47,6 +48,8 @@ const withinHours = ({ opensAt, closesAt }: { opensAt: string; closesAt: string 
 }
 
 export default function Partner() {
+  const [upiOn, setUpiOn] = useState(false)
+  useEffect(() => { api<{ upi: boolean }>('/payment/options').then(o => setUpiOn(o.upi)).catch(() => {}) }, [])
   const { appName } = useBrand()
   const [store, setStore] = useState<Store | null | undefined>(undefined)
   const [orders, setOrders] = useState<Order[] | null>(null)
@@ -189,7 +192,8 @@ export default function Partner() {
       <p className="ops-tags"><span className="ops-tag">{pickup ? 'Customer collects' : 'Delivery'}</span><span className={`ops-tag${o.status === 'CANCELLED' ? ' ops-bad' : o.status === 'DELIVERED' ? ' ops-good' : ''}`}>{o.status === 'PENDING' ? 'waiting for you' : label(o.status)}</span></p>
       <ul className="ops-items">{o.items.map(i => <li key={i.id}><b>{i.quantity} ×</b> {i.name}</li>)}</ul>
       {o.notes && <p className="ops-note">Note: {o.notes}</p>}
-      <p className="ops-total">{money(o.total)}</p>
+      <p className="ops-total">{money(o.total)}{pickup && o.paymentMethod === 'UPI' && ' · UPI'}</p>
+      {handover && upiOn && <UpiPay orderId={o.id} />}
       {o.status === 'READY_FOR_PICKUP' && !pickup && <p className="ops-muted">Waiting for a rider to accept.</p>}
       {o.status === 'DRIVER_ASSIGNED' && <p className="ops-muted">A rider is on the way to collect.</p>}
       {rejecting === o.id && o.status === 'PENDING'
@@ -199,7 +203,9 @@ export default function Partner() {
           </div>
         : <>
             {next && <button className="ops-primary" disabled={busy === o.id} onClick={() => move(o, next[0])}>{busy === o.id ? 'Saving…' : next[1]}</button>}
-            {handover && <button className="ops-primary" disabled={busy === o.id} onClick={() => move(o, 'DELIVERED')}>{busy === o.id ? 'Saving…' : 'Handed over'}</button>}
+            {handover && (upiOn ? (['CASH', 'UPI'] as const).map(paidBy => <button key={paidBy} className={(o.paymentMethod === 'UPI') === (paidBy === 'UPI') ? 'ops-primary' : 'ops-secondary'} disabled={busy === o.id}
+              onClick={() => run(o.id, () => send('PATCH', `/orders/${o.id}/status`, { status: 'DELIVERED', paidBy }))}>Handed over, paid {paidBy === 'UPI' ? 'by UPI' : 'in cash'}</button>)
+              : <button className="ops-primary" disabled={busy === o.id} onClick={() => run(o.id, () => send('PATCH', `/orders/${o.id}/status`, { status: 'DELIVERED', paidBy: 'CASH' }))}>{busy === o.id ? 'Saving…' : 'Handed over'}</button>)}
             {o.status === 'PENDING' && <button className="ops-link ops-bad" disabled={busy === o.id} onClick={() => setRejecting(o.id)}>Reject order</button>}
           </>}
     </article>

@@ -165,3 +165,17 @@ button.stat { display: flex; flex-direction: column; align-items: flex-start; ga
 .bell-panel li small { color: var(--text-muted, #64748b); }
 .topbar > .bell { margin-left: auto; }
 .topbar > .bell + button { margin-left: 0; }
+
+/* detail pages */
+button.open { display: inline; min-height: 0; padding: .25rem 0; border: 0; background: none; font-weight: 700; color: var(--brand); text-align: left; }
+.detail { display: grid; gap: .75rem; justify-items: stretch; }
+.detail > button { justify-self: start; }
+.detail h3 { margin: .5rem 0 0; }
+.facts { display: grid; margin: 0; }
+.facts > div { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--border); }
+.facts > div:last-child { border-bottom: 0; }
+.facts dt { color: var(--text-muted, #64748b); }
+.facts dd { display: flex; flex-direction: column; margin: 0; text-align: right; overflow-wrap: anywhere; }
+
+.offer-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; align-items: end; margin-bottom: 1rem; }
+.offer-form small { grid-column: 1 / -1; }

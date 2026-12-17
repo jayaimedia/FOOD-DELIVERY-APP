@@ -1,18 +1,20 @@
-import { useCallback, useState } from 'react'
+import { useEffect, useCallback, useState } from 'react'
 import './portals.css'
 import { api, send, money } from './api'
 import { usePolling } from './hooks'
 import { useBrand } from './theme'
 import { useShareLocation } from './useShareLocation'
+import UpiPay from './UpiPay'
 
 type Job = {
-  id: string; orderNumber: string; status: string; total: number
+  id: string; orderNumber: string; status: string; total: number; paymentMethod?: string
   items: { name: string; quantity: number }[]
   merchant: { name: string; address: string; phone: string }
   deliveryAddress: { street?: string; city: string; postalCode: string; latitude?: number; longitude?: number } | null
   customer?: { firstName: string; phone?: string }
 }
 const NEXT: Record<string, [string, string]> = { DRIVER_ASSIGNED: ['PICKED_UP', 'Picked up'], PICKED_UP: ['IN_TRANSIT', 'Start trip'], IN_TRANSIT: ['DELIVERED', 'Delivered, cash collected'] }
+const how = (j: { paymentMethod?: string }) => j.paymentMethod === 'UPI' ? 'UPI' : 'cash'
 const ORDER = ['DRIVER_ASSIGNED', 'PICKED_UP', 'IN_TRANSIT']
 
 const directions = (destination: string) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`
@@ -30,6 +32,8 @@ export default function Rider() {
   const [mine, setMine] = useState<Job[] | null>(null)
   const [jobs, setJobs] = useState<Job[]>([])
   const [busy, setBusy] = useState('')
+  const [upiOn, setUpiOn] = useState(false)
+  useEffect(() => { api<{ upi: boolean }>('/payment/options').then(o => setUpiOn(o.upi)).catch(() => {}) }, [])
   const load = useCallback(async () => {
     setMe(await api('/rider/me'))
     const [active, open] = await Promise.all([api<Job[]>('/rider/orders'), api<Job[]>('/rider/jobs')])
@@ -74,7 +78,7 @@ export default function Rider() {
     const address = drop ? [drop.street, drop.city, drop.postalCode].filter(Boolean).join(', ') : ''
     const customer = j.customer?.firstName ?? 'customer'
     return <article className="ops-card" key={j.id} aria-label={`Delivery ${j.orderNumber.slice(-6)}`}>
-      <header className="ops-row"><h2>#{j.orderNumber.slice(-6)}</h2><p className="ops-cash">Collect <b>{money(j.total)}</b> cash</p></header>
+      <header className="ops-row"><h2>#{j.orderNumber.slice(-6)}</h2><p className="ops-cash">Collect <b>{money(j.total)}</b> {how(j)}</p></header>
       <ul className="ops-items">{j.items.map((i, n) => <li key={n}><b>{i.quantity} ×</b> {i.name}</li>)}</ul>
       <ol className="ops-timeline">
         <li className={state(0)} aria-current={at === 0 ? 'step' : undefined}>
@@ -89,6 +93,7 @@ export default function Rider() {
           <Contact phone={j.customer?.phone} who="customer" destination={drop?.latitude ? `${drop.latitude},${drop.longitude}` : address} />
         </li>
       </ol>
+      {upiOn && at === 2 && <UpiPay orderId={j.id} />}
     </article>
   }
 
@@ -116,14 +121,17 @@ export default function Rider() {
               <div><dt>Pick up</dt><dd>{j.merchant.address}</dd></div>
               <div><dt>Drop area</dt><dd>{[j.deliveryAddress?.city, j.deliveryAddress?.postalCode].filter(Boolean).join(' ')}</dd></div>
             </dl>
-            <p className="ops-muted">{j.items.length} {j.items.length === 1 ? 'item' : 'items'} · cash to collect</p>
+            <p className="ops-muted">{j.items.length} {j.items.length === 1 ? 'item' : 'items'} · {how(j)} to collect</p>
             <button className="ops-primary" disabled={!!busy} onClick={() => run(j.id, () => send('POST', `/rider/jobs/${j.id}/accept`))}>{busy === j.id ? 'Accepting…' : 'Accept job'}</button>
           </article>)}
         </section>}
       </>}
     </div>
     {job && next && <div className="ops-dock"><div className="ops-action">
-      <button className="ops-primary" disabled={busy === job.id} onClick={() => run(job.id, () => send('PATCH', `/orders/${job.id}/status`, { status: next[0] }))}>{busy === job.id ? 'Saving…' : next[1]}</button>
+      {next[0] === 'DELIVERED' && upiOn ? <div className="pay-buttons">
+        {(['CASH', 'UPI'] as const).map(paidBy => <button key={paidBy} className={(job.paymentMethod === 'UPI') === (paidBy === 'UPI') ? 'ops-primary' : 'ops-secondary'} disabled={busy === job.id}
+          onClick={() => run(job.id, () => send('PATCH', `/orders/${job.id}/status`, { status: 'DELIVERED', paidBy }))}>Delivered, paid {paidBy === 'UPI' ? 'by UPI' : 'in cash'}</button>)}
+      </div> : <button className="ops-primary" disabled={busy === job.id} onClick={() => run(job.id, () => send('PATCH', `/orders/${job.id}/status`, { status: next[0], ...(next[0] === 'DELIVERED' && { paidBy: 'CASH' }) }))}>{busy === job.id ? 'Saving…' : next[1]}</button>}
     </div></div>}
   </main>
 }

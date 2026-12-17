@@ -4,6 +4,8 @@ import Appearance from './Appearance'
 import Posters from './Posters'
 import Bell from './Bell'
 import Payouts from './Payouts'
+import Offers from './Offers'
+import Detail, { type Target } from './Detail'
 import { usePolling, useHistoryTab } from './hooks'
 import { useBrand } from './theme'
 
@@ -12,12 +14,12 @@ type Overview = { users: number; stores: number; pendingStores: number; orders: 
 type Store = { id: string; name: string; address: string; phone: string; isActive: boolean; _count: { products: number; orders: number } }
 type Person = { id: string; email: string; phone: string | null; firstName: string; lastName: string; role: string; status: string; driverProfile: { vehicleNumber: string } | null }
 type Order = { id: string; orderNumber: string; status: string; total: number; merchant: { name: string }; customer: { firstName: string } }
-const TABS = ['Overview', 'Stores', 'Users', 'Orders', 'Payouts', 'Messages', 'Posters', 'Appearance'] as const
+const TABS = ['Overview', 'Stores', 'Users', 'Orders', 'Payouts', 'Offers', 'Messages', 'Posters', 'Appearance'] as const
 type Tab = typeof TABS[number]
 const ICONS: Record<Tab, string> = {
   Overview: 'M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z', Stores: 'M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6',
   Users: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M22 21c0-3-2-5-4-6', Orders: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
-  Payouts: 'M6 4h12M6 9h12M9 4c6 0 6 10 0 10H6l8 7', Messages: 'M4 5h16v12H9l-5 4z', Posters: 'M5 3h14v18H5zM5 16l4-4 3 3 3-4 4 5M9 8v.5', Appearance: 'M12 3a9 9 0 100 18c2 0 2-2 1-3s0-3 2-3h3c2 0 3-1 3-3 0-5-4-9-9-9zM7 11v.5M10 7v.5M15 7v.5',
+  Payouts: 'M6 4h12M6 9h12M9 4c6 0 6 10 0 10H6l8 7', Offers: 'M3 12V4h8l10 10-8 8zM7.5 8h.5', Messages: 'M4 5h16v12H9l-5 4z', Posters: 'M5 3h14v18H5zM5 16l4-4 3 3 3-4 4 5M9 8v.5', Appearance: 'M12 3a9 9 0 100 18c2 0 2-2 1-3s0-3 2-3h3c2 0 3-1 3-3 0-5-4-9-9-9zM7 11v.5M10 7v.5M15 7v.5',
 }
 const Glyph = ({ d }: { d: string }) => <svg className="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>
 
@@ -66,7 +68,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
   const [tab, setTab] = useHistoryTab<Tab>('Overview')
   const [menuOpen, setMenuOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const open = (next: Tab) => { setTab(next); setQuery(''); setMenuOpen(false) }
+  const open = (next: Tab) => { setTab(next); setQuery(''); setDetail(undefined); setUserPages(1); setMenuOpen(false) }
   const [recent, setRecent] = useState<Order[]>()
   const [overview, setOverview] = useState<Overview>()
   const [stores, setStores] = useState<Store[]>()
@@ -74,6 +76,9 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
   const [orders, setOrders] = useState<Order[]>()
   const [orderPages, setOrderPages] = useState(1)
   const [messages, setMessages] = useState<Message[]>()
+  const [userPages, setUserPages] = useState(1)
+  const [userTotal, setUserTotal] = useState(0)
+  const [detail, setDetail] = useState<Target>()
   const [moreOrders, setMoreOrders] = useState(false)
   const load = useCallback(async () => {
     if (tab === 'Overview') {
@@ -81,7 +86,12 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
       setOverview(totals); setRecent(latest.data)
     }
     if (tab === 'Stores') setStores(await api('/admin/merchants'))
-    if (tab === 'Users') setUsers(await api('/admin/users'))
+    if (tab === 'Users') {
+      const results = await Promise.all(Array.from({ length: userPages }, (_, i) =>
+        api<{ data: Person[]; total: number }>(`/admin/users?page=${i + 1}&q=${encodeURIComponent(query.trim())}`)))
+      setUsers([...new Map(results.flatMap(r => r.data).map(u => [u.id, u])).values()])
+      setUserTotal(results[0].total)
+    }
     if (tab === 'Messages') setMessages(await api('/admin/enquiries'))
     if (tab === 'Orders') {
       const results = await Promise.all(Array.from({ length: orderPages }, (_, i) =>
@@ -89,7 +99,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
       setOrders([...new Map(results.flatMap(r => r.data).map(o => [o.id, o])).values()])
       setMoreOrders(orderPages < results[0].pagination.totalPages)
     }
-  }, [tab, orderPages])
+  }, [tab, orderPages, userPages, query])
   const { error, act } = usePolling(load)
 
   const approveRider = (event: React.FormEvent<HTMLFormElement>, userId: string) => {
@@ -98,11 +108,11 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
     act(() => send('POST', '/admin/riders', { userId, ...vehicle }))
   }
 
-  const loading = { Overview: !overview, Stores: !stores, Users: !users, Orders: !orders, Messages: !messages, Posters: false, Payouts: false, Appearance: false }[tab]
+  const loading = { Overview: !overview, Stores: !stores, Users: !users, Orders: !orders, Messages: !messages, Posters: false, Payouts: false, Offers: false, Appearance: false }[tab]
 
   const match = (...values: (string | null | undefined)[]) => values.join(' ').toLowerCase().includes(query.trim().toLowerCase())
   const shownStores = stores?.filter(s => match(s.name, s.address, s.phone))
-  const shownUsers = users?.filter(u => match(u.firstName, u.lastName, u.email, u.phone, label(u.role), label(u.status)))
+  const shownUsers = users // searched on the server
   const shownOrders = orders?.filter(o => match(o.orderNumber, o.merchant.name, o.customer.firstName, label(o.status)))
   const chip = (status: string) => <span className={`chip ${status.toLowerCase()}`}>{label(status)}</span>
 
@@ -119,7 +129,9 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
     </nav>
     <main>
       <h2 className="page-title">{tab}</h2>
-      {(tab === 'Stores' || tab === 'Users' || tab === 'Orders') && <input type="search" className="find" value={query} onChange={e => setQuery(e.target.value)} placeholder={tab === 'Orders' ? 'Search the orders shown' : `Search ${tab.toLowerCase()}`} aria-label={`Search ${tab.toLowerCase()}`} />}
+      {detail && <Detail target={detail} onBack={() => setDetail(undefined)} onOpen={setDetail} />}
+      {!detail && <>
+      {(tab === 'Stores' || tab === 'Users' || tab === 'Orders') && <input type="search" className="find" value={query} onChange={e => { setQuery(e.target.value); setUserPages(1) }} placeholder={tab === 'Orders' ? 'Search the orders shown' : `Search ${tab.toLowerCase()}`} aria-label={`Search ${tab.toLowerCase()}`} />}
       {error && tab !== 'Appearance' && <p className="alert" role="alert">{error}</p>}
       {loading && !error && <div role="status" aria-label="Loading">{[0, 1, 2].map(i => <div key={i} className="skeleton" />)}</div>}
 
@@ -131,17 +143,17 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
         {overview.pendingStores > 0 && <p className="card attention"><b>{overview.pendingStores} {overview.pendingStores === 1 ? 'store is' : 'stores are'} waiting for approval.</b> <button className="primary" onClick={() => open('Stores')}>Review</button></p>}
         {recent && recent.length > 0 && <section>
           <h3>Latest orders</h3>
-          <div className="table">{recent.map(o => <article key={o.id} className="card row"><div><b>#{o.orderNumber.slice(-6)} · {o.merchant.name}</b><small>{o.customer.firstName} · {money(o.total)}</small></div>{chip(o.status)}</article>)}</div>
+          <div className="table">{recent.map(o => <article key={o.id} className="card row"><div><button type="button" className="open" onClick={() => setDetail({ kind: 'order', id: o.id })}>#{o.orderNumber.slice(-6)} · {o.merchant.name}</button><small>{o.customer.firstName} · {money(o.total)}</small></div>{chip(o.status)}</article>)}</div>
         </section>}
       </>}
 
       {tab === 'Stores' && shownStores && (shownStores.length === 0 ? <p className="empty">{query ? 'Nothing matches.' : 'No stores yet. They appear here when a partner signs up.'}</p> : shownStores.map(s => <article key={s.id} className="card row">
-        <div><b>{s.name}</b><small>{s.address} · {s.phone} · {s._count.products} items · {s._count.orders} orders</small></div>
+        <div><button type="button" className="open" onClick={() => setDetail({ kind: 'store', id: s.id })}>{s.name}</button><small>{s.address} · {s.phone} · {s._count.products} items · {s._count.orders} orders</small></div>
         <button className={s.isActive ? '' : 'primary'} aria-label={`${s.isActive ? 'Suspend' : 'Approve'} ${s.name}`} onClick={() => (!s.isActive || confirm(`Suspend ${s.name}? Customers will not see it.`)) && act(() => send('PATCH', `/admin/merchants/${s.id}`, { isActive: !s.isActive }))}>{s.isActive ? 'Suspend' : 'Approve'}</button>
       </article>))}
 
       {tab === 'Users' && shownUsers && (shownUsers.length === 0 ? <p className="empty">{query ? 'Nothing matches.' : 'No users yet.'}</p> : shownUsers.map(u => <article key={u.id} className="card row">
-        <div><b>{u.firstName} {u.lastName}</b><small>{u.email} · {u.phone} · {label(u.role)} · {label(u.status)}{u.driverProfile && ` · ${u.driverProfile.vehicleNumber}`}</small></div>
+        <div><button type="button" className="open" onClick={() => setDetail({ kind: 'user', id: u.id })}>{u.firstName} {u.lastName}</button><small>{u.email} · {u.phone} · {label(u.role)} · {label(u.status)}{u.driverProfile && ` · ${u.driverProfile.vehicleNumber}`}</small></div>
         {u.role !== 'ADMIN' && <button className={u.status === 'ACTIVE' ? '' : 'primary'} aria-label={`${u.status === 'ACTIVE' ? 'Suspend' : 'Activate'} ${u.firstName} ${u.lastName}`} onClick={() => (u.status !== 'ACTIVE' || confirm(`Suspend ${u.firstName} ${u.lastName}? They will not be able to use the app.`)) && act(() => send('PATCH', `/admin/users/${u.id}/status`, { status: u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE' }))}>{u.status === 'ACTIVE' ? 'Suspend' : 'Activate'}</button>}
         {u.role === 'DRIVER' && !u.driverProfile && <form className="rider" onSubmit={e => approveRider(e, u.id)}>
           <label>Vehicle type<select name="vehicleType"><option>BIKE</option><option>SCOOTER</option><option>CYCLE</option><option>CAR</option></select></label>
@@ -152,12 +164,14 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
       </article>))}
 
       {tab === 'Orders' && shownOrders && (shownOrders.length === 0 ? <p className="empty">{query ? 'Nothing matches the orders shown. Try Load more.' : 'No orders yet.'}</p> : shownOrders.map(o => <article key={o.id} className="card row">
-        <div><b>#{o.orderNumber.slice(-6)} · {o.merchant.name}</b><small>{o.customer.firstName} · {money(o.total)}</small></div>
+        <div><button type="button" className="open" onClick={() => setDetail({ kind: 'order', id: o.id })}>#{o.orderNumber.slice(-6)} · {o.merchant.name}</button><small>{o.customer.firstName} · {money(o.total)}</small></div>
         {chip(o.status)}
         {!['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status) && <button className="danger" aria-label={`Cancel order ${o.orderNumber.slice(-6)}`} onClick={() => confirm('Cancel this order?') && act(() => send('PATCH', `/orders/${o.id}/status`, { status: 'CANCELLED', note: 'Cancelled by admin' }))}>Cancel</button>}
       </article>))}
 
       {tab === 'Orders' && moreOrders && <button type="button" onClick={() => setOrderPages(orderPages + 1)}>Load more</button>}
+
+      {tab === 'Users' && users && users.length < userTotal && <button type="button" onClick={() => setUserPages(userPages + 1)}>Load more ({users.length} of {userTotal})</button>}
 
       {tab === 'Messages' && messages && (messages.length === 0 ? <p className="empty">No messages yet.</p> : messages.map(msg => <article key={msg.id} className="card">
         <b>{msg.name} · {msg.kind === 'FRANCHISE' ? 'Franchise' : 'Contact'}</b>
@@ -166,8 +180,10 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
       </article>))}
 
       {tab === 'Payouts' && <Payouts />}
+      {tab === 'Offers' && <Offers />}
       {tab === 'Posters' && <Posters />}
       {tab === 'Appearance' && <Appearance />}
+      </>}
     </main>
   </div>
 }

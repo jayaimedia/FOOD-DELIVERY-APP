@@ -271,6 +271,7 @@ model Order {
   platformFee           Float    @default(0)
   tax                   Float    @default(0)
   discount              Float    @default(0)
+  couponCode            String?
   total                 Float
   paymentStatus         String   @default("PENDING")
   paymentMethod         String?
@@ -295,6 +296,7 @@ model Order {
   @@index([status])
   @@index([createdAt])
   @@index([orderNumber])
+  @@index([couponCode])
 }
 
 model OrderItem {
@@ -479,4 +481,17 @@ model PaymentMethodModel {
 
   @@index([userId])
   @@index([providerId])
+}
+// An offer code. The platform pays the discount; the store's food sales are unchanged.
+model Coupon {
+  id          String    @id @default(cuid())
+  code        String    @unique
+  percent     Boolean
+  value       Float
+  maxDiscount Float?
+  minSubtotal Float     @default(0)
+  totalUses   Int?
+  expiresAt   DateTime?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
 }

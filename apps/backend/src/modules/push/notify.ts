@@ -21,9 +21,13 @@ export function isPushService(endpoint: string) {
 }
 
 // Reads and writes are synchronous, so two requests cannot interleave.
+// Read from disk once, as one server process owns the file and every open app asks every few seconds.
+let cached: Store | undefined;
+
 function load(): Store {
+  if (cached) return cached;
   try {
-    return JSON.parse(readFileSync(file(), 'utf8'));
+    return (cached = JSON.parse(readFileSync(file(), 'utf8')) as Store);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
     const fresh = { ...webpush.generateVAPIDKeys(), devices: [] };
@@ -35,6 +39,7 @@ function load(): Store {
 function save(store: Store) {
   writeFileSync(`${file()}.tmp`, JSON.stringify(store), { mode: 0o600 });
   renameSync(`${file()}.tmp`, file());
+  cached = store;
 }
 
 export const publicKey = () => load().publicKey;

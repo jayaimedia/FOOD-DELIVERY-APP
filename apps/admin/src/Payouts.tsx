@@ -2,12 +2,13 @@
 import { useCallback, useState } from 'react'
 import { api, money } from './api'
 import { usePolling } from './hooks'
+import UpiSettings from './UpiSettings'
 
-type Row = { id: string; name: string; orders: number; food: number; deliveryFees: number; platformFees: number; tax: number; total: number; cash: number; commission: number; due: number }
+type Row = { id: string; name: string; orders: number; food: number; deliveryFees: number; platformFees: number; tax: number; total: number; cash: number; commission: number; due: number; discounts: number; upi: number }
 type Report = { totals: Omit<Row, 'id' | 'name'>; stores: Row[]; riders: Row[] }
 
-const STORE_COLUMNS = [['orders', 'Orders'], ['food', 'Food sales'], ['commission', 'Commission'], ['due', 'Store share'], ['deliveryFees', 'Delivery fees'], ['platformFees', 'Platform fee'], ['tax', 'Tax'], ['total', 'Customers paid'], ['cash', 'Cash held by store']] as const
-const RIDER_COLUMNS = [['orders', 'Deliveries'], ['cash', 'Cash collected'], ['deliveryFees', 'Delivery fees on trips']] as const
+const STORE_COLUMNS = [['orders', 'Orders'], ['food', 'Food sales'], ['commission', 'Commission'], ['due', 'Store share'], ['deliveryFees', 'Delivery fees'], ['platformFees', 'Platform fee'], ['tax', 'Tax'], ['discounts', 'Discounts'], ['total', 'Customers paid'], ['upi', 'Paid by UPI'], ['cash', 'Cash held by store']] as const
+const RIDER_COLUMNS = [['orders', 'Deliveries'], ['cash', 'Cash collected'], ['upi', 'Paid by UPI'], ['deliveryFees', 'Delivery fees on trips']] as const
 type Columns = readonly (readonly [keyof Row, string])[]
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
@@ -42,6 +43,7 @@ export default function Payouts() {
   </section>
 
   return <>
+    <UpiSettings />
     <div className="period">
       <label>From<input type="date" value={from} max={to} onChange={e => setFrom(e.target.value)} /></label>
       <label>To<input type="date" value={to} min={from} onChange={e => setTo(e.target.value)} /></label>

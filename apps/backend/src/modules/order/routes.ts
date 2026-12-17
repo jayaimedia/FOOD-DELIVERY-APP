@@ -10,6 +10,8 @@ import {
   orderQuerySchema,
   rateOrderSchema,
 } from './schemas.js';
+import { z } from 'zod';
+import { discountFor, normalise } from '../coupons/discount.js';
 // import { OrderStatus, UserRole } from '@prisma/client';
 
 const orderRoutes: FastifyPluginAsync = async (fastify) => {
@@ -49,6 +51,18 @@ const orderRoutes: FastifyPluginAsync = async (fastify) => {
       }
       throw error;
     }
+  });
+
+  // What a code would take off the current cart, before placing the order.
+  fastify.post('/coupon', {
+    preHandler: [fastify.authenticate, fastify.requireCustomer],
+    schema: z.object({ body: z.object({ code: z.string().trim().min(3).max(20) }) }) as any,
+    config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
+  }, async (request: any) => {
+    const cart = await fastify.prisma.cart.findUnique({ where: { userId: request.user.id }, include: { items: { include: { product: true } } } });
+    const subtotal = cart?.items.reduce((sum, item) => sum + item.product.price * item.quantity, 0) ?? 0;
+    const discount = await discountFor(fastify.prisma, request.body.code, request.user.id, subtotal);
+    return { code: normalise(request.body.code), discount };
   });
 
   // Get order by ID

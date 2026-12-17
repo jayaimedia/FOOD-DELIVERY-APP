@@ -45,7 +45,7 @@ const api = spawn(process.execPath, ['dist/index.js'], {
 });
 api.on('exit', code => process.exit(code ?? 1));
 
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 
 createServer((req, res) => {
   if (req.url.startsWith('/api/') || req.url.startsWith('/docs')) {

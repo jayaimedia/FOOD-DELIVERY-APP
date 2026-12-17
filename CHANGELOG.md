@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- UPI on delivery: QR code for the exact amount shown by the rider or store, who marks the order paid by UPI or
+  cash. UPI ID is saved under Payouts in the admin; empty means UPI is off (not live).
+- Offer codes: admin "Offers", code box at checkout; once per customer. **Database migration** `coupons`
+  (new table and one empty column) (not live).
+- Admin detail pages for a user, store and order; user search and "Load more" cover every account (not live).
+- The site can be installed on a phone's home screen (needed for iPhone alerts) (not live).
+- Notices file is read once and kept in memory (not live).
 
 ## 2026-12-17 (fourth release, live)
 - Order notifications: bell with a list and ring tone for customer, partner, rider and admin; optional

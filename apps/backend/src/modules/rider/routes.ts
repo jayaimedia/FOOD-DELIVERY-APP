@@ -35,7 +35,7 @@ const riderRoutes: FastifyPluginAsync = async (fastify: any) => {
       where: { status: 'READY_FOR_PICKUP', deliveryType: 'DELIVERY', driverId: null },
       orderBy: { createdAt: 'asc' },
       select: {
-        id: true, orderNumber: true, status: true, total: true,
+        id: true, orderNumber: true, status: true, total: true, paymentMethod: true,
         ...include,
         deliveryAddress: { select: { city: true, postalCode: true } },
       },

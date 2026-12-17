@@ -9,7 +9,7 @@ type Address = { id: string; street: string; city: string; postalCode: string }
 type OrderLine = { id: string; productId?: string; name: string; quantity: number; price?: number }
 type Order = { id: string; orderNumber: string; status: string; deliveryType: string; total: number; merchant: { name: string }; items: OrderLine[] }
 type OrderDetail = Order & {
-  subtotal?: number; deliveryFee?: number; platformFee?: number; tax?: number; estimatedDeliveryTime?: string
+  paymentMethod?: string; subtotal?: number; deliveryFee?: number; platformFee?: number; tax?: number; estimatedDeliveryTime?: string
   merchant: { name: string; phone?: string; address?: string; latitude?: number; longitude?: number }
   deliveryAddress?: { latitude?: number | null; longitude?: number | null } | null
   driverLocationUpdates?: { latitude: number; longitude: number; createdAt: string }[]
@@ -102,6 +102,17 @@ export function Checkout({ onPlaced, subtotal, deliveryFee, minOrder, items, sto
   const [locating, setLocating] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [code, setCode] = useState('')
+  const [upiOn, setUpiOn] = useState(false)
+  const [payBy, setPayBy] = useState('CASH')
+  useEffect(() => { api<{ upi: boolean }>('/payment/options').then(o => setUpiOn(o.upi)).catch(() => {}) }, [])
+  const [offer, setOffer] = useState<{ code: string; discount: number; subtotal: number } | null>(null)
+  const [codeProblem, setCodeProblem] = useState('')
+  const applyCode = async () => {
+    setCodeProblem('')
+    try { setOffer({ ...await send<{ code: string; discount: number }>('POST', '/orders/coupon', { code }), subtotal }) }
+    catch (e) { setOffer(null); setCodeProblem(errorText(e)) }
+  }
 
   useEffect(() => {
     api<Address[]>('/addresses').then(list => { setAddresses(list); setAddressId(list[0]?.id || ''); setAdding(!list.length) })
@@ -129,14 +140,16 @@ export function Checkout({ onPlaced, subtotal, deliveryFee, minOrder, items, sto
     event.preventDefault(); setBusy(true); setError('')
     const notes = new FormData(event.currentTarget).get('notes') || undefined
     try {
-      onPlaced(await send('POST', '/orders', { deliveryType: type, deliveryAddressId: type === 'DELIVERY' ? addressId : undefined, paymentMethod: 'CASH', notes }))
+      onPlaced(await send('POST', '/orders', { deliveryType: type, deliveryAddressId: type === 'DELIVERY' ? addressId : undefined, paymentMethod: payBy, notes, couponCode: discount ? offer!.code : undefined }))
     } catch (e) { setError(errorText(e)) } finally { setBusy(false) }
   }
 
   // Same sums as the order service, so the bill shown is the bill charged.
   const fee = type === 'DELIVERY' ? deliveryFee : 0
   const percent = Math.round(subtotal * 0.05 * 100) / 100
-  const total = subtotal + fee + percent + percent
+  // A changed basket needs the code applied again, so the bill never shows an old discount.
+  const discount = offer && offer.subtotal === subtotal ? offer.discount : 0
+  const total = Math.round((subtotal + fee + percent + percent - discount) * 100) / 100
   const short = minOrder - subtotal
 
   return <div className="split">
@@ -180,7 +193,16 @@ export function Checkout({ onPlaced, subtotal, deliveryFee, minOrder, items, sto
       <div className="line"><span>Delivery fee</span><span>{money(fee)}</span></div>
       <div className="line"><span>Platform fee (5%)</span><span>{money(percent)}</span></div>
       <div className="line"><span>Tax (5%)</span><span>{money(percent)}</span></div>
-      <div className="line grand"><span>To pay in cash</span><span>{money(total)}</span></div>
+      {discount > 0 && <div className="line"><span>Code {offer!.code}</span><span>− {money(discount)}</span></div>}
+      <div className="coupon">
+        <input value={code} onChange={e => setCode(e.target.value.toUpperCase())} maxLength={20} placeholder="Offer code" aria-label="Offer code" />
+        <button type="button" className="secondary" onClick={applyCode} disabled={code.trim().length < 3}>Apply</button>
+      </div>
+      {codeProblem && <div className="form-error" role="alert">{codeProblem}</div>}
+      <div className="line grand"><span>{payBy === 'UPI' ? 'To pay by UPI' : 'To pay in cash'}</span><span>{money(total)}</span></div>
+      {upiOn && <div className="segmented" role="group" aria-label="How will you pay">
+        {[['CASH', 'Cash'], ['UPI', 'UPI on delivery']].map(([value, text]) => <button key={value} type="button" aria-pressed={payBy === value} onClick={() => setPayBy(value)}>{value === 'UPI' && type === 'PICKUP' ? 'UPI at the store' : text}</button>)}
+      </div>}
       <form className="checkout-form" onSubmit={place}>
         <label>Order notes (optional)<textarea name="notes" placeholder="Anything the store should know?" /></label>
         {short > 0 && <div className="notice">Add {money(short)} more to reach the {money(minOrder)} minimum order.</div>}
@@ -272,7 +294,7 @@ export function TrackOrder({ id, onBack }: { id: string; onBack: () => void }) {
     <div className="panel">
       {order.items.map(i => <div className="line" key={i.id}><span>{i.quantity} × {i.name}</span>{i.price !== undefined && <span>{money(i.price * i.quantity)}</span>}</div>)}
       <hr />
-      <div className="line grand"><span>Total · cash</span><span>{money(order.total)}</span></div>
+      <div className="line grand"><span>Total · {order.paymentMethod === 'UPI' ? 'UPI' : 'cash'}</span><span>{money(order.total)}</span></div>
       {order.merchant.phone && <a className="text-button" href={`tel:${order.merchant.phone}`}>Call the store</a>}
       {CANCELLABLE.includes(order.status) && <button className="text-button" onClick={() => act(() => send('POST', `/orders/${order.id}/cancel`, { reason: 'Cancelled by customer' }))}>Cancel order</button>}
     </div>
