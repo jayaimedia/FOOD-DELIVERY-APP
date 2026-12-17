@@ -1,0 +1,33 @@
+name: Android test app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['apps/android-app/**', '.github/workflows/android.yml']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/android-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npx cap add android
+      - run: node prepare.mjs
+      - run: ./gradlew assembleDebug --no-daemon
+        working-directory: apps/android-app/android
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk oorilo-test.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oorilo-test-apk
+          path: apps/android-app/oorilo-test.apk

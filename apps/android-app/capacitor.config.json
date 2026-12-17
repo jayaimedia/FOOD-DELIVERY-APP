@@ -1,0 +1,6 @@
+{
+  "appId": "in.oorilo.app",
+  "appName": "OORILO",
+  "webDir": "www",
+  "server": { "url": "https://oorilo.in", "errorPath": "index.html" }
+}
