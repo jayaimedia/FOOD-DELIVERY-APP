@@ -28,7 +28,13 @@ const require = createRequire(join(backend, 'package.json'));
 const { PrismaClient } = require('@prisma/client');
 const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
-await prisma.user.updateMany({ data: { passwordHash: await bcrypt.hash(password, 12) } });
+const passwordHash = await bcrypt.hash(password, 12);
+await prisma.user.updateMany({ data: { passwordHash } });
+// DEMO=1 adds many stores and 1000 orders for trying the screens with realistic lists.
+if (process.env.DEMO === '1') {
+  const { addDemoData } = await import('./demo-data.mjs');
+  await addDemoData(prisma, passwordHash);
+}
 await prisma.$disconnect();
 
 const API_PORT = Number(process.env.API_PORT || 4100);

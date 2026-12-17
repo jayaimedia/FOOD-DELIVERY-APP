@@ -1,7 +1,10 @@
 # Changelog
 
 ## Unreleased
-- "Load more" on store, menu and order lists, which stopped at 50 (built and tested, not live yet).
+- Demo data for the local test server (`DEMO=1`): 11 stores in 5 towns, 20 customers, 5 riders, 1000 orders.
+
+## 2026-12-17 (second release)
+- "Load more" on store, menu and order lists, which stopped at 50 (live).
 - Rules for Claude (`CLAUDE.md`): every change is recorded here, in the status notes and in the README.
 - Removed the unused Render demo setup.
 

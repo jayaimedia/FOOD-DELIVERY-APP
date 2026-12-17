@@ -35,6 +35,10 @@ In `apps/backend`, `apps/web` and `apps/admin`: `npm install`, then `npm run dev
 
 Tests: `npm test` in `apps/backend`.
 
+**Demo data:** build the three apps, then start `preview/server.mjs` with `DEMO=1` and your own `PREVIEW_PASSWORD`
+to get 11 stores in 5 towns and 1000 orders. Sign in as `customer@`, `merchant@`, `grocery@`, `driver@` or
+`admin@quickcart.local`. The data is rebuilt on every start and never goes to the live site.
+
 ## Checks and the Android app
 
 GitHub Actions builds and tests every commit to `main`.
