@@ -42,7 +42,6 @@ veg-only filter, order again, automatic opening hours, theme settings in admin.
 | Store opening hours | Automatic from the daily opening and closing times (India time); the switch closes early. Per-weekday hours are not editable |
 | Backups | Kept on the same server only |
 | Rider-race test | Failed once, passed in four reruns; watch for it |
-| Hidden "Add +" button | Fixed in the code (dish drawing covered it when there was no photo); not live |
 | Play Store and App Store apps | Not in the stores. An Android test app (`apps/android-app`, built by GitHub Actions) opens the live site; not yet tried on a phone. No iPhone app |
 
 ## Needed from the owner
@@ -70,7 +69,7 @@ UPI on delivery is live but off. Owner to save the UPI ID (admin, Payouts) and s
 Payment is checked by a person; a gateway would confirm it automatically. `payment.json` sits beside the database.
 
 Play Store: preparation is in `docs/play-store/README.md`. Waiting for the owner: developer account, contact
-email, upload key, real stores. Retake the screenshots with real stores. Redis is only used for one-time codes and
+email, real stores. The upload key was made on 17 Dec (two GitHub secrets set; the owner keeps the key file and password). Retake the screenshots with real stores. Redis is only used for one-time codes and
 is not installed on the server.
 
 Screen-off rider tracking is in the Android test app (web side live); not yet tried on a phone.
@@ -78,7 +77,7 @@ Heavy traffic still needs a paid map provider (`apps/web/src/maps.ts`) and, with
 
 Restyle to `DESIGN_SYSTEM.md` (sea palette, live): tokens, shared pieces, Home, and Store and menu done (live). Cart done (live). Checkout done (live).
 My orders and tracking done (live).
-Next: sign-in and location. App icons, install manifest icons and Play Store pictures are still blue. Home banners are still to become small pills.
+Next: sign-in and location. Icons and the Play Store banner are in sea colours (not committed); the Play Store phone screenshots are still the old look. Home banners are still to become small pills.
 
 Sign-in: phone or email with password, and Google for customers (live, button off until a client ID is saved). Google needs the owner's
 OAuth client ID; SMS and email codes need provider accounts.
