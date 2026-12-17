@@ -1,10 +1,12 @@
 # Changelog
 
 ## Unreleased
-- Delete-account page (in the app and at `#delete-account`), needed by Google Play (not live).
+
+## 2026-12-17 (sixth release, live)
+- Delete-account page (in the app and at `#delete-account`), needed by Google Play.
 - Signed Play Store build (`android-release.yml`, `make-upload-key.ps1`), app icon in brand colours, listing
-  text and pictures in `docs/play-store/` (not live).
-- Policy and help text mention UPI (not live).
+  text and pictures in `docs/play-store/`.
+- Policy and help text mention UPI.
 
 ## 2026-12-17 (fifth release, live)
 - UPI on delivery: QR code for the exact amount shown by the rider or store, who marks the order paid by UPI or
