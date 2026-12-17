@@ -3,6 +3,7 @@ import './portals.css'
 import { api, send, money } from './api'
 import { usePolling } from './hooks'
 import { useBrand } from './theme'
+import { useShareLocation } from './useShareLocation'
 
 type Job = {
   id: string; orderNumber: string; status: string; total: number
@@ -41,6 +42,9 @@ export default function Rider() {
     await act(action)
     setBusy('')
   }
+
+  const onTrip = mine?.find(j => j.status === 'PICKED_UP' || j.status === 'IN_TRANSIT')
+  const locationProblem = useShareLocation(onTrip?.id ?? null)
 
   const alert = error && <p className="ops-error" role="alert">{error}</p>
 
@@ -97,6 +101,9 @@ export default function Rider() {
         </button>
       </header>
       {alert}
+      {onTrip && (locationProblem
+        ? <p className="ops-error" role="alert">{locationProblem}</p>
+        : <p className="ops-muted" role="status">Sharing your location with the customer. Keep this screen open.</p>)}
       {mine === null ? <div className="ops-skeleton" role="status"><span className="ops-sr">Loading…</span><i /><i /></div> : <>
         {mine.map(timeline)}
         {!mine.length && !me.isOnline && <section className="ops-state"><h2>Go online to get jobs</h2><p>Switch on at the top when you are ready to deliver.</p></section>}

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode, lazy, Suspense, useMemo } from 'react'
+import type { Pin } from './LiveMap'
 import { api, send, money, label, errorText } from './api'
 import { usePolling } from './hooks'
 
@@ -7,7 +8,9 @@ type OrderLine = { id: string; name: string; quantity: number; price?: number }
 type Order = { id: string; orderNumber: string; status: string; deliveryType: string; total: number; merchant: { name: string }; items: OrderLine[] }
 type OrderDetail = Order & {
   subtotal?: number; deliveryFee?: number; platformFee?: number; tax?: number; estimatedDeliveryTime?: string
-  merchant: { name: string; phone?: string; address?: string }
+  merchant: { name: string; phone?: string; address?: string; latitude?: number; longitude?: number }
+  deliveryAddress?: { latitude?: number | null; longitude?: number | null } | null
+  driverLocationUpdates?: { latitude: number; longitude: number; createdAt: string }[]
   driver?: { firstName: string; phone?: string; driverProfile?: { vehicleType?: string; vehicleNumber?: string } | null } | null
   statusHistory?: { status: string; createdAt: string }[]
 }
@@ -190,6 +193,27 @@ const CANCELLABLE = ['PENDING', 'CONFIRMED']
 const FINISHED = ['DELIVERED', 'CANCELLED', 'REFUNDED']
 const time = (value: string) => new Date(value).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
 
+// The map library loads only when an order is being tracked.
+const LiveMap = lazy(() => import('./LiveMap'))
+
+function TrackingMap({ order }: { order: OrderDetail }) {
+  const rider = order.driverLocationUpdates?.[0]
+  const { merchant, deliveryAddress: home } = order
+  const pins = useMemo(() => {
+    const list: Pin[] = []
+    const add = (id: Pin['id'], label: string, at?: { latitude?: number | null; longitude?: number | null } | null) => {
+      if (typeof at?.latitude === 'number' && typeof at.longitude === 'number') list.push({ id, label, latitude: at.latitude, longitude: at.longitude })
+    }
+    add('store', 'Store', merchant); add('home', 'You', home); add('rider', 'Rider', rider)
+    return list
+  }, [merchant.latitude, merchant.longitude, home?.latitude, home?.longitude, rider?.latitude, rider?.longitude])
+  if (!pins.length) return null
+  return <>
+    <Suspense fallback={<div className="live-map" />}><LiveMap pins={pins} /></Suspense>
+    {['PICKED_UP', 'IN_TRANSIT'].includes(order.status) && <p className="muted">{rider ? `Rider position at ${time(rider.createdAt)}` : 'Waiting for the rider’s position…'}</p>}
+  </>
+}
+
 export function TrackOrder({ id, onBack }: { id: string; onBack: () => void }) {
   const [order, setOrder] = useState<OrderDetail | null>(null)
   const load = useCallback(async () => setOrder(await api<OrderDetail>(`/orders/${id}`)), [id])
@@ -219,6 +243,8 @@ export function TrackOrder({ id, onBack }: { id: string; onBack: () => void }) {
         <span><b>{text}</b>{reached.has(status) && <small>{time(reached.get(status)!)}</small>}</span>
       </li>)}
     </ol>}
+
+    {order.deliveryType === 'DELIVERY' && !FINISHED.includes(order.status) && <TrackingMap order={order} />}
 
     {order.driver && !FINISHED.includes(order.status) && <div className="panel person">
       <Thumb className="avatar" name={order.driver.firstName} />

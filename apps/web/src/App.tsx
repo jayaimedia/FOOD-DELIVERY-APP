@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { LocationSheet, savedPlace, type Place } from './Location'
 import './App.css'
 import { api, session, money, errorText, type Auth } from './api'
 import { useBrand } from './theme'
@@ -10,7 +11,7 @@ type View = 'home' | 'merchant' | 'cart' | 'checkout' | 'order' | 'orders' | 'tr
 type Merchant = {
   id: string; name: string; description?: string; cuisineTypes?: string[]; rating?: number
   deliveryFee?: number; minOrderAmount?: number; estimatedPrepTime?: number; imageUrl?: string
-  logoUrl?: string; coverImageUrl?: string; isOpen?: boolean; address?: string; categories?: Category[]
+  distance?: number; logoUrl?: string; coverImageUrl?: string; isOpen?: boolean; address?: string; categories?: Category[]
 }
 type Category = { id: string; name: string }
 type Product = {
@@ -44,6 +45,8 @@ function App() {
   const [conflict, setConflict] = useState<Product | null>(null)
   const [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null)
   const [authOpen, setAuthOpen] = useState(false)
+  const [place, setPlace] = useState<Place | null>(savedPlace.get)
+  const [placeOpen, setPlaceOpen] = useState(false)
   const [verifyOpen, setVerifyOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
@@ -73,11 +76,15 @@ function App() {
     return () => window.removeEventListener('popstate', back)
   }, [])
 
-  const loadMerchants = async (term = '') => {
+  const loadMerchants = async (term = '', at = savedPlace.get()) => {
     setLoading(true); setHomeError(''); setSearched(term)
-    try { const result = await api<{ data: Merchant[] }>(`/merchants?limit=50${term ? `&search=${encodeURIComponent(term)}` : ''}`); setMerchants(result.data || []) }
+    try { const result = await api<{ data: Merchant[] }>(`/merchants?limit=50${at ? `&latitude=${at.latitude}&longitude=${at.longitude}&sortBy=distance&sortOrder=asc` : ''}${term ? `&search=${encodeURIComponent(term)}` : ''}`); setMerchants(result.data || []) }
     catch (error) { setHomeError(errorText(error)) }
     finally { setLoading(false) }
+  }
+  const pickPlace = (next: Place | null) => {
+    savedPlace.set(next); setPlace(next); setPlaceOpen(false); loadMerchants(searched, next)
+    if (screen !== 'home') goHome()
   }
   const refreshCart = () => api<Cart>('/cart').then(setCart)
   useEffect(() => {
@@ -204,7 +211,7 @@ function App() {
     <a className="skip" href="#content">Skip to content</a>
     <header className="topbar">
       <button className="brand" onClick={goHome} aria-label={`${brand.appName} home`}>{brandMark}</button>
-      <div className="location"><Icon name="pin" /><span><small>Delivering to</small>{brand.city}</span></div>
+      <button type="button" className="location" onClick={() => setPlaceOpen(true)} aria-label={`Delivering to ${place?.name || brand.city}. Change location`}><Icon name="pin" /><span><small>Delivering to</small>{place?.name || brand.city}</span></button>
       <nav className="top-actions" aria-label="Account">
         {auth && <button className="ghost" onClick={openOrders}>My orders</button>}
         <button className="ghost" onClick={() => auth ? signOut() : openAuth()}>{auth ? 'Sign out' : 'Sign in'}</button>
@@ -219,7 +226,7 @@ function App() {
         <section className="hero">
           <div>
             <h1>{brand.tagline}</h1>
-            <p>Food and groceries from stores around {brand.city.split(',')[0]}.</p>
+            <p>Food and groceries from stores around {place && place.name !== 'My current location' ? place.name.split(',')[0] : place ? 'you' : brand.city.split(',')[0]}.</p>
           </div>
           <form className="search" role="search" onSubmit={e => { e.preventDefault(); loadMerchants(search.trim()) }}>
             <Icon name="search" />
@@ -232,11 +239,12 @@ function App() {
           {KINDS.map(k => <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>{k}</button>)}
         </div>
         <div className="section-head">
-          <h2>{searched ? `Results for “${searched}”` : kind === 'Grocery' ? 'Grocery stores' : kind === 'Food' ? 'Places to eat' : 'All stores'}</h2>
+          <h2>{searched ? `Results for “${searched}”` : place && kind === 'All' ? 'Stores near you' : kind === 'Grocery' ? 'Grocery stores' : kind === 'Food' ? 'Places to eat' : 'All stores'}</h2>
           {!loading && !homeError && <span className="muted" role="status">{shown.length} {shown.length === 1 ? 'place' : 'places'}</span>}
         </div>
         {loading ? <Skeleton kind="card" count={6} />
           : homeError ? <Empty icon="alert" title="Could not load stores" text={homeError}><button className="primary" onClick={() => loadMerchants(searched)}>Try again</button></Empty>
+          : !shown.length && !searched && kind === 'All' && place ? <Empty title="No stores near you yet" text="Try another area."><button className="secondary" onClick={() => setPlaceOpen(true)}>Change location</button></Empty>
           : !shown.length && !searched && kind === 'All' ? <Empty title="No stores yet" text="Stores are joining soon. Please check back." />
           : !shown.length ? <Empty title="Nothing matches yet" text={searched ? 'Try another name, or clear the search.' : 'No stores in this group yet.'}><button className="secondary" onClick={() => { setSearch(''); setKind('All'); loadMerchants() }}>Show all stores</button></Empty>
           : <div className="merchant-grid">{shown.map((item, i) => <MerchantCard key={item.id} index={i} merchant={item} onClick={() => openMerchant(item)} />)}</div>}
@@ -323,6 +331,7 @@ function App() {
       <button className="secondary full" onClick={openOrders}>My orders</button>
       <button className="secondary full" onClick={signOut}>Sign out</button>
     </Sheet>}
+    {placeOpen && <LocationSheet current={place} onPick={pickPlace} onClose={() => setPlaceOpen(false)} />}
     {authOpen && <AuthSheet mode={authMode} appName={brand.appName} onClose={() => { wantsCart.current = false; setAuthOpen(false) }} onModeChange={setAuthMode} onSuccess={signedIn} />}
     {verifyOpen && <VerifySheet onClose={() => setVerifyOpen(false)} onSuccess={verified} />}
   </div>
@@ -339,7 +348,7 @@ function MerchantCard({ merchant, index, onClick }: { merchant: Merchant; index:
     <span className="card-content">
       <span className="card-title"><b>{merchant.name}</b><span className="rating"><Icon name="star" />{merchant.rating ? merchant.rating.toFixed(1) : 'New'}</span></span>
       <span className="muted">{merchant.cuisineTypes?.join(' · ') || 'Local store'}</span>
-      <span className="muted">{fee(merchant.deliveryFee)}{merchant.minOrderAmount ? ` · Min. ${money(merchant.minOrderAmount)}` : ''}</span>
+      <span className="muted">{merchant.distance !== undefined && `${merchant.distance.toFixed(1)} km · `}{fee(merchant.deliveryFee)}{merchant.minOrderAmount ? ` · Min. ${money(merchant.minOrderAmount)}` : ''}</span>
     </span>
   </button>
 }
