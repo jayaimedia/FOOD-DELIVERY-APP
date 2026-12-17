@@ -3,13 +3,15 @@ import { LocationSheet, savedPlace, type Place } from './Location'
 import './App.css'
 import './ux.css'
 import { flushSync } from 'react-dom'
+import { LazyMotion, MotionConfig, AnimatePresence, domAnimation, m } from 'motion/react'
+import { HeroArt, Cuisines, DishSheet, Profile } from './Shop'
 import { api, session, money, errorText, type Auth } from './api'
 import { useBrand } from './theme'
 import { Checkout, MyOrders, TrackOrder, Sheet, Thumb, Empty, Skeleton, Icon } from './Customer'
 import Partner from './Partner'
 import Rider from './Rider'
 
-type View = 'home' | 'merchant' | 'cart' | 'checkout' | 'order' | 'orders' | 'track'
+type View = 'home' | 'merchant' | 'cart' | 'checkout' | 'order' | 'orders' | 'track' | 'profile'
 type Merchant = {
   id: string; name: string; description?: string; cuisineTypes?: string[]; rating?: number
   deliveryFee?: number; minOrderAmount?: number; estimatedPrepTime?: number; imageUrl?: string
@@ -51,7 +53,8 @@ function App() {
   const [placeOpen, setPlaceOpen] = useState(false)
   const [vegOnly, setVegOnly] = useState(false)
   const [verifyOpen, setVerifyOpen] = useState(false)
-  const [accountOpen, setAccountOpen] = useState(false)
+  const [cuisine, setCuisine] = useState('')
+  const [dish, setDish] = useState<Product | null>(null)
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
   const [order, setOrder] = useState<{ id: string; orderNumber: string; status: string; total: number } | null>(null)
   const [trackId, setTrackId] = useState('')
@@ -125,17 +128,18 @@ function App() {
     menuTop.current?.scrollIntoView({ block: 'start' })
   }
 
-  const openAuth = () => { setAccountOpen(false); setAuthOpen(true) }
+  const openAuth = () => setAuthOpen(true)
   const openCart = async () => {
     if (!auth) { wantsCart.current = true; openAuth(); return }
     go('cart')
     try { await refreshCart() } catch (error) { fail(error) }
   }
-  const openOrders = () => { setAccountOpen(false); if (auth) go('orders'); else openAuth() }
+  const openOrders = () => { if (auth) go('orders'); else openAuth() }
+  const openProfile = () => { if (auth) go('profile'); else openAuth() }
   const goHome = () => { go('home'); loadMerchants(); setSearch('') }
   const signOut = () => {
     session.clear()
-    setAuth(null); setCart({ items: [] }); setAccountOpen(false)
+    setAuth(null); setCart({ items: [] })
     go('home', true); say('You have been signed out')
   }
 
@@ -207,22 +211,25 @@ function App() {
     {verifyOpen && <VerifySheet onClose={() => setVerifyOpen(false)} onSuccess={verified} />}
   </div>
 
-  const screen: View = (view === 'merchant' && !merchant) || (view === 'order' && !order) || (view === 'track' && !trackId) || ((view === 'orders' || view === 'track') && !auth) ? 'home'
+  const screen: View = (view === 'merchant' && !merchant) || (view === 'order' && !order) || (view === 'track' && !trackId) || ((view === 'orders' || view === 'track' || view === 'profile') && !auth) ? 'home'
     : view === 'checkout' && !count ? 'cart' : view
-  const tab = screen === 'cart' || screen === 'checkout' ? 'cart' : screen === 'orders' || screen === 'track' || screen === 'order' ? 'orders' : 'home'
-  const shown = merchants.filter(m => kind === 'All' || kindOf(m) === kind)
+  const tab = screen === 'cart' || screen === 'checkout' ? 'cart' : screen === 'orders' || screen === 'track' || screen === 'order' ? 'orders' : screen === 'profile' ? 'account' : 'home'
+  const ofKind = merchants.filter(store => kind === 'All' || kindOf(store) === kind)
+  const cuisines = [...new Set(ofKind.flatMap(store => store.cuisineTypes || []))].filter(name => name !== 'Grocery').sort()
+  const picked = cuisines.includes(cuisine) ? cuisine : ''
+  const shown = picked ? ofKind.filter(store => store.cuisineTypes?.includes(picked)) : ofKind
   const menu = vegOnly ? products.filter(p => p.isVegetarian) : products
   const cartBar = count > 0 && (screen === 'home' || screen === 'merchant')
   const elsewhere = screen === 'merchant' && merchant && cartStore && cartStore.id !== merchant.id
 
-  return <div className={`app has-nav${cartBar ? ' has-bar' : ''}`}>
+  return <LazyMotion features={domAnimation} strict><MotionConfig reducedMotion="user"><div className={`app has-nav${cartBar ? ' has-bar' : ''}`}>
     <a className="skip" href="#content">Skip to content</a>
     <header className="topbar">
       <button className="brand" onClick={goHome} aria-label={`${brand.appName} home`}>{brandMark}</button>
       <button type="button" className="location" onClick={() => setPlaceOpen(true)} aria-label={`Delivering to ${place?.name || brand.city}. Change location`}><Icon name="pin" /><span><small>Delivering to</small>{place?.name || brand.city}</span></button>
       <nav className="top-actions" aria-label="Account">
         {auth && <button className="ghost" onClick={openOrders}>My orders</button>}
-        <button className="ghost" onClick={() => auth ? signOut() : openAuth()}>{auth ? 'Sign out' : 'Sign in'}</button>
+        <button className="ghost" onClick={openProfile}>{auth ? 'Profile' : 'Sign in'}</button>
         <button className="cart-button" onClick={openCart}><Icon name="bag" />Cart <b key={count}>{count}</b></button>
       </nav>
     </header>
@@ -241,11 +248,13 @@ function App() {
             <input type="search" value={search} onChange={e => { setSearch(e.target.value); if (!e.target.value && searched) loadMerchants() }} placeholder="Search stores" aria-label="Search stores by name" enterKeyHint="search" />
             <button className="primary" type="submit">Search</button>
           </form>
+          <HeroArt />
         </section>
         <div className="segmented kinds" role="group" aria-label="Show">
           <i style={{ transform: `translateX(${KINDS.indexOf(kind) * 100}%)` }} />
           {KINDS.map(k => <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>{k}</button>)}
         </div>
+        <Cuisines names={cuisines} value={picked} onChange={setCuisine} />
         <div className="section-head">
           <h2>{searched ? `Results for “${searched}”` : place && kind === 'All' ? 'Stores near you' : kind === 'Grocery' ? 'Grocery stores' : kind === 'Food' ? 'Places to eat' : 'All stores'}</h2>
           {!loading && !homeError && <span className="muted" role="status">{shown.length} {shown.length === 1 ? 'place' : 'places'}</span>}
@@ -254,7 +263,7 @@ function App() {
           : homeError ? <Empty icon="alert" title="Could not load stores" text={homeError}><button className="primary" onClick={() => loadMerchants(searched)}>Try again</button></Empty>
           : !shown.length && !searched && kind === 'All' && place ? <Empty title="No stores near you yet" text="Try another area."><button className="secondary" onClick={() => setPlaceOpen(true)}>Change location</button></Empty>
           : !shown.length && !searched && kind === 'All' ? <Empty title="No stores yet" text="Stores are joining soon. Please check back." />
-          : !shown.length ? <Empty title="Nothing matches yet" text={searched ? 'Try another name, or clear the search.' : 'No stores in this group yet.'}><button className="secondary" onClick={() => { setSearch(''); setKind('All'); loadMerchants() }}>Show all stores</button></Empty>
+          : !shown.length ? <Empty title="Nothing matches yet" text={searched ? 'Try another name, or clear the search.' : 'No stores in this group yet.'}><button className="secondary" onClick={() => { setSearch(''); setKind('All'); setCuisine(''); loadMerchants() }}>Show all stores</button></Empty>
           : <div className="merchant-grid">{shown.map((item, i) => <MerchantCard key={item.id} index={i} merchant={item} onClick={() => openMerchant(item)} />)}</div>}
       </main>}
 
@@ -287,7 +296,7 @@ function App() {
             const inCart = cart.items.find(item => item.product.id === product.id)
             return <ProductCard key={product.id} product={product} closed={merchant.isOpen === false} busy={pending === product.id}
               quantity={inCart?.quantity || 0} onAdd={() => addToCart(product)}
-              onChange={quantity => inCart && updateQuantity(inCart, quantity)} />
+              onChange={quantity => inCart && updateQuantity(inCart, quantity)} onOpen={() => setDish(product)} />
           })}</div>}
       </main>}
 
@@ -309,19 +318,27 @@ function App() {
 
       {screen === 'orders' && <MyOrders onBack={() => go('home')} onReordered={async missed => { await refreshCart().catch(fail); go('cart'); say(missed ? `Added to cart. ${missed} item${missed > 1 ? 's are' : ' is'} not available now.` : 'Added to your cart') }} onTrack={id => { setTrackId(id); go('track') }} />}
       {screen === 'track' && <TrackOrder key={trackId} id={trackId} onBack={() => go('orders')} />}
+      {screen === 'profile' && <Profile onBack={() => go('home')} onOrders={openOrders} onSignOut={signOut} onSaved={firstName => {
+        const next = { ...auth!, ...session.get()!, user: { ...auth!.user, firstName } }
+        session.set(next); setAuth(next); say('Your name is saved')
+      }} />}
     </div>
 
     <footer><span>{brand.appName}</span><span>{brand.tagline}</span></footer>
 
-    {cartBar && <button className="cart-bar" onClick={openCart}>
-      <span key={count} className="bump"><b>{count} {count === 1 ? 'item' : 'items'}</b> · {money(total)}</span><span>View cart →</span>
-    </button>}
+    <AnimatePresence>
+      {cartBar && <m.div className="bar-holder" initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }}>
+        <button className="cart-bar" onClick={openCart}>
+          <span key={count} className="bump"><b>{count} {count === 1 ? 'item' : 'items'}</b> · {money(total)}</span><span>View cart →</span>
+        </button>
+      </m.div>}
+    </AnimatePresence>
 
     <nav className="bottom-nav" aria-label="Main">
       <button aria-current={tab === 'home' ? 'page' : undefined} onClick={() => go('home')}><Icon name="home" />Home</button>
       <button aria-current={tab === 'cart' ? 'page' : undefined} onClick={openCart}><Icon name="bag" />Cart{count > 0 && <b key={count}>{count}</b>}</button>
       <button aria-current={tab === 'orders' ? 'page' : undefined} onClick={openOrders}><Icon name="receipt" />Orders</button>
-      <button onClick={() => auth ? setAccountOpen(true) : openAuth()}><Icon name="user" />{auth ? 'Account' : 'Sign in'}</button>
+      <button aria-current={tab === 'account' ? 'page' : undefined} onClick={openProfile}><Icon name="user" />{auth ? 'Account' : 'Sign in'}</button>
     </nav>
 
     <div className="toast-region" aria-live="polite">
@@ -336,14 +353,17 @@ function App() {
       <button className="primary full" onClick={replaceCart} disabled={!!pending}>Clear cart and add</button>
       <button className="secondary full" onClick={() => setConflict(null)}>Keep my cart</button>
     </Sheet>}
-    {accountOpen && auth && <Sheet title={auth.user.firstName ? `Hello, ${auth.user.firstName}` : 'Your account'} onClose={() => setAccountOpen(false)}>
-      <button className="secondary full" onClick={openOrders}>My orders</button>
-      <button className="secondary full" onClick={signOut}>Sign out</button>
-    </Sheet>}
+    {dish && merchant && (() => {
+      const inCart = cart.items.find(item => item.product.id === dish.id)
+      return <DishSheet dish={dish} store={merchant.name} onClose={() => setDish(null)}>
+        {inCart ? <Stepper name={dish.name} quantity={inCart.quantity} busy={pending === dish.id} onChange={quantity => updateQuantity(inCart, quantity)} />
+          : <button className="add" disabled={merchant.isOpen === false || pending === dish.id} onClick={() => { if (!auth || (cartStore && cartStore.id !== merchant.id)) setDish(null); addToCart(dish) }}>{merchant.isOpen === false ? 'Closed' : 'Add +'}</button>}
+      </DishSheet>
+    })()}
     {placeOpen && <LocationSheet current={place} onPick={pickPlace} onClose={() => setPlaceOpen(false)} />}
     {authOpen && <AuthSheet mode={authMode} appName={brand.appName} onClose={() => { wantsCart.current = false; setAuthOpen(false) }} onModeChange={setAuthMode} onSuccess={signedIn} />}
     {verifyOpen && <VerifySheet onClose={() => setVerifyOpen(false)} onSuccess={verified} />}
-  </div>
+  </div></MotionConfig></LazyMotion>
 }
 
 function MerchantCard({ merchant, index, onClick }: { merchant: Merchant; index: number; onClick: () => void }) {
@@ -370,14 +390,14 @@ function Stepper({ name, quantity, busy, onChange }: { name: string; quantity: n
   </div>
 }
 
-function ProductCard({ product, quantity, busy, closed, onAdd, onChange }: { product: Product; quantity: number; busy: boolean; closed: boolean; onAdd: () => void; onChange: (quantity: number) => void }) {
+function ProductCard({ product, quantity, busy, closed, onAdd, onChange, onOpen }: { product: Product; quantity: number; busy: boolean; closed: boolean; onAdd: () => void; onChange: (quantity: number) => void; onOpen: () => void }) {
   return <article className={quantity ? 'product-card picked' : 'product-card'}>
     <div className="product-body">
       <div className="tags">
         {product.isVegetarian && <span className="veg">Veg</span>}
         {product.isSpicy && <span>Spicy</span>}
       </div>
-      <h3>{product.name}</h3>
+      <h3><button type="button" className="dish-open" onClick={onOpen}>{product.name}</button></h3>
       <b>{money(product.price)}</b>
       {product.description && <p>{product.description}</p>}
     </div>

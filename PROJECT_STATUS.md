@@ -21,6 +21,10 @@ never expose secrets; small targeted patches.
 https://oorilo.in and https://admin.oorilo.in, on a Hostinger KVM 1 server. Firewall allows ports 22, 80 and 443.
 Nightly database backup, restore tested once (see `DEPLOY.md`).
 
+## UI redesign
+Branch `ui-refresh`, not deployed: phase 2 (theme) and phase 3 (customer). Partner, rider and admin layouts wait
+for approval. Proposal: `docs/ui-proposal/index.html`. No photography yet.
+
 ## Features
 Sign-up, admin activation, store approval, menus, cart, cash orders (delivery and pickup), rider jobs,
 location picker with area search, nearby stores, live rider map, photo upload from the phone,

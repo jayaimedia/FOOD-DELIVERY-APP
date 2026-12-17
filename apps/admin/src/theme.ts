@@ -10,11 +10,11 @@ export type Config = Brand & {
 }
 
 export const defaults: Config = {
-  appName: 'OORILO', tagline: 'Good food, close to home.', city: 'Bapatla, Andhra Pradesh', logoDataUrl: null,
-  colors: { brand: '#c2421f', brandContrast: '#ffffff', bg: '#f7f6f1', surface: '#ffffff', text: '#20211e' },
-  fontBody: 'DM Sans', fontDisplay: 'Fraunces', fontScale: 1, radius: 12, motion: 'full',
+  appName: 'OORILO', tagline: 'Your Town. Everything Delivered.', city: 'Bapatla, Andhra Pradesh', logoDataUrl: null,
+  colors: { brand: '#1458a6', brandContrast: '#ffffff', bg: '#f4f8ff', surface: '#ffffff', text: '#17243a' },
+  fontBody: 'Plus Jakarta Sans', fontDisplay: 'Plus Jakarta Sans', fontScale: 1, radius: 14, motion: 'full',
 }
-export const FONTS = ['DM Sans', 'Inter', 'Nunito', 'Poppins', 'Roboto', 'Fraunces', 'Lora', 'Merriweather', 'Playfair Display', 'System']
+export const FONTS = ['DM Sans', 'Inter', 'Nunito', 'Poppins', 'Roboto', 'Fraunces', 'Lora', 'Merriweather', 'Playfair Display', 'Plus Jakarta Sans', 'System']
 const KEY = 'oorilo-admin-brand'
 const SERIF = ['Fraunces', 'Lora', 'Merriweather', 'Playfair Display']
 

@@ -18,11 +18,8 @@
 input, select, textarea { transition: border-color var(--dur), box-shadow var(--dur); }
 input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent); }
 
-/* home banner: drifting colour and a staggered entrance */
+/* home banner: a staggered entrance */
 .hero { position: relative; overflow: hidden; isolation: isolate; padding: clamp(1.25rem, 4vw, 2.75rem); }
-.hero::before, .hero::after { content: ''; position: absolute; z-index: -1; width: 18rem; aspect-ratio: 1; border-radius: 50%; filter: blur(48px); opacity: .45; animation: drift calc(14s * var(--motion)) ease-in-out infinite alternate; }
-.hero::before { right: -4rem; top: -6rem; background: var(--brand); }
-.hero::after { left: 35%; bottom: -11rem; background: color-mix(in srgb, var(--warning) 70%, var(--surface)); animation-delay: calc(-6s * var(--motion)); }
 .hero h1, .hero p, .hero .search { animation: ux-rise var(--slow) var(--ease) backwards; }
 .hero p { animation-delay: calc(90ms * var(--motion)); }
 .hero .search { animation-delay: calc(180ms * var(--motion)); box-shadow: var(--shadow-lift); }
@@ -77,7 +74,6 @@ input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 4px color-mix(in s
 
 @keyframes ux-rise { from { opacity: 0; transform: translateY(16px); } }
 @keyframes ux-pop { from { transform: scale(.5); } }
-@keyframes drift { to { transform: translate(-3rem, 2rem) scale(1.2); } }
 @keyframes blink { 50% { opacity: .25; } }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(24px) scale(.92); } }
 @keyframes dialog-out { to { opacity: 0; transform: translateY(16px) scale(.95); } }

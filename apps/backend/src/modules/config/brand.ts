@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
 // The web and admin theme.ts files hold the same list and defaults.
-export const FONTS = ['DM Sans', 'Inter', 'Nunito', 'Poppins', 'Roboto', 'Fraunces', 'Lora', 'Merriweather', 'Playfair Display', 'System'] as const;
+export const FONTS = ['DM Sans', 'Inter', 'Nunito', 'Poppins', 'Roboto', 'Fraunces', 'Lora', 'Merriweather', 'Playfair Display', 'Plus Jakarta Sans', 'System'] as const;
 export const MAX_LOGO_BYTES = 200 * 1024;
 
 function luminance(hex: string) {
@@ -70,14 +70,14 @@ export type BrandConfig = z.infer<typeof brandSchema>;
 
 export const defaults: BrandConfig = {
   appName: 'OORILO',
-  tagline: 'Good food, close to home.',
+  tagline: 'Your Town. Everything Delivered.',
   city: 'Bapatla, Andhra Pradesh',
   logoDataUrl: null,
-  colors: { brand: '#c2421f', brandContrast: '#ffffff', bg: '#f7f6f1', surface: '#ffffff', text: '#20211e' },
-  fontBody: 'DM Sans',
-  fontDisplay: 'Fraunces',
+  colors: { brand: '#1458a6', brandContrast: '#ffffff', bg: '#f4f8ff', surface: '#ffffff', text: '#17243a' },
+  fontBody: 'Plus Jakarta Sans',
+  fontDisplay: 'Plus Jakarta Sans',
   fontScale: 1,
-  radius: 12,
+  radius: 14,
   motion: 'full',
 };
 

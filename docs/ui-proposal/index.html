@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OORILO UI redesign proposal</title>
+<meta name="claude:search" content="An audit of the OORILO food and grocery delivery screens and a proposed blue redesign for the customer, partner, rider and admin portals. Shows mockups with example data, what needs new server work, and the decisions to approve.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* layout: one reading column; mockups sit beside their audit notes and stack on phones */
+:root{--bg:#F4F8FF;--card:#fff;--ink:#17243A;--soft:#52617A;--line:#D8E3F5;--blue:#1458A6;--link:#1458A6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1626;--card:#162136;--ink:#EAF1FF;--soft:#A8B7D1;--line:#2A3A58;--link:#75C5FF;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1626;--card:#162136;--ink:#EAF1FF;--soft:#A8B7D1;--line:#2A3A58;--link:#75C5FF;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.6 'Plus Jakarta Sans',system-ui,sans-serif;padding:0 16px 3rem}
+main{max-width:62rem;margin:auto}
+h1{font-size:2rem;line-height:1.2;margin:2.5rem 0 .5rem;text-wrap:balance}
+h2{font-size:1.35rem;margin:3rem 0 .75rem}
+h3{font-size:1rem;margin:0 0 .25rem}
+p{max-width:65ch;margin:.5rem 0}
+ul{padding-left:1.1rem;margin:.25rem 0 1rem}li{margin:.25rem 0}
+.soft{color:var(--soft)}
+.note{border-left:4px solid #FF9B45;background:var(--card);padding:.75rem 1rem;border-radius:0 12px 12px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:32rem;background:var(--card);border-radius:12px;font-size:.9rem}
+th,td{text-align:left;padding:.55rem .75rem;border-bottom:1px solid var(--line);vertical-align:top}
+.swatches{display:flex;flex-wrap:wrap;gap:.75rem}
+.sw{width:9rem;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.8rem}
+.sw i{display:block;height:3.5rem}.sw span{display:block;padding:.4rem .6rem}
+.portal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1.5rem;align-items:start}
+@media (max-width:48rem){.portal{grid-template-columns:minmax(0,1fr)}}
+/* mockups always show the proposed light theme */
+.mock{background:#F4F8FF;color:#17243A;border:1px solid #D8E3F5;border-radius:20px;padding:12px;box-shadow:0 12px 32px rgba(20,60,120,.14);font-size:.75rem;line-height:1.4}
+.mock figcaption{color:#52617A;margin-top:8px}
+figure{margin:0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-weight:600}
+.logo{color:#1458A6;font-weight:800;font-size:1rem}
+.hero{background:linear-gradient(115deg,#1458A6,#2678D8);color:#fff;border-radius:16px;padding:16px}
+.hero b{display:block;font-size:1.25rem;font-weight:800;line-height:1.25}
+.search{background:#fff;color:#52617A;border-radius:12px;padding:8px 8px 8px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.btn{background:#1458A6;color:#fff;border-radius:10px;padding:5px 12px;font-weight:600;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{background:#fff;border:1px solid #D8E3F5;border-radius:99px;padding:3px 10px;font-weight:600}
+.chip.on{background:#1458A6;border-color:#1458A6;color:#fff}
+.offer{background:#FF9B45;color:#17243A;border-radius:12px;padding:8px 12px;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card{background:#fff;border:1px solid #D8E3F5;border-radius:14px;padding:10px}
+.photo{aspect-ratio:4/3;border-radius:10px;background:linear-gradient(135deg,#cfe6ff,#75C5FF);display:grid;place-items:center;color:#17243A;margin-bottom:6px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.kpis b{display:block;font-size:1.2rem;font-weight:800}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid #D8E3F5;border-radius:12px;padding:8px 10px;margin-top:6px}
+.tag{border-radius:99px;padding:1px 8px;font-weight:600;background:#E2F4E8;color:#14653F;white-space:nowrap}
+.tag.wait{background:#FFEBD9;color:#8A4300}
+.steps{display:flex;gap:4px;margin:8px 0}.steps i{flex:1;height:6px;border-radius:9px;background:#D8E3F5}.steps i.on{background:#2678D8}
+.map{height:80px;border-radius:12px;background:repeating-linear-gradient(0deg,#e3eefc 0 18px,#fff 18px 20px);position:relative}
+.map::after{content:"";position:absolute;left:15%;right:20%;top:48%;border-top:3px dashed #1458A6;transform:rotate(-8deg)}
+.side{display:grid;grid-template-columns:4.5rem minmax(0,1fr);gap:8px}
+.side nav{background:#17243A;color:#fff;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.chart{display:flex;align-items:end;gap:5px;height:54px;background:#fff;border:1px solid #D8E3F5;border-radius:12px;padding:8px}
+.chart i{flex:1;background:#2678D8;border-radius:4px 4px 0 0}
+a{color:var(--link)}
+</style>
+</head>
+<body>
+<main>
+<h1>OORILO UI redesign proposal</h1>
+<p class="soft">Audit of the screens as they are on 17 December 2026, and what I propose. No app code has been changed. Pictures below are sketches with example data.</p>
+<p class="note"><b>Timing.</b> The pilot is on 19 December. Redesigning four portals just before launch risks breaking ordering. I recommend the colours and the customer portal before the pilot, and the other three after it.</p>
+
+<h2>What I found everywhere</h2>
+<ul>
+<li>The look is terracotta and cream. None of it matches the OORILO blue you described.</li>
+<li>There is no photography. Stores and dishes show a single letter until an owner uploads a photo.</li>
+<li>About 26 different text sizes and many corner sizes, spread over separate style files. Admin has its own copy of the styling.</li>
+<li>Animation and the reduced-motion setting already work. The phone layout of the customer home page is sound, with a bottom menu.</li>
+</ul>
+
+<h2>Colours and type</h2>
+<div class="swatches">
+<div class="sw"><i style="background:#1458A6"></i><span><b>#1458A6</b><br>Buttons, links</span></div>
+<div class="sw"><i style="background:#2678D8"></i><span><b>#2678D8</b><br>Gradients, charts</span></div>
+<div class="sw"><i style="background:#75C5FF"></i><span><b>#75C5FF</b><br>Highlights only</span></div>
+<div class="sw"><i style="background:#F4F8FF"></i><span><b>#F4F8FF</b><br>Page background</span></div>
+<div class="sw"><i style="background:#17243A"></i><span><b>#17243A</b><br>Text</span></div>
+<div class="sw"><i style="background:#FF9B45"></i><span><b>#FF9B45</b><br>Offers</span></div>
+</div>
+<p>Two readability rules. White text on the sky blue or orange is too faint (contrast about 1.9 and 2.1), so both get dark text. The secondary blue is just under the standard for small text (4.4), so small text uses the primary blue (7.1).</p>
+<p>Font: Plus Jakarta Sans (this page uses it). Six text sizes, three corner sizes, one shadow scale. Tagline: <b>Your Town. Everything Delivered.</b></p>
+
+<h2>Customer</h2>
+<div class="portal">
+<div>
+<h3>Today</h3>
+<ul><li>Large pale gradient at the top, no food pictures.</li><li>Only All, Food and Grocery to browse.</li><li>One store leaves most of a desktop screen empty. Cart and checkout are very bare.</li><li>No profile page and no dish detail view.</li></ul>
+<h3>Proposed</h3>
+<ul><li>Photo header with search and location.</li><li>Picture categories and consistent 4:3 store and dish cards.</li><li>Dish detail drawer and add-to-cart feedback.</li><li>Step-by-step order progress with the map.</li><li>Profile page, loading placeholders, friendly empty screens.</li></ul>
+</div>
+<figure class="mock">
+<div class="bar"><span class="logo">OORILO</span><span>Bapatla ▾</span></div>
+<div class="hero"><b>Your Town. Everything Delivered.</b><div class="search">Search dishes or stores <span class="btn">Search</span></div></div>
+<div class="chips"><span class="chip on">All</span><span class="chip">Biryani</span><span class="chip">Tiffins</span><span class="chip">Vegetables</span><span class="chip">Dairy</span></div>
+<div class="cards"><div class="card"><div class="photo">Store photo</div><b>Tasty Bites</b><br>30 min · ₹30 delivery</div><div class="card"><div class="photo">Store photo</div><b>Fresh Basket</b><br>25 min · ₹20 delivery</div></div>
+<figcaption>Home on a phone. Example stores.</figcaption>
+</figure>
+</div>
+
+<h2>Restaurant and grocery partner</h2>
+<div class="portal">
+<div>
+<h3>Today</h3>
+<ul><li>The four-column order board works well.</li><li>No sales figures on screen, although the server already provides order counts and revenue.</li><li>Menu is a long grid with no search.</li></ul>
+<h3>Proposed</h3>
+<ul><li>Today's orders, waiting orders and revenue at the top.</li><li>Keep the board, with clearer status colours.</li><li>Menu search, category filter and stock controls.</li><li>Store settings page for hours, photo and details.</li></ul>
+</div>
+<figure class="mock">
+<div class="bar"><span class="logo">OORILO Partner</span><span class="tag">Store open</span></div>
+<div class="kpis"><div class="card">Orders<b>12</b></div><div class="card">Waiting<b>3</b></div><div class="card">Revenue<b>₹4,210</b></div></div>
+<div class="chips"><span class="chip on">Orders</span><span class="chip">Menu</span><span class="chip">Settings</span></div>
+<div class="row"><span><b>#A41F</b> · 2 × Chicken 65</span><span class="btn">Accept</span></div>
+<div class="row"><span><b>#9C02</b> · Veg Biryani</span><span class="tag wait">Preparing</span></div>
+<figcaption>Dashboard. Example figures.</figcaption>
+</figure>
+</div>
+
+<h2>Delivery rider</h2>
+<div class="portal">
+<div>
+<h3>Today</h3>
+<ul><li>Offline screen is mostly blank.</li><li>No delivery history. The server only sends jobs in progress.</li></ul>
+<h3>Proposed</h3>
+<ul><li>A large online switch that is easy to tap.</li><li>Job cards showing pickup, drop and cash to collect.</li><li>Progress steps with the route map.</li><li>Delivery history, after a small server addition. Earnings need your pay rule first.</li></ul>
+</div>
+<figure class="mock">
+<div class="bar"><span class="logo">OORILO Rider</span><span class="tag">Online</span></div>
+<div class="card"><b>Tasty Bites → Station Road</b><br>Collect ₹396 cash<div class="steps"><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="map" role="img" aria-label="Sketch of a route map"></div><div class="chips"><span class="btn">Picked up</span><span class="chip">Open directions</span></div></div>
+<figcaption>Active delivery. Example job.</figcaption>
+</figure>
+</div>
+
+<h2>Super admin</h2>
+<div class="portal">
+<div>
+<h3>Today</h3>
+<ul><li>Five numbers and no charts.</li><li>Plain lists with no search or filters.</li><li>After my test server restarted, it showed "Invalid or expired token" instead of the sign-in page.</li></ul>
+<h3>Proposed</h3>
+<ul><li>Side menu, number cards and a "needs your approval" list.</li><li>Searchable, filterable tables for stores, users, riders and orders.</li><li>Charts once the server can total orders by day.</li><li>Return to sign-in when the session ends.</li></ul>
+</div>
+<figure class="mock">
+<div class="side"><nav><b>OORILO</b><span>Home</span><span>Stores</span><span>Riders</span><span>Users</span><span>Orders</span></nav>
+<div><div class="kpis"><div class="card">Orders<b>48</b></div><div class="card">Stores<b>6</b></div><div class="card">Value<b>₹18k</b></div></div>
+<div class="chart" role="img" aria-label="Sketch of a bar chart of orders by day"><i style="height:30%"></i><i style="height:45%"></i><i style="height:38%"></i><i style="height:60%"></i><i style="height:52%"></i><i style="height:80%"></i><i style="height:95%"></i></div>
+<div class="row"><span>Fresh Basket</span><span class="btn">Approve</span></div></div></div>
+<figcaption>Overview. Example figures.</figcaption>
+</figure>
+</div>
+
+<h2>In your list, but not possible as a design change</h2>
+<p>These have no data behind them yet. I will leave them out instead of showing made-up content.</p>
+<div class="scroll"><table>
+<tr><th>Item</th><th>What it needs first</th></tr>
+<tr><td>Offer banners</td><td>A way for you to create offers (new database table)</td></tr>
+<tr><td>Payments and refunds monitoring</td><td>Online payments; today it is cash only</td></tr>
+<tr><td>Rider delivery history</td><td>A small read-only server addition, no database change</td></tr>
+<tr><td>Rider earnings</td><td>Your rule for what a rider is paid</td></tr>
+<tr><td>Reports and charts over time</td><td>New read-only server totals, no database change</td></tr>
+<tr><td>Delivery zones</td><td>Today each store has only a delivery radius</td></tr>
+<tr><td>Audit logs, notifications</td><td>New server work</td></tr>
+</table></div>
+
+<h2>How I would build it</h2>
+<div class="scroll"><table>
+<tr><th>Phase</th><th>Contents</th><th>When</th></tr>
+<tr><td>2. Design system</td><td>Colours, font, tagline, buttons, cards, inputs, badges, loading and empty states</td><td>Before the pilot</td></tr>
+<tr><td>3. Customer</td><td>The screens above</td><td>Before the pilot</td></tr>
+<tr><td>4 to 6. Partner, rider, admin</td><td>One at a time, each approved by you</td><td>After the pilot</td></tr>
+<tr><td>7. Final checks</td><td>Phone, tablet, desktop, accessibility, speed</td><td>After each phase and at the end</td></tr>
+</table></div>
+<p><b>Animation:</b> keep the existing lightweight effects and add the Motion library only for page, drawer and cart transitions. I see no need for GSAP or Lottie.</p>
+<p><b>Unchanged:</b> sign-in, permissions, ordering rules, routes and the database.</p>
+
+<h2>Your decisions</h2>
+<ol>
+<li><b>Scope before the pilot:</b> colours and customer portal (recommended), colours only, or all four.</li>
+<li><b>Photos:</b> may I download a small set of free-licence food and grocery photos for headers and categories? Store and dish pictures should still be the owners' own.</li>
+<li><b>Font and tagline:</b> Plus Jakarta Sans and "Your Town. Everything Delivered."</li>
+</ol>
+</main>
+</body>
+</html>

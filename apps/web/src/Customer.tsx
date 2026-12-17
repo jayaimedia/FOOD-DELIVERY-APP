@@ -58,7 +58,7 @@ export function Skeleton({ kind, count }: { kind: 'card' | 'product' | 'row'; co
 }
 
 /** Bottom sheet on phones, centred dialog on wider screens. Native <dialog> gives focus trap and Esc. */
-export function Sheet({ title, eyebrow, onClose, children }: { title: string; eyebrow?: string; onClose: () => void; children: ReactNode }) {
+export function Sheet({ title, eyebrow, className, onClose, children }: { title: string; eyebrow?: string; className?: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const dialog = ref.current!
@@ -72,7 +72,7 @@ export function Sheet({ title, eyebrow, onClose, children }: { title: string; ey
     dialog.classList.add('closing')
     setTimeout(onClose, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220)
   }
-  return <dialog ref={ref} className="sheet" aria-label={title}
+  return <dialog ref={ref} className={className ? `sheet ${className}` : 'sheet'} aria-label={title}
     onCancel={e => { e.preventDefault(); leave() }}
     onClose={() => { if (!ref.current?.open) onClose() }}
     onClick={e => { if (e.target === ref.current) leave() }}>
@@ -246,6 +246,10 @@ export function TrackOrder({ id, onBack }: { id: string; onBack: () => void }) {
     <h1 aria-live="polite">{stopped ? `Order ${label(order.status)}` : steps[at]?.[1] || label(order.status)}</h1>
     {!FINISHED.includes(order.status) && order.estimatedDeliveryTime && <p className="muted">Expected around {time(order.estimatedDeliveryTime)}</p>}
     {error && <div className="form-error" role="alert">{error}</div>}
+
+    {!stopped && <div className="progress" role="progressbar" aria-label="Order progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={at + 1}>
+      <i style={{ transform: `scaleX(${(at + 1) / steps.length})` }} />
+    </div>}
 
     {!stopped && <ol className="track">
       {steps.map(([status, text], i) => <li key={status} className={i < at || order.status === 'DELIVERED' ? 'done' : i === at ? 'now' : ''} aria-current={i === at ? 'step' : undefined}>
