@@ -1,16 +1,18 @@
 # Changelog
 
 ## Unreleased
-- Poster maker in admin (coming soon, we are live, delivery partners, stores): three sizes, own photo, PNG download (not live).
-- Partner, rider and admin redesign; admin side menu, search, latest orders, confirm before suspending (not live).
-- New OORILO logo, "Recommended for you", star ratings with counts and a way to rate delivered orders (not live).
+
+## 2026-12-17 (third release, live)
+- Poster maker in admin (coming soon, we are live, delivery partners, stores): three sizes, own photo, PNG download.
+- Partner, rider and admin redesign; admin side menu, search, latest orders, confirm before suspending.
+- New OORILO logo, "Recommended for you", star ratings with counts and a way to rate delivered orders.
 - Up to four extra photos per dish, shown as a swipeable set. **Database migration** `product_more_images`
-  (adds one empty column; runs by itself on deploy, so back up first) (not live).
-- Dark footer; security, help, report-fraud pages and cookie/content wording (not live).
-- Customer redesign, round 2 (not live): type scale, offer-free slider, dish and store carousels, slide-in menu,
+  (adds one empty column; applied on the live server after a backup). Nightly backup now includes form messages.
+- Dark footer; security, help, report-fraud pages and cookie/content wording.
+- Customer redesign, round 2: type scale, offer-free slider, dish and store carousels, slide-in menu,
   floating bottom bar, our own food drawings for missing photos, colours `#104E8B` / `#F3F7FC`.
 - UI/UX audit and design proposal for all four portals: `docs/ui-audit/AUDIT.md` (no app code changed).
-- Contact, franchise, privacy, terms and refund pages; copyright footer; form messages in admin (not live yet).
+- Contact, franchise, privacy, terms and refund pages; copyright footer; form messages in admin .
 - Demo data for the local test server (`DEMO=1`): 11 stores in 5 towns, 20 customers, 5 riders, 1000 orders.
 
 ## 2026-12-17 (second release)
