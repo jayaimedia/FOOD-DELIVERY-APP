@@ -1,3 +1,4 @@
+import { PLACE_SEARCH } from './maps'
 import { useState } from 'react'
 import { Sheet } from './Customer'
 
@@ -38,7 +39,7 @@ export function LocationSheet({ current, onPick, onClose }: { current: Place | n
     if (!term) return
     setBusy('search'); setError('')
     try {
-      const response = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=in&q=${encodeURIComponent(term)}`)
+      const response = await fetch(PLACE_SEARCH + encodeURIComponent(term))
       if (!response.ok) throw new Error()
       setResults(await response.json())
     } catch { setError('Area search is not available right now. Try again in a moment.') }

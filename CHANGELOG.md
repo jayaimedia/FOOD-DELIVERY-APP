@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Android app: rider location keeps being shared with the screen off, with a notification (needs a new app build;
+  not tried on a phone; not live).
+- Screens out of sight refresh every 30 seconds instead of 10; map provider addresses are in one file (not live).
 
 ## 2026-12-17 (seventh release, live)
 - Fixed: on dishes without a photo, the drawing covered the "Add +" button.

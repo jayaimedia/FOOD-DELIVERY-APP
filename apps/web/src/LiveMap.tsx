@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { MAP_CREDIT, MAP_TILES } from './maps'
 
 export type Pin = { id: 'store' | 'home' | 'rider'; label: string; latitude: number; longitude: number }
 
@@ -13,7 +14,7 @@ export default function LiveMap({ pins }: { pins: Pin[] }) {
 
   useEffect(() => {
     const created = L.map(box.current!, { scrollWheelZoom: false })
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(created)
+    L.tileLayer(MAP_TILES, { maxZoom: 19, attribution: MAP_CREDIT }).addTo(created)
     map.current = created
     return () => { created.remove(); map.current = null; markers.current.clear(); framed.current = '' }
   }, [])

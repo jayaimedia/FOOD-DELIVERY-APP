@@ -37,7 +37,7 @@ veg-only filter, order again, automatic opening hours, theme settings in admin.
 | No codes are sent | Admin activates every account by hand until SMS (MSG91) or email is connected |
 | Password reset is off | Needs code delivery and a per-account attempt limit |
 | No online payments | Cash only |
-| Rider location | Shared only while the rider's screen is open; needs a phone app for background sharing |
+| Rider location | Website: only while the screen is on. Android app: also with the screen off (not committed, not tried on a phone) |
 | Free OpenStreetMap maps and search | Fine for a small pilot, not for heavy traffic |
 | Store opening hours | Automatic from the daily opening and closing times (India time); the switch closes early. Per-weekday hours are not editable |
 | Backups | Kept on the same server only |
@@ -63,7 +63,7 @@ Fifth release (live, `fa33172`): offer codes (platform pays the discount; tax is
 value, to confirm with an accountant), admin detail pages, installable site.
 
 Phone apps: the Android test app is a Capacitor shell; closed-app alerts in it need Firebase, screen-off rider
-tracking needs a background-location plugin and testing on a phone; iPhone needs a Mac and an Apple developer
+tracking is written but needs testing on a phone; iPhone needs a Mac and an Apple developer
 account.
 
 UPI on delivery is live but off. Owner to save the UPI ID (admin, Payouts) and scan a code to check the name.
@@ -72,6 +72,9 @@ Payment is checked by a person; a gateway would confirm it automatically. `payme
 Play Store: preparation is in `docs/play-store/README.md`. Waiting for the owner: developer account, contact
 email, upload key, real stores. Retake the screenshots with real stores. Redis is only used for one-time codes and
 is not installed on the server.
+
+Screen-off rider tracking is written for the Android app but not committed, not live and not tried on a phone.
+Heavy traffic still needs a paid map provider (`apps/web/src/maps.ts`) and, with approval, a move to PostgreSQL.
 
 ## Demo data
 `DEMO=1` on `preview/server.mjs` adds sample stores and 1000 orders, locally only. Load more on long lists is live.

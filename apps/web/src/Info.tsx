@@ -44,7 +44,7 @@ const POLICIES: Record<Policy, (app: string) => Section[]> = {
     ['My account is waiting for a code', 'New accounts are activated by our team. Send us a message from Contact us if yours is taking long.'],
   ],
   privacy: app => [
-    ['What we collect', `Your name, phone number, email, delivery addresses and orders. Riders also share their location while delivering and give licence and vehicle details. Stores give their address, menu and photos. Messages sent through our forms are stored.`],
+    ['What we collect', `Your name, phone number, email, delivery addresses and orders. Riders also share their location while delivering (in the Android app this continues with the screen off, with a notification showing) and give licence and vehicle details. Stores give their address, menu and photos. Messages sent through our forms are stored.`],
     ['Why we use it', `To run your account, deliver orders, show a rider's position to the customer waiting for that order, and answer your messages.`],
     ['Who sees it', `The store sees your order. The rider sees the delivery address and your contact number for that order. ${app} staff can see accounts and orders to help you. We do not sell your information.`],
     ['Cookies and browser storage', 'We do not use advertising or tracking cookies. Your browser stores your sign-in, chosen area and display settings so the app works.'],

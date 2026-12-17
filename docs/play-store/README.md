@@ -31,7 +31,7 @@
 ratings and orders from the test computer: **retake them with real stores before publishing to everyone.**
 
 ## Data safety form (check each answer against what you actually do)
-- Collected: name, email, phone, delivery address, location (only while the app is open), order history, photos
+- Collected: name, email, phone, delivery address, location (riders: during a delivery, also with the screen off), order history, photos
   that partners upload.
 - Used for: running the app and delivering orders. Not sold. No advertising.
 - Customer name, phone and address are shown to the store and rider handling the order.
@@ -43,4 +43,9 @@ ratings and orders from the test computer: **retake them with real stores before
 
 ## Not in this version
 - Alerts while the app is closed (needs Firebase). The bell and ring work while it is open.
-- Rider tracking with the screen off.
+- An iPhone app.
+
+## Rider tracking with the screen off
+Included in the Android app: a foreground service with a notification, only while a delivery is under way. Google
+asks for a **Foreground service** declaration (type: location) and may ask for a short video of a rider starting a
+delivery and seeing the notification. The app does not ask for "allow all the time" location.

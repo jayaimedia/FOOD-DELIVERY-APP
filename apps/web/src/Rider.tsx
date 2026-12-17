@@ -1,6 +1,6 @@
 import { useEffect, useCallback, useState } from 'react'
 import './portals.css'
-import { api, send, money } from './api'
+import { api, send, money, nativePlugins } from './api'
 import { usePolling } from './hooks'
 import { useBrand } from './theme'
 import { useShareLocation } from './useShareLocation'
@@ -113,7 +113,7 @@ export default function Rider() {
       {alert}
       {onTrip && (locationProblem
         ? <p className="ops-error" role="alert">{locationProblem}</p>
-        : <p className="ops-muted" role="status">Sharing your location with the customer. Keep this screen open.</p>)}
+        : <p className="ops-muted" role="status">{nativePlugins() ? 'Sharing your location with the customer until you deliver, even with the screen off.' : 'Sharing your location with the customer. Keep this screen open.'}</p>)}
       {mine === null ? <div className="ops-skeleton" role="status"><span className="ops-sr">Loading…</span><i /><i /></div> : <>
         {mine.map(timeline)}
         {!mine.length && !me.isOnline && <section className="ops-state"><h2>Go online to get jobs</h2><p>Switch on at the top when you are ready to deliver.</p></section>}

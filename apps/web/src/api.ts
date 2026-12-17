@@ -12,17 +12,35 @@ export const session = {
   clear() { localStorage.removeItem(KEY) },
 }
 
+/** The Android app's native plugins; undefined in a browser. */
+export const nativePlugins = (): any => (window as any).Capacitor?.isNativePlatform?.() ? (window as any).Capacitor.Plugins : undefined
+
+/** A POST that still goes out with the screen off: Android holds back the web page's own requests after a while. */
+function post(path: string, data: unknown, token?: string): Promise<{ status: number; data: any }> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) }
+  const http = nativePlugins()?.CapacitorHttp
+  if (http) return http.post({ url: new URL(`${API}${path}`, window.location.origin).href, headers, data })
+  return fetch(`${API}${path}`, { method: 'POST', headers, body: JSON.stringify(data) })
+    .then(async r => ({ status: r.status, data: await r.json().catch(() => ({})) }))
+}
+
+export async function postInBackground(path: string, data: unknown) {
+  let response = await post(path, data, session.get()?.accessToken)
+  if (response.status === 401 && await refresh()) response = await post(path, data, session.get()?.accessToken)
+  if (response.status >= 300) throw new Error(response.data?.message || 'Something went wrong')
+}
+
 // Access tokens last 15 minutes. One shared refresh, because each refresh token works once.
 let refreshing: Promise<boolean> | null = null
 function refresh() {
   refreshing ??= (async () => {
     const auth = session.get()
     if (!auth?.refreshToken) return false
-    const response = await fetch(`${API}/auth/refresh`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: auth.refreshToken }) })
+    const response = await post('/auth/refresh', { refreshToken: auth.refreshToken })
     // The sign-in can no longer be renewed: sign out instead of leaving a broken screen.
     if (response.status === 401) { session.clear(); window.location.reload() }
-    if (!response.ok) return false
-    session.set({ ...auth, ...(await response.json()) })
+    if (response.status >= 300) return false
+    session.set({ ...auth, ...response.data })
     return true
   })().finally(() => { refreshing = null })
   return refreshing
