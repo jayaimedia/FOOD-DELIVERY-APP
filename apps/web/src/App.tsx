@@ -13,7 +13,7 @@ type View = 'home' | 'merchant' | 'cart' | 'checkout' | 'order' | 'orders' | 'tr
 type Merchant = {
   id: string; name: string; description?: string; cuisineTypes?: string[]; rating?: number
   deliveryFee?: number; minOrderAmount?: number; estimatedPrepTime?: number; imageUrl?: string
-  distance?: number; logoUrl?: string; coverImageUrl?: string; isOpen?: boolean; address?: string; categories?: Category[]
+  distance?: number; opensAt?: string; closesAt?: string; logoUrl?: string; coverImageUrl?: string; isOpen?: boolean; address?: string; categories?: Category[]
 }
 type Category = { id: string; name: string }
 type Product = {
@@ -351,7 +351,7 @@ function MerchantCard({ merchant, index, onClick }: { merchant: Merchant; index:
   return <button className={closed ? 'merchant-card is-closed' : 'merchant-card'} style={{ '--i': Math.min(index, 8) } as React.CSSProperties} onClick={onClick}>
     <span className="card-media">
       <Thumb className="card-image" src={merchant.coverImageUrl || merchant.imageUrl} name={merchant.name} />
-      <span className={closed ? 'badge closed' : 'badge open'}>{closed ? 'Closed' : 'Open now'}</span>
+      <span className={closed ? 'badge closed' : 'badge open'}>{closed ? 'Closed' : 'Open now'}{closed && merchant.opensAt && merchant.closesAt ? ` · hours ${merchant.opensAt}–${merchant.closesAt}` : ''}</span>
       <span className="eta">{merchant.estimatedPrepTime || 30} min</span>
     </span>
     <span className="card-content">

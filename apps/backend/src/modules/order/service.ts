@@ -1,3 +1,4 @@
+import { isOpenNow } from '../../utils/hours.js';
 import { FastifyInstance } from 'fastify';
 import { Prisma } from '@prisma/client';
 import { randomBytes } from 'crypto';
@@ -59,7 +60,7 @@ export class OrderService {
     if (!merchant || !merchant.isActive) {
       throw new Error('MERCHANT_NOT_AVAILABLE');
     }
-    if (!merchant.isOpen) throw fail(400, 'This store is closed right now');
+    if (!isOpenNow(merchant)) throw fail(400, 'This store is closed right now');
     const gone = cart.items.find(item => !item.product.isAvailable);
     if (gone) throw fail(400, `${gone.product.name} is no longer available. Remove it from your cart.`);
 

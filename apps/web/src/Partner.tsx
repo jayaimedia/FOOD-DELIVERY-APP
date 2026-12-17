@@ -6,7 +6,7 @@ import { api, send, money, label } from './api'
 import { usePolling } from './hooks'
 import { useBrand } from './theme'
 
-type Store = { coverImageUrl?: string | null; id: string; name: string; isOpen: boolean; isActive: boolean }
+type Store = { opensAt: string; closesAt: string; coverImageUrl?: string | null; id: string; name: string; isOpen: boolean; isActive: boolean }
 type Order = { id: string; orderNumber: string; status: string; deliveryType: string; total: number; createdAt?: string; notes?: string; customer: { firstName: string }; items: { id: string; name: string; quantity: number }[] }
 type Product = { imageUrl?: string | null; id: string; name: string; price: number; isAvailable: boolean; isVegetarian?: boolean; stockQuantity: number | null }
 
@@ -31,6 +31,15 @@ function ago(date?: string) {
   if (minutes < 60) return `${minutes} min ago`
   if (minutes < 1440) return `${Math.floor(minutes / 60)} h ago`
   return new Date(date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+}
+
+const clock = (value: string) => new Date(`2000-01-01T${value.padStart(5, '0')}`).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
+/** Same rule as the server, only for the label on the switch. */
+const withinHours = ({ opensAt, closesAt }: { opensAt: string; closesAt: string }) => {
+  if (opensAt === closesAt) return true
+  const now = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+  const from = opensAt.padStart(5, '0'), to = closesAt === '23:59' ? '24:00' : closesAt.padStart(5, '0')
+  return from < to ? now >= from && now < to : now >= from || now < to
 }
 
 export default function Partner() {
@@ -92,6 +101,11 @@ export default function Partner() {
   const savePhoto = (key: string, path: string, field: string, link: string) => run(key, () => send('PATCH', path, { [field]: link }))
   const upload = (key: string, path: string, field: string, file: File) =>
     run(key, async () => { await send('PATCH', path, { [field]: await uploadPhoto(file) }) })
+  const saveHours = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const f = new FormData(event.currentTarget)
+    run('hours', () => send('PATCH', '/merchant/me', { opensAt: f.get('opensAt'), closesAt: f.get('closesAt') }))
+  }
   const saveStock = (event: React.FormEvent<HTMLFormElement>, product: Product) => {
     event.preventDefault()
     const value = String(new FormData(event.currentTarget).get('stock') ?? '')
@@ -190,9 +204,20 @@ export default function Partner() {
       <header className="ops-head">
         <div><p className="ops-kicker">Partner</p><h1>{store.name}</h1></div>
         <button className="ops-switch" role="switch" aria-checked={store.isOpen} disabled={busy === 'open'} onClick={() => run('open', () => send('PATCH', '/merchant/me/toggle-status'))}>
-          <span className="ops-knob" aria-hidden="true" /><span>{store.isOpen ? 'Store open' : 'Store closed'}</span>
+          <span className="ops-knob" aria-hidden="true" /><span>{!store.isOpen ? 'Store closed' : withinHours(store) ? 'Store open' : `Opens at ${clock(store.opensAt)}`}</span>
         </button>
       </header>
+      <details className="ops-card ops-add">
+        <summary>Opening hours: {clock(store.opensAt)} to {clock(store.closesAt)}</summary>
+        <form className="ops-form" key={store.opensAt + store.closesAt} onSubmit={saveHours}>
+          <div className="ops-pair">
+            <label>Opens<input name="opensAt" type="time" defaultValue={store.opensAt} required /></label>
+            <label>Closes<input name="closesAt" type="time" defaultValue={store.closesAt} required /></label>
+          </div>
+          <p className="ops-muted">Your store opens and closes by itself at these times, India time. Use the switch above to close early.</p>
+          <button className="ops-primary" type="submit" disabled={busy === 'hours'}>Save hours</button>
+        </form>
+      </details>
       {!store.isActive && <section className="ops-waiting" aria-label="Approval status">
         <h2>Waiting for approval</h2>
         <p>The {appName} team is checking your store. Add your menu now; customers see it once you are approved.</p>

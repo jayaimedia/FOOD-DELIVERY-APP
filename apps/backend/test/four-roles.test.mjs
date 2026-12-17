@@ -21,7 +21,7 @@ describe('four roles', () => {
   });
 
   it('creates a store that waits for approval', async () => {
-    store = ok(await call('POST', '/merchant', p, { name: 'E2E Grocery', phone: '9000000002', email: 's@example.test', address: 'Main Road', ...AT, cuisineTypes: ['Grocery'], deliveryFee: 30, opensAt: '09:00', closesAt: '22:00' }), 201);
+    store = ok(await call('POST', '/merchant', p, { name: 'E2E Grocery', phone: '9000000002', email: 's@example.test', address: 'Main Road', ...AT, cuisineTypes: ['Grocery'], deliveryFee: 30, opensAt: '00:00', closesAt: '23:59' }), 201);
     expect(store.isActive).toBe(false);
     item = ok(await call('POST', '/merchant/me/products', p, { name: 'Rice 1kg', price: 60, stockQuantity: 5 }));
     ok(await call('GET', '/merchant/me/products?limit=50', p));

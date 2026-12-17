@@ -24,7 +24,7 @@ Nightly database backup, restore tested once (see `DEPLOY.md`).
 ## Features
 Sign-up, admin activation, store approval, menus, cart, cash orders (delivery and pickup), rider jobs,
 location picker with area search, nearby stores, live rider map, photo upload from the phone,
-veg-only filter, order again, theme settings in admin.
+veg-only filter, order again, automatic opening hours, theme settings in admin.
 
 ## Open
 | Item | Note |
@@ -35,7 +35,7 @@ veg-only filter, order again, theme settings in admin.
 | No online payments | Cash only |
 | Rider location | Shared only while the rider's screen is open; needs a phone app for background sharing |
 | Free OpenStreetMap maps and search | Fine for a small pilot, not for heavy traffic |
-| Store opening hours | Not enforced; the store switches itself open or closed |
+| Store opening hours | Automatic from the daily opening and closing times (India time); the switch closes early. Per-weekday hours are not editable |
 | Backups | Kept on the same server only |
 | Rider-race test | Failed once, passed in four reruns; watch for it |
 | Play Store and App Store apps | Not started |

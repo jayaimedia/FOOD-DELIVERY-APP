@@ -1,3 +1,4 @@
+import { isOpenNow } from '../../utils/hours.js';
 import { fail } from '../../utils/httpError.js';
 import { FastifyInstance } from 'fastify';
 import { calculateDistance } from '../../utils/geo.js';
@@ -114,6 +115,7 @@ export class MerchantService {
     if (merchant) {
       return {
         ...merchant,
+        isOpen: isOpenNow(merchant),
         cuisineTypes: JSON.parse(merchant.cuisineTypes || '[]'),
       };
     }
@@ -183,10 +185,6 @@ export class MerchantService {
       isActive: true,
     };
 
-    if (isOpen !== undefined) {
-      where.isOpen = isOpen;
-    }
-
     if (cuisine) {
       // For SQLite, we need to search in the JSON string
       where.cuisineTypes = { contains: cuisine };
@@ -211,8 +209,10 @@ export class MerchantService {
     // Parse cuisineTypes and filter by distance if location provided
     let filtered = merchants.map(m => ({
       ...m,
+      isOpen: isOpenNow(m),
       cuisineTypes: JSON.parse(m.cuisineTypes || '[]'),
     }));
+    if (isOpen !== undefined) filtered = filtered.filter(m => m.isOpen === isOpen);
 
     if (latitude !== undefined && longitude !== undefined) {
       filtered = filtered.filter(m => {
@@ -294,7 +294,7 @@ export class MerchantService {
         cuisineTypes: JSON.parse(m.cuisineTypes || '[]'),
         distance: calculateDistance(latitude, longitude, m.latitude, m.longitude),
       }))
-      .filter(m => m.distance <= Math.min(m.deliveryRadius, radius))
+      .filter(m => isOpenNow(m) && m.distance <= Math.min(m.deliveryRadius, radius))
       .sort((a, b) => a.distance - b.distance)
       .slice(0, limit);
 

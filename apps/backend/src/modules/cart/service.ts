@@ -1,3 +1,4 @@
+import { isOpenNow } from '../../utils/hours.js';
 import { FastifyInstance } from 'fastify';
 import { PrismaClient } from '@prisma/client';
 
@@ -23,6 +24,8 @@ export class CartService {
                     minOrderAmount: true,
                     estimatedPrepTime: true,
                     isOpen: true,
+                    opensAt: true,
+                    closesAt: true,
                     isActive: true,
                   },
                 },
@@ -98,7 +101,7 @@ export class CartService {
       throw new Error('PRODUCT_NOT_AVAILABLE');
     }
 
-    if (!product.merchant.isActive || !product.merchant.isOpen) {
+    if (!product.merchant.isActive || !isOpenNow(product.merchant)) {
       throw new Error('MERCHANT_NOT_AVAILABLE');
     }
 
@@ -241,7 +244,7 @@ export class CartService {
         validation.isValid = false;
         validation.errors.push(`${merchant.name} is currently inactive`);
       }
-      if (!merchant.isOpen) {
+      if (!isOpenNow(merchant)) {
         validation.warnings.push(`${merchant.name} is currently closed`);
       }
       if (group.subtotal < merchant.minOrderAmount) {
