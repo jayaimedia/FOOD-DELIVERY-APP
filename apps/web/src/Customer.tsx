@@ -1,26 +1,103 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { api, send, money, label, errorText } from './api'
 import { usePolling } from './hooks'
 
 type Address = { id: string; street: string; city: string; postalCode: string }
-type Order = { id: string; orderNumber: string; status: string; deliveryType: string; total: number; merchant: { name: string }; items: { id: string; name: string; quantity: number }[] }
+type OrderLine = { id: string; name: string; quantity: number; price?: number }
+type Order = { id: string; orderNumber: string; status: string; deliveryType: string; total: number; merchant: { name: string }; items: OrderLine[] }
+type OrderDetail = Order & {
+  subtotal?: number; deliveryFee?: number; platformFee?: number; tax?: number; estimatedDeliveryTime?: string
+  merchant: { name: string; phone?: string; address?: string }
+  driver?: { firstName: string; phone?: string; driverProfile?: { vehicleType?: string; vehicleNumber?: string } | null } | null
+  statusHistory?: { status: string; createdAt: string }[]
+}
+export type BasketLine = { id: string; quantity: number; product: { name: string; price: number } }
 
-export function Checkout({ onPlaced, subtotal }: { onPlaced: (order: { id: string; status: string; total: number }) => void; subtotal: number }) {
+/* ---------- shared pieces ---------- */
+
+const PATHS: Record<string, string> = {
+  home: 'M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10',
+  bag: 'M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 016 0v2',
+  receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6',
+  user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6',
+  search: 'M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4',
+  pin: 'M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 12a2 2 0 100-4 2 2 0 000 4z',
+  back: 'M15 5l-7 7 7 7',
+  close: 'M6 6l12 12M18 6L6 18',
+  clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
+  star: 'M12 4l2.4 5 5.6.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.6-.8z',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
+  alert: 'M12 4l9 16H3L12 4zM12 10v4M12 17v.5',
+}
+export function Icon({ name }: { name: string }) {
+  return <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={PATHS[name]} /></svg>
+}
+
+/** Picture, or a tinted initial when there is none or it fails to load. */
+export function Thumb({ src, name, className }: { src?: string | null; name: string; className: string }) {
+  const [broken, setBroken] = useState(false)
+  return <span className={`thumb ${className}`} aria-hidden="true">
+    {src && !broken ? <img src={src} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} /> : <span>{name.trim().charAt(0).toUpperCase()}</span>}
+  </span>
+}
+
+export function Empty({ title, text, icon = 'search', children }: { title: string; text?: string; icon?: string; children?: ReactNode }) {
+  return <div className="empty"><span className="empty-icon"><Icon name={icon} /></span><h3>{title}</h3>{text && <p>{text}</p>}{children}</div>
+}
+
+export function Skeleton({ kind, count }: { kind: 'card' | 'product' | 'row'; count: number }) {
+  return <div className={`skeleton-${kind}s`} role="status" aria-label="Loading">
+    {Array.from({ length: count }, (_, i) => <div key={i} className={`skeleton sk-${kind}`} />)}
+  </div>
+}
+
+/** Bottom sheet on phones, centred dialog on wider screens. Native <dialog> gives focus trap and Esc. */
+export function Sheet({ title, eyebrow, onClose, children }: { title: string; eyebrow?: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const dialog = ref.current!
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
+  return <dialog ref={ref} className="sheet" aria-label={title}
+    onCancel={e => { e.preventDefault(); onClose() }}
+    onClose={() => { if (!ref.current?.open) onClose() }}
+    onClick={e => { if (e.target === ref.current) onClose() }}>
+    <div className="sheet-body">
+      <button type="button" className="icon-button sheet-close" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
+      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+      <h2>{title}</h2>
+      {children}
+    </div>
+  </dialog>
+}
+
+/* ---------- checkout ---------- */
+
+export function Checkout({ onPlaced, subtotal, deliveryFee, minOrder, items, storeName }: {
+  onPlaced: (order: { id: string; orderNumber: string; status: string; total: number }) => void
+  subtotal: number; deliveryFee: number; minOrder: number; items: BasketLine[]; storeName: string
+}) {
   const [type, setType] = useState('DELIVERY')
-  const [addresses, setAddresses] = useState<Address[]>([])
+  const [addresses, setAddresses] = useState<Address[] | null>(null)
   const [addressId, setAddressId] = useState('')
   const [adding, setAdding] = useState(false)
   const [spot, setSpot] = useState<{ latitude: number; longitude: number } | null>(null)
+  const [locating, setLocating] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    api<Address[]>('/addresses').then(list => { setAddresses(list); setAddressId(list[0]?.id || ''); setAdding(!list.length) }).catch(e => setError(errorText(e)))
+    api<Address[]>('/addresses').then(list => { setAddresses(list); setAddressId(list[0]?.id || ''); setAdding(!list.length) })
+      .catch(e => { setAddresses([]); setError(errorText(e)) })
   }, [])
 
-  const locate = () => navigator.geolocation.getCurrentPosition(
-    p => { setSpot({ latitude: p.coords.latitude, longitude: p.coords.longitude }); setError('') },
-    () => setError('Allow location access so we can check you are within delivery range'))
+  const locate = () => {
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(
+      p => { setSpot({ latitude: p.coords.latitude, longitude: p.coords.longitude }); setError(''); setLocating(false) },
+      () => { setError('Allow location access so we can check you are within delivery range'); setLocating(false) })
+  }
 
   const saveAddress = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -28,58 +105,155 @@ export function Checkout({ onPlaced, subtotal }: { onPlaced: (order: { id: strin
     const form = Object.fromEntries(new FormData(event.currentTarget))
     try {
       const saved = await send<Address>('POST', '/addresses', { ...form, ...spot })
-      setAddresses([saved, ...addresses]); setAddressId(saved.id); setAdding(false); setError('')
+      setAddresses([saved, ...(addresses || [])]); setAddressId(saved.id); setAdding(false); setError('')
     } catch (e) { setError(errorText(e)) }
   }
 
   const place = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); setBusy(true)
+    event.preventDefault(); setBusy(true); setError('')
     const notes = new FormData(event.currentTarget).get('notes') || undefined
     try {
       onPlaced(await send('POST', '/orders', { deliveryType: type, deliveryAddressId: type === 'DELIVERY' ? addressId : undefined, paymentMethod: 'CASH', notes }))
     } catch (e) { setError(errorText(e)) } finally { setBusy(false) }
   }
 
-  return <section>
-    <p className="eyebrow">Almost there</p><h1>Place your order</h1>
-    {error && <div className="form-error">{error}</div>}
-    <div className="chips">
-      <button type="button" className={type === 'DELIVERY' ? 'chip on' : 'chip'} onClick={() => setType('DELIVERY')}>Deliver to me</button>
-      <button type="button" className={type === 'PICKUP' ? 'chip on' : 'chip'} onClick={() => setType('PICKUP')}>I’ll pick it up</button>
-    </div>
-    {type === 'DELIVERY' && !adding && <div className="checkout-form">
-      <label>Deliver to<select value={addressId} onChange={e => setAddressId(e.target.value)}>{addresses.map(a => <option key={a.id} value={a.id}>{a.street}, {a.city} {a.postalCode}</option>)}</select></label>
-      <button type="button" className="switch-auth" onClick={() => setAdding(true)}>Add another address</button>
-    </div>}
-    {type === 'DELIVERY' && adding && <form className="checkout-form" onSubmit={saveAddress}>
-      <label>Street and house number<input name="street" required minLength={3} /></label>
-      <label>Town or city<input name="city" required defaultValue="Bapatla" /></label>
-      <label>State<input name="state" required defaultValue="Andhra Pradesh" /></label>
-      <label>PIN code<input name="postalCode" required pattern="\d{6}" inputMode="numeric" /></label>
-      <button type="button" className="chip" onClick={locate}>{spot ? '✓ Location captured' : 'Use my current location'}</button>
-      <button className="primary full" type="submit">Save address</button>
-    </form>}
-    <form className="checkout-form" onSubmit={place}>
-      <label>Order notes<textarea name="notes" placeholder="Anything the store should know?" /></label>
-      <p className="field-hint">Pay by cash. Delivery fee, 5% platform fee and 5% tax are added to the {money(subtotal)} subtotal.</p>
-      <button className="primary full" type="submit" disabled={busy || (type === 'DELIVERY' && (!addressId || adding))}>Place order</button>
-    </form>
-  </section>
+  // Same sums as the order service, so the bill shown is the bill charged.
+  const fee = type === 'DELIVERY' ? deliveryFee : 0
+  const percent = Math.round(subtotal * 0.05 * 100) / 100
+  const total = subtotal + fee + percent + percent
+  const short = minOrder - subtotal
+
+  return <div className="split">
+    <section>
+      <h1>Checkout</h1>
+      <div className="segmented" role="group" aria-label="How do you want your order">
+        {[['DELIVERY', 'Deliver to me'], ['PICKUP', 'I’ll pick it up']].map(([value, text]) =>
+          <button key={value} type="button" aria-pressed={type === value} onClick={() => setType(value)}>{text}</button>)}
+      </div>
+
+      {type === 'DELIVERY' && <div className="panel">
+        <h3>Delivery address</h3>
+        {!addresses ? <Skeleton kind="row" count={2} /> : !adding ? <>
+          <fieldset className="choices">
+            <legend className="visually-hidden">Deliver to</legend>
+            {addresses.map(a => <label className="choice" key={a.id}>
+              <input type="radio" name="address" checked={addressId === a.id} onChange={() => setAddressId(a.id)} />
+              <span><b>{a.street}</b><small>{a.city} {a.postalCode}</small></span>
+            </label>)}
+          </fieldset>
+          <button type="button" className="text-button" onClick={() => setAdding(true)}>+ Add another address</button>
+        </> : <form className="checkout-form" onSubmit={saveAddress}>
+          <label>Street and house number<input name="street" required minLength={3} autoComplete="street-address" /></label>
+          <label>Town or city<input name="city" required defaultValue="Bapatla" /></label>
+          <label>State<input name="state" required defaultValue="Andhra Pradesh" /></label>
+          <label>PIN code<input name="postalCode" required pattern="\d{6}" inputMode="numeric" autoComplete="postal-code" /></label>
+          <button type="button" className={spot ? 'secondary done' : 'secondary'} onClick={locate} disabled={locating}>
+            <Icon name={spot ? 'check' : 'pin'} />{locating ? 'Finding you…' : spot ? 'Location captured' : 'Use my current location'}
+          </button>
+          <button className="primary full" type="submit">Save address</button>
+          {addresses.length > 0 && <button type="button" className="text-button" onClick={() => setAdding(false)}>Use a saved address</button>}
+        </form>}
+      </div>}
+    </section>
+
+    <aside className="panel">
+      <h3>{storeName}</h3>
+      {items.map(i => <div className="line" key={i.id}><span>{i.quantity} × {i.product.name}</span><span>{money(i.product.price * i.quantity)}</span></div>)}
+      <hr />
+      <div className="line"><span>Subtotal</span><span>{money(subtotal)}</span></div>
+      <div className="line"><span>Delivery fee</span><span>{money(fee)}</span></div>
+      <div className="line"><span>Platform fee (5%)</span><span>{money(percent)}</span></div>
+      <div className="line"><span>Tax (5%)</span><span>{money(percent)}</span></div>
+      <div className="line grand"><span>To pay in cash</span><span>{money(total)}</span></div>
+      <form className="checkout-form" onSubmit={place}>
+        <label>Order notes (optional)<textarea name="notes" placeholder="Anything the store should know?" /></label>
+        {short > 0 && <div className="notice">Add {money(short)} more to reach the {money(minOrder)} minimum order.</div>}
+        {error && <div className="form-error" role="alert">{error}</div>}
+        <button className="primary full" type="submit" disabled={busy || short > 0 || (type === 'DELIVERY' && (!addressId || adding))}>
+          {busy ? 'Placing order…' : `Place order · ${money(total)}`}
+        </button>
+      </form>
+    </aside>
+  </div>
 }
 
-export function MyOrders({ onBack }: { onBack: () => void }) {
-  const [orders, setOrders] = useState<Order[]>([])
+/* ---------- orders and tracking ---------- */
+
+const DELIVERY_STEPS = [
+  ['PENDING', 'Order placed'], ['CONFIRMED', 'Accepted by the store'], ['PREPARING', 'Being prepared'], ['READY_FOR_PICKUP', 'Packed and ready'],
+  ['DRIVER_ASSIGNED', 'Rider assigned'], ['PICKED_UP', 'Picked up'], ['IN_TRANSIT', 'On the way'], ['DELIVERED', 'Delivered'],
+]
+const PICKUP_STEPS = [
+  ['PENDING', 'Order placed'], ['CONFIRMED', 'Accepted by the store'], ['PREPARING', 'Being prepared'], ['READY_FOR_PICKUP', 'Ready to collect'], ['DELIVERED', 'Collected'],
+]
+const CANCELLABLE = ['PENDING', 'CONFIRMED']
+const FINISHED = ['DELIVERED', 'CANCELLED', 'REFUNDED']
+const time = (value: string) => new Date(value).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
+
+export function TrackOrder({ id, onBack }: { id: string; onBack: () => void }) {
+  const [order, setOrder] = useState<OrderDetail | null>(null)
+  const load = useCallback(async () => setOrder(await api<OrderDetail>(`/orders/${id}`)), [id])
+  const { error, act } = usePolling(load)
+
+  if (!order) return <main className="page slim">
+    <button className="back" onClick={onBack}><Icon name="back" />Your orders</button>
+    {error ? <Empty icon="alert" title="Could not load this order" text={error} /> : <Skeleton kind="row" count={5} />}
+  </main>
+
+  const steps = order.deliveryType === 'PICKUP' ? PICKUP_STEPS : DELIVERY_STEPS
+  const at = steps.findIndex(([status]) => status === order.status)
+  const stopped = order.status === 'CANCELLED' || order.status === 'REFUNDED'
+  const reached = new Map(order.statusHistory?.map(h => [h.status, h.createdAt]))
+  const vehicle = order.driver?.driverProfile
+
+  return <main className="page slim">
+    <button className="back" onClick={onBack}><Icon name="back" />Your orders</button>
+    <p className="eyebrow">Order #{order.orderNumber.slice(-6)} · {order.merchant.name}</p>
+    <h1 aria-live="polite">{stopped ? `Order ${label(order.status)}` : steps[at]?.[1] || label(order.status)}</h1>
+    {!FINISHED.includes(order.status) && order.estimatedDeliveryTime && <p className="muted">Expected around {time(order.estimatedDeliveryTime)}</p>}
+    {error && <div className="form-error" role="alert">{error}</div>}
+
+    {!stopped && <ol className="track">
+      {steps.map(([status, text], i) => <li key={status} className={i < at || order.status === 'DELIVERED' ? 'done' : i === at ? 'now' : ''} aria-current={i === at ? 'step' : undefined}>
+        <span className="dot"><Icon name="check" /></span>
+        <span><b>{text}</b>{reached.has(status) && <small>{time(reached.get(status)!)}</small>}</span>
+      </li>)}
+    </ol>}
+
+    {order.driver && !FINISHED.includes(order.status) && <div className="panel person">
+      <Thumb className="avatar" name={order.driver.firstName} />
+      <span><b>{order.driver.firstName} is your rider</b>{vehicle?.vehicleNumber && <small>{vehicle.vehicleType && label(vehicle.vehicleType)} {vehicle.vehicleNumber}</small>}</span>
+      {order.driver.phone && <a className="secondary" href={`tel:${order.driver.phone}`}>Call</a>}
+    </div>}
+
+    <div className="panel">
+      {order.items.map(i => <div className="line" key={i.id}><span>{i.quantity} × {i.name}</span>{i.price !== undefined && <span>{money(i.price * i.quantity)}</span>}</div>)}
+      <hr />
+      <div className="line grand"><span>Total · cash</span><span>{money(order.total)}</span></div>
+      {order.merchant.phone && <a className="text-button" href={`tel:${order.merchant.phone}`}>Call the store</a>}
+      {CANCELLABLE.includes(order.status) && <button className="text-button" onClick={() => act(() => send('POST', `/orders/${order.id}/cancel`, { reason: 'Cancelled by customer' }))}>Cancel order</button>}
+    </div>
+  </main>
+}
+
+export function MyOrders({ onBack, onTrack }: { onBack: () => void; onTrack: (id: string) => void }) {
+  const [orders, setOrders] = useState<Order[] | null>(null)
   const load = useCallback(async () => setOrders((await api<{ data: Order[] }>('/orders?limit=50')).data), [])
   const { error, act } = usePolling(load)
   return <main className="page narrow">
-    <button className="back" onClick={onBack}>← Keep browsing</button><h2>Your orders</h2>
-    {error && <div className="form-error">{error}</div>}
-    {!orders.length && <p>No orders yet.</p>}
-    {orders.map(o => <article className="ticket" key={o.id}>
-      <header><b>{o.merchant.name}</b><span className="status">{label(o.status)}</span></header>
-      <p>{o.items.map(i => `${i.quantity} × ${i.name}`).join(', ')}</p>
-      <div className="row"><span>{money(o.total)} · {label(o.deliveryType)} · #{o.orderNumber.slice(-6)}</span>
-        {['PENDING', 'CONFIRMED'].includes(o.status) && <button className="chip" onClick={() => act(() => send('POST', `/orders/${o.id}/cancel`, { reason: 'Cancelled by customer' }))}>Cancel</button>}</div>
-    </article>)}
+    <button className="back" onClick={onBack}><Icon name="back" />Keep browsing</button>
+    <h1>Your orders</h1>
+    {error && <div className="form-error" role="alert">{error}</div>}
+    {!orders ? !error && <Skeleton kind="row" count={4} /> : !orders.length
+      ? <Empty icon="receipt" title="No orders yet" text="Your orders will show up here."><button className="primary" onClick={onBack}>Browse stores</button></Empty>
+      : orders.map(o => <article className="ticket" key={o.id}>
+        <header><b>{o.merchant.name}</b><span className="status">{label(o.status)}</span></header>
+        <p>{o.items.map(i => `${i.quantity} × ${i.name}`).join(', ')}</p>
+        <div className="row"><span>{money(o.total)} · {label(o.deliveryType)} · #{o.orderNumber.slice(-6)}</span>
+          <span>
+            {CANCELLABLE.includes(o.status) && <button className="chip" onClick={() => act(() => send('POST', `/orders/${o.id}/cancel`, { reason: 'Cancelled by customer' }))}>Cancel</button>}
+            <button className={FINISHED.includes(o.status) ? 'chip' : 'chip on'} onClick={() => onTrack(o.id)}>{FINISHED.includes(o.status) ? 'Details' : 'Track'}</button>
+          </span></div>
+      </article>)}
   </main>
 }

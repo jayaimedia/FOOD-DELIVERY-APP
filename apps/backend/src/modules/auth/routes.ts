@@ -5,8 +5,6 @@ import {
   registerSchema,
   loginSchema,
   refreshTokenSchema,
-  forgotPasswordSchema,
-  resetPasswordSchema,
   verifyEmailSchema,
   verifyPhoneSchema,
   sendOtpSchema,
@@ -29,8 +27,9 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
   // Tight limit on routes where a password or 6-digit code can be guessed.
   const config = { rateLimit: { max: 5, timeWindow: '1 minute' } };
 
-  // Register
+  // Register. Hashing a password is slow, so one address gets only a few a minute.
   fastify.post<Input<typeof registerSchema>>('/auth/register', {
+    config: { rateLimit: { max: Number(process.env.REGISTER_RATE_LIMIT) || 5, timeWindow: '1 minute' } },
     schema: registerSchema,
   }, async (request, reply) => {
     try {
@@ -131,27 +130,8 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
     return { message: 'Logged out from all devices' };
   });
 
-  // Forgot password
-  fastify.post<Input<typeof forgotPasswordSchema>>('/auth/forgot-password', {
-    schema: forgotPasswordSchema,
-  }, async (request, reply) => {
-    return await authService.forgotPassword(request.body.email);
-  });
-
-  // Reset password
-  fastify.post<Input<typeof resetPasswordSchema>>('/auth/reset-password', {
-    config,
-    schema: resetPasswordSchema,
-  }, async (request, reply) => {
-    try {
-      return await authService.resetPassword(request.body.email, request.body.token, request.body.password);
-    } catch (error) {
-      if (error instanceof Error && error.message === 'INVALID_RESET_TOKEN') {
-        return reply.status(400).send({ statusCode: 400, error: 'Bad Request', message: 'Invalid or expired reset token' });
-      }
-      throw error;
-    }
-  });
+  // Password reset is off: no code is delivered yet, and a 6-digit code with no
+  // per-account attempt limit can be guessed. See docs/SECURITY_REVIEW.md (H3).
 
   // Verify email
   fastify.post<Input<typeof verifyEmailSchema>>('/auth/verify-email', {

@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import './App.css'
-import { api, session, money, type Auth } from './api'
-import { Checkout, MyOrders } from './Customer'
+import { api, session, money, errorText, type Auth } from './api'
+import { useBrand } from './theme'
+import { Checkout, MyOrders, TrackOrder, Sheet, Thumb, Empty, Skeleton, Icon } from './Customer'
 import Partner from './Partner'
 import Rider from './Rider'
 
-type View = 'home' | 'merchant' | 'cart' | 'checkout' | 'order' | 'orders'
+type View = 'home' | 'merchant' | 'cart' | 'checkout' | 'order' | 'orders' | 'track'
 type Merchant = {
   id: string; name: string; description?: string; cuisineTypes?: string[]; rating?: number
   deliveryFee?: number; minOrderAmount?: number; estimatedPrepTime?: number; imageUrl?: string
-  logoUrl?: string; isOpen?: boolean; address?: string; categories?: Category[]
+  logoUrl?: string; coverImageUrl?: string; isOpen?: boolean; address?: string; categories?: Category[]
 }
 type Category = { id: string; name: string }
 type Product = {
@@ -18,117 +19,432 @@ type Product = {
   prepTime?: number; category?: Category
 }
 type CartItem = { id: string; quantity: number; notes?: string; product: Product & { merchant: Merchant } }
-type Cart = { items: CartItem[]; total?: number; itemCount?: number; groupedItems?: { merchant: Merchant; items: CartItem[]; subtotal: number }[] }
+type Cart = { items: CartItem[]; total?: number; itemCount?: number }
 
-const imageFallback = (name: string) => `https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=900&q=80&auto=format&fit=crop&sig=${encodeURIComponent(name)}`
+const KINDS = ['All', 'Food', 'Grocery']
+const kindOf = (m: Merchant) => m.cuisineTypes?.includes('Grocery') ? 'Grocery' : 'Food'
+const fee = (value?: number) => value ? `${money(value)} delivery` : 'Free delivery'
 
 function App() {
+  const brand = useBrand()
   const [view, setView] = useState<View>('home')
   const [merchants, setMerchants] = useState<Merchant[]>([])
+  const [loading, setLoading] = useState(true)
+  const [homeError, setHomeError] = useState('')
+  const [search, setSearch] = useState('')
+  const [searched, setSearched] = useState('')
+  const [kind, setKind] = useState('All')
   const [merchant, setMerchant] = useState<Merchant | null>(null)
   const [products, setProducts] = useState<Product[]>([])
   const [selectedCategory, setSelectedCategory] = useState('')
+  const [menuLoading, setMenuLoading] = useState(false)
+  const [menuError, setMenuError] = useState('')
   const [cart, setCart] = useState<Cart>({ items: [] })
-  const [search, setSearch] = useState('')
-  const [loading, setLoading] = useState(true)
-  const [message, setMessage] = useState('')
+  const [pending, setPending] = useState('')
+  const [conflict, setConflict] = useState<Product | null>(null)
+  const [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null)
   const [authOpen, setAuthOpen] = useState(false)
   const [verifyOpen, setVerifyOpen] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
-  const [order, setOrder] = useState<{ id: string; status: string; total: number } | null>(null)
+  const [order, setOrder] = useState<{ id: string; orderNumber: string; status: string; total: number } | null>(null)
+  const [trackId, setTrackId] = useState('')
   const [auth, setAuth] = useState<Auth | null>(session.get)
-  const [kind, setKind] = useState('All')
+  const wantsCart = useRef(false)
+  const menuRequest = useRef(0)
+  const menuTop = useRef<HTMLDivElement>(null)
+
+  const say = (text: string, bad = false) => setToast({ text, bad })
+  const fail = (error: unknown) => say(errorText(error), true)
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(null), toast.bad ? 6000 : 2500)
+    return () => clearTimeout(timer)
+  }, [toast])
+
+  // Views go into browser history so the phone's back button works.
+  const go = useCallback((next: View, replace = false) => {
+    window.history[replace ? 'replaceState' : 'pushState']({ view: next }, '')
+    setView(next); window.scrollTo(0, 0)
+  }, [])
+  useEffect(() => {
+    const back = (event: PopStateEvent) => setView(event.state?.view || 'home')
+    window.addEventListener('popstate', back)
+    return () => window.removeEventListener('popstate', back)
+  }, [])
 
   const loadMerchants = async (term = '') => {
-    setLoading(true)
+    setLoading(true); setHomeError(''); setSearched(term)
     try { const result = await api<{ data: Merchant[] }>(`/merchants?limit=50${term ? `&search=${encodeURIComponent(term)}` : ''}`); setMerchants(result.data || []) }
-    catch (error) { setMessage(error instanceof Error ? error.message : 'Unable to load merchants') }
+    catch (error) { setHomeError(errorText(error)) }
     finally { setLoading(false) }
   }
-  useEffect(() => { loadMerchants() }, [])
+  const refreshCart = () => api<Cart>('/cart').then(setCart)
+  useEffect(() => {
+    loadMerchants()
+    const saved = session.get()
+    if (saved?.user.role === 'CUSTOMER' && saved.user.status !== 'PENDING_VERIFICATION') refreshCart().catch(() => {})
+  }, [])
 
-  const loadProducts = async (merchantId: string, categoryId = '') => {
-    const query = categoryId ? `&categoryId=${encodeURIComponent(categoryId)}` : ''
-    const menu = await api<{ data: Product[] }>(`/merchants/${merchantId}/products?limit=50${query}`)
-    setProducts(menu.data || [])
-  }
-  const openMerchant = async (item: Merchant) => {
-    setLoading(true); setMessage(''); setSelectedCategory('')
+  const loadMenu = async (merchantId: string, categoryId = '', withDetail = false) => {
+    const request = ++menuRequest.current
+    setMenuLoading(true); setMenuError(''); setSelectedCategory(categoryId)
     try {
-      const [detail] = await Promise.all([api<Merchant>(`/merchants/${item.id}`), loadProducts(item.id)])
-      setMerchant(detail); setView('merchant')
-    } catch (error) { setMessage(error instanceof Error ? error.message : 'Unable to load menu') }
-    finally { setLoading(false) }
+      const query = categoryId ? `&categoryId=${encodeURIComponent(categoryId)}` : ''
+      const [menu, detail] = await Promise.all([
+        api<{ data: Product[] }>(`/merchants/${merchantId}/products?limit=50${query}`),
+        withDetail ? api<Merchant>(`/merchants/${merchantId}`) : null,
+      ])
+      if (request !== menuRequest.current) return
+      setProducts(menu.data || [])
+      if (detail) setMerchant(detail)
+    } catch (error) { if (request === menuRequest.current) { setProducts([]); setMenuError(errorText(error)) } }
+    finally { if (request === menuRequest.current) setMenuLoading(false) }
   }
-  const selectCategory = async (categoryId: string) => {
+  const openMerchant = (item: Merchant) => {
+    setMerchant(item); setProducts([]); go('merchant')
+    loadMenu(item.id, '', true)
+  }
+  const selectCategory = (categoryId: string) => {
     if (!merchant) return
-    setSelectedCategory(categoryId); setLoading(true); setMessage('')
-    try { await loadProducts(merchant.id, categoryId) }
-    catch (error) { setMessage(error instanceof Error ? error.message : 'Unable to load category') }
-    finally { setLoading(false) }
+    loadMenu(merchant.id, categoryId)
+    menuTop.current?.scrollIntoView({ block: 'start' })
   }
-  const loadCart = async (authOverride?: Auth | null) => {
-    const activeAuth = authOverride ?? auth
-    if (!activeAuth) { setAuthOpen(true); return }
-    try { setCart(await api<Cart>('/cart')); setView('cart') }
-    catch (error) { setMessage(error instanceof Error ? error.message : 'Unable to load cart') }
+
+  const openAuth = () => { setAccountOpen(false); setAuthOpen(true) }
+  const openCart = async () => {
+    if (!auth) { wantsCart.current = true; openAuth(); return }
+    go('cart')
+    try { await refreshCart() } catch (error) { fail(error) }
   }
+  const openOrders = () => { setAccountOpen(false); if (auth) go('orders'); else openAuth() }
+  const goHome = () => { go('home'); loadMerchants(); setSearch('') }
   const signOut = () => {
     session.clear()
-    setAuth(null)
-    setCart({ items: [] })
-    setMessage('You have been signed out')
+    setAuth(null); setCart({ items: [] }); setAccountOpen(false)
+    go('home', true); say('You have been signed out')
   }
+
+  const post = async (product: Product) => {
+    setCart(await api<Cart>('/cart', { method: 'POST', body: JSON.stringify({ productId: product.id, quantity: 1 }) }))
+    say(`${product.name} added to your cart`)
+  }
+  const cartStore = cart.items[0]?.product.merchant
   const addToCart = async (product: Product) => {
-    if (!auth) { setAuthOpen(true); return }
-    try { setCart(await api<Cart>('/cart', { method: 'POST', body: JSON.stringify({ productId: product.id, quantity: 1 }) })); setMessage(`${product.name} added to your cart`) }
-    catch (error) { setMessage(error instanceof Error ? error.message : 'Unable to add item') }
+    if (!auth) { openAuth(); return }
+    if (cartStore && merchant && cartStore.id !== merchant.id) { setConflict(product); return }
+    setPending(product.id)
+    try { await post(product) }
+    catch (error) {
+      if (/different merchant/i.test(errorText(error))) { await refreshCart().catch(() => {}); setConflict(product) }
+      else fail(error)
+    }
+    finally { setPending('') }
+  }
+  const clearCart = async () => {
+    await api('/cart', { method: 'DELETE' })
+    setCart({ items: [] })
+  }
+  const emptyCart = async () => {
+    try { await clearCart(); say('Your cart is now empty') } catch (error) { fail(error) }
+  }
+  const replaceCart = async () => {
+    const product = conflict!
+    setPending(product.id)
+    try { await clearCart(); await post(product) } catch (error) { fail(error) }
+    finally { setPending(''); setConflict(null) }
   }
   const updateQuantity = async (item: CartItem, quantity: number) => {
+    setPending(item.product.id)
     try { setCart(await api<Cart>(`/cart/${item.id}`, { method: 'PATCH', body: JSON.stringify({ quantity }) })) }
-    catch (error) { setMessage(error instanceof Error ? error.message : 'Unable to update cart') }
+    catch (error) { fail(error) }
+    finally { setPending('') }
   }
-  const cartCount = useMemo(() => cart.items.reduce((sum, item) => sum + item.quantity, 0), [cart.items])
 
+  const count = cart.items.reduce((sum, item) => sum + item.quantity, 0)
+  const total = cart.total || 0
+
+  const signedIn = (value: Auth) => {
+    session.set(value); setAuth(value); setAuthOpen(false)
+    if (value.user.status === 'PENDING_VERIFICATION') setVerifyOpen(true)
+    else if (value.user.role === 'CUSTOMER') {
+      refreshCart().catch(fail)
+      if (wantsCart.current) go('cart')
+      wantsCart.current = false
+    }
+  }
   const verified = () => {
     if (!auth) return
     const value = { ...auth, ...session.get(), user: { ...auth.user, status: 'ACTIVE' } }
     setVerifyOpen(false); signedIn(value)
   }
-  const signedIn = (value: Auth) => {
-    session.set(value); setAuth(value); setAuthOpen(false)
-    if (value.user.status === 'PENDING_VERIFICATION') setVerifyOpen(true)
-    else if (value.user.role === 'CUSTOMER') loadCart(value)
-  }
+
+  const brandMark = <>
+    {brand.logoDataUrl ? <img className="brand-logo" src={brand.logoDataUrl} alt="" /> : <span className="brand-mark" aria-hidden="true">{brand.appName.charAt(0)}</span>}
+    <span className="brand-name">{brand.appName}</span>
+  </>
+
   const role = auth?.user.role
   if (auth && role !== 'CUSTOMER') return <div className="app">
-    <header className="topbar"><span className="brand"><span className="brand-mark">q</span><span>quickcart</span></span><div className="top-actions"><button className="ghost" onClick={signOut}>Sign out</button></div></header>
+    <header className="topbar"><span className="brand">{brandMark}<span className="role-tag">{role === 'MERCHANT' ? 'Partner' : role === 'DRIVER' ? 'Rider' : 'Admin'}</span></span><div className="top-actions"><button className="ghost" onClick={signOut}>Sign out</button></div></header>
     {auth.user.status === 'PENDING_VERIFICATION'
       ? <main className="page narrow"><h2>Verify your account to continue</h2><button className="primary" onClick={() => setVerifyOpen(true)}>Enter code</button></main>
       : role === 'MERCHANT' ? <Partner /> : role === 'DRIVER' ? <Rider /> : <main className="page narrow"><h2>Use the admin app to manage the platform.</h2></main>}
-    {verifyOpen && <VerifyModal onClose={() => setVerifyOpen(false)} onSuccess={verified} />}
+    {verifyOpen && <VerifySheet onClose={() => setVerifyOpen(false)} onSuccess={verified} />}
   </div>
 
-  return <div className="app">
-    <header className="topbar"><button className="brand" onClick={() => { setView('home'); loadMerchants() }}><span className="brand-mark">q</span><span>quickcart</span></button><div className="location">⌖ <span><small>Delivering to</small> Bapatla, Andhra Pradesh</span></div><div className="top-actions">{auth && <button className="ghost" onClick={() => setView('orders')}>My orders</button>}<button className="ghost" onClick={() => auth ? signOut() : setAuthOpen(true)}>{auth ? 'Sign out' : 'Sign in'}</button><button className="cart-button" onClick={() => loadCart()}>Cart <b>{cartCount}</b></button></div></header>
-    {message && <div className="toast" role="status">{message}<button onClick={() => setMessage('')}>×</button></div>}
-    {view === 'home' && <main className="page"><section className="hero"><div><p className="eyebrow">A better way to eat locally</p><h1>Good food,<br /><em>close to home.</em></h1><p className="hero-copy">Discover the small kitchens and favourite spots that make your neighbourhood taste like yours.</p><div className="search"><span>⌕</span><input value={search} onChange={e => setSearch(e.target.value)} onKeyDown={e => e.key === 'Enter' && loadMerchants(search)} placeholder="Search restaurants or dishes" /><button onClick={() => loadMerchants(search)}>Search</button></div></div><div className="hero-art"><div className="sun"></div><div className="plate">🍜</div><span className="art-note note-one">Made nearby</span><span className="art-note note-two">Worth sharing</span></div></section><div className="section-head"><div><p className="eyebrow">The neighbourhood menu</p><h2>Find your next favourite</h2></div><span className="result-count">{merchants.length} places</span></div><div className="chips">{['All', 'Food', 'Grocery'].map(k => <button key={k} className={kind === k ? 'chip on' : 'chip'} onClick={() => setKind(k)}>{k}</button>)}</div>{loading ? <Loading /> : merchants.length === 0 ? <Empty text="No places match that search yet." /> : <div className="merchant-grid">{merchants.filter(m => kind === 'All' || (m.cuisineTypes?.includes('Grocery') ? 'Grocery' : 'Food') === kind).map(item => <MerchantCard key={item.id} merchant={item} onClick={() => openMerchant(item)} />)}</div>}</main>}
-    {view === 'merchant' && merchant && <main className="page"><button className="back" onClick={() => setView('home')}>← All places</button><section className="merchant-hero"><div className="merchant-cover" style={{ backgroundImage: `url(${merchant.imageUrl || imageFallback(merchant.name)})` }}></div><div className="merchant-heading"><div><p className="eyebrow">{merchant.isOpen === false ? 'Currently closed' : 'Open now'}</p><h1>{merchant.name}</h1><p>{merchant.description || 'Thoughtful food, made fresh for your table.'}</p><div className="merchant-details">★ {merchant.rating?.toFixed(1) || 'New'} <span>•</span> {merchant.estimatedPrepTime || 30} min <span>•</span> {money(merchant.deliveryFee)} delivery</div></div><span className="cuisine-pill">{merchant.cuisineTypes?.join(' · ') || 'Local favourites'}</span></div></section><div className="menu-layout"><aside><p className="eyebrow">Menu</p><button className={`category ${selectedCategory ? '' : 'active'}`} onClick={() => selectCategory('')}>All dishes</button>{merchant.categories?.map(category => <button className={`category ${selectedCategory === category.id ? 'active' : ''}`} key={category.id} onClick={() => selectCategory(category.id)}>{category.name}</button>)}</aside><section><div className="menu-title"><h2>Made for the moment</h2><span>{products.length} dishes</span></div><div className="product-grid">{products.map(product => <ProductCard key={product.id} product={product} onAdd={() => addToCart(product)} />)}</div></section></div></main>}
-    {view === 'cart' && <CartView cart={cart} onBack={() => setView('home')} onChange={updateQuantity} onCheckout={() => setView('checkout')} />}
-    {view === 'checkout' && <main className="page narrow"><button className="back" onClick={() => setView('cart')}>← Back to cart</button><div className="checkout-layout"><Checkout subtotal={cart.total || 0} onPlaced={result => { setOrder(result); setView('order'); setCart({ items: [] }) }} /><aside className="order-aside"><p className="eyebrow">Your basket</p>{cart.items.map(item => <div className="mini-item" key={item.id}><span>{item.quantity} × {item.product.name}</span><b>{money(item.product.price * item.quantity)}</b></div>)}<div className="total"><span>Total</span><b>{money(cart.total)}</b></div></aside></div></main>}
-    {view === 'order' && order && <main className="page order-page"><div className="success-mark">✓</div><p className="eyebrow">Order confirmed</p><h1>That’s on its way.</h1><p className="hero-copy">Order <strong>#{order.id.slice(-6).toUpperCase()}</strong> is {order.status.toLowerCase().replaceAll('_', ' ')}. We’ll keep you posted.</p><button className="primary" onClick={() => { setView('home'); loadMerchants() }}>Back to restaurants</button></main>}
-    {view === 'orders' && <MyOrders onBack={() => setView('home')} />}
-    {authOpen && <AuthModal mode={authMode} onClose={() => setAuthOpen(false)} onModeChange={setAuthMode} onSuccess={signedIn} />}
-    {verifyOpen && <VerifyModal onClose={() => setVerifyOpen(false)} onSuccess={verified} />}
-    <footer><span>quickcart</span><span>Good food, thoughtfully delivered.</span></footer>
+  const screen: View = (view === 'merchant' && !merchant) || (view === 'order' && !order) || (view === 'track' && !trackId) || ((view === 'orders' || view === 'track') && !auth) ? 'home'
+    : view === 'checkout' && !count ? 'cart' : view
+  const tab = screen === 'cart' || screen === 'checkout' ? 'cart' : screen === 'orders' || screen === 'track' || screen === 'order' ? 'orders' : 'home'
+  const shown = merchants.filter(m => kind === 'All' || kindOf(m) === kind)
+  const cartBar = count > 0 && (screen === 'home' || screen === 'merchant')
+  const elsewhere = screen === 'merchant' && merchant && cartStore && cartStore.id !== merchant.id
+
+  return <div className={`app has-nav${cartBar ? ' has-bar' : ''}`}>
+    <a className="skip" href="#content">Skip to content</a>
+    <header className="topbar">
+      <button className="brand" onClick={goHome} aria-label={`${brand.appName} home`}>{brandMark}</button>
+      <div className="location"><Icon name="pin" /><span><small>Delivering to</small>{brand.city}</span></div>
+      <nav className="top-actions" aria-label="Account">
+        {auth && <button className="ghost" onClick={openOrders}>My orders</button>}
+        <button className="ghost" onClick={() => auth ? signOut() : openAuth()}>{auth ? 'Sign out' : 'Sign in'}</button>
+        <button className="cart-button" onClick={openCart}><Icon name="bag" />Cart <b key={count}>{count}</b></button>
+      </nav>
+    </header>
+
+    <div id="content" className="content">
+      {auth?.user.status === 'PENDING_VERIFICATION' && <div className="page slim-top"><div className="notice">Verify your account to order. <button className="text-button" onClick={() => setVerifyOpen(true)}>Enter code</button></div></div>}
+
+      {screen === 'home' && <main className="page">
+        <section className="hero">
+          <div>
+            <h1>{brand.tagline}</h1>
+            <p>Food and groceries from stores around {brand.city.split(',')[0]}.</p>
+          </div>
+          <form className="search" role="search" onSubmit={e => { e.preventDefault(); loadMerchants(search.trim()) }}>
+            <Icon name="search" />
+            <input type="search" value={search} onChange={e => { setSearch(e.target.value); if (!e.target.value && searched) loadMerchants() }} placeholder="Search stores" aria-label="Search stores by name" enterKeyHint="search" />
+            <button className="primary" type="submit">Search</button>
+          </form>
+        </section>
+        <div className="segmented kinds" role="group" aria-label="Show">
+          <i style={{ transform: `translateX(${KINDS.indexOf(kind) * 100}%)` }} />
+          {KINDS.map(k => <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>{k}</button>)}
+        </div>
+        <div className="section-head">
+          <h2>{searched ? `Results for “${searched}”` : kind === 'Grocery' ? 'Grocery stores' : kind === 'Food' ? 'Places to eat' : 'All stores'}</h2>
+          {!loading && !homeError && <span className="muted" role="status">{shown.length} {shown.length === 1 ? 'place' : 'places'}</span>}
+        </div>
+        {loading ? <Skeleton kind="card" count={6} />
+          : homeError ? <Empty icon="alert" title="Could not load stores" text={homeError}><button className="primary" onClick={() => loadMerchants(searched)}>Try again</button></Empty>
+          : !shown.length ? <Empty title="Nothing matches yet" text={searched ? 'Try another name, or clear the search.' : 'No stores in this group yet.'}><button className="secondary" onClick={() => { setSearch(''); setKind('All'); loadMerchants() }}>Show all stores</button></Empty>
+          : <div className="merchant-grid">{shown.map((item, i) => <MerchantCard key={item.id} index={i} merchant={item} onClick={() => openMerchant(item)} />)}</div>}
+      </main>}
+
+      {screen === 'merchant' && merchant && <main className="page">
+        <button className="back" onClick={() => go('home')}><Icon name="back" />All places</button>
+        <section className="store-head">
+          <Thumb className="store-cover" src={merchant.coverImageUrl || merchant.imageUrl} name={merchant.name} />
+          <div className="store-info">
+            <p className={merchant.isOpen === false ? 'badge closed' : 'badge open'}>{merchant.isOpen === false ? 'Closed now' : 'Open now'}</p>
+            <h1>{merchant.name}</h1>
+            {merchant.description && <p>{merchant.description}</p>}
+            <p className="meta"><span><Icon name="star" />{merchant.rating ? merchant.rating.toFixed(1) : 'New'}</span><span><Icon name="clock" />{merchant.estimatedPrepTime || 30} min</span><span>{fee(merchant.deliveryFee)}</span>{!!merchant.minOrderAmount && <span>Min. {money(merchant.minOrderAmount)}</span>}</p>
+          </div>
+        </section>
+        {elsewhere && <div className="notice conflict" role="status">
+          <Icon name="alert" /><span>Your cart has items from <b>{cartStore.name}</b>. One order can come from one store.</span>
+          <span><button className="chip" onClick={openCart}>View cart</button><button className="chip" onClick={emptyCart}>Clear cart</button></span>
+        </div>}
+        <div ref={menuTop} className="anchor" />
+        {!!merchant.categories?.length && <nav className="category-bar" aria-label="Menu categories">
+          {[{ id: '', name: 'All items' }, ...merchant.categories].map(category => <button key={category.id} className="category" aria-pressed={selectedCategory === category.id}
+            onClick={() => selectCategory(category.id)}>{category.name}</button>)}
+        </nav>}
+        <h2 className="visually-hidden">Menu</h2>
+        {menuLoading ? <Skeleton kind="product" count={4} />
+          : menuError ? <Empty icon="alert" title="Could not load the menu" text={menuError}><button className="primary" onClick={() => loadMenu(merchant.id, selectedCategory, true)}>Try again</button></Empty>
+          : !products.length ? <Empty icon="bag" title="Nothing here yet" text="This store has not added items to this section." />
+          : <div className="product-grid">{products.map(product => {
+            const inCart = cart.items.find(item => item.product.id === product.id)
+            return <ProductCard key={product.id} product={product} closed={merchant.isOpen === false} busy={pending === product.id}
+              quantity={inCart?.quantity || 0} onAdd={() => addToCart(product)}
+              onChange={quantity => inCart && updateQuantity(inCart, quantity)} />
+          })}</div>}
+      </main>}
+
+      {screen === 'cart' && <CartView cart={cart} busy={pending} onBack={() => go('home')} onChange={updateQuantity} onClear={emptyCart} onCheckout={() => go('checkout')} />}
+
+      {screen === 'checkout' && cartStore && <main className="page narrow">
+        <button className="back" onClick={() => go('cart')}><Icon name="back" />Back to cart</button>
+        <Checkout items={cart.items} subtotal={total} storeName={cartStore.name} deliveryFee={cartStore.deliveryFee || 0} minOrder={cartStore.minOrderAmount || 0}
+          onPlaced={result => { setOrder(result); setCart({ items: [] }); go('order', true) }} />
+      </main>}
+
+      {screen === 'order' && order && <main className="page slim success">
+        <div className="success-mark"><Icon name="check" /></div>
+        <h1>Order placed</h1>
+        <p className="muted">Order <b>#{order.orderNumber.slice(-6)}</b> · {money(order.total)} in cash. The store will accept it shortly.</p>
+        <button className="primary full" onClick={() => { setTrackId(order.id); go('track') }}>Track order</button>
+        <button className="text-button" onClick={goHome}>Back to stores</button>
+      </main>}
+
+      {screen === 'orders' && <MyOrders onBack={() => go('home')} onTrack={id => { setTrackId(id); go('track') }} />}
+      {screen === 'track' && <TrackOrder key={trackId} id={trackId} onBack={() => go('orders')} />}
+    </div>
+
+    <footer><span>{brand.appName}</span><span>{brand.tagline}</span></footer>
+
+    {cartBar && <button className="cart-bar" onClick={openCart}>
+      <span key={count} className="bump"><b>{count} {count === 1 ? 'item' : 'items'}</b> · {money(total)}</span><span>View cart →</span>
+    </button>}
+
+    <nav className="bottom-nav" aria-label="Main">
+      <button aria-current={tab === 'home' ? 'page' : undefined} onClick={() => go('home')}><Icon name="home" />Home</button>
+      <button aria-current={tab === 'cart' ? 'page' : undefined} onClick={openCart}><Icon name="bag" />Cart{count > 0 && <b key={count}>{count}</b>}</button>
+      <button aria-current={tab === 'orders' ? 'page' : undefined} onClick={openOrders}><Icon name="receipt" />Orders</button>
+      <button onClick={() => auth ? setAccountOpen(true) : openAuth()}><Icon name="user" />{auth ? 'Account' : 'Sign in'}</button>
+    </nav>
+
+    <div className="toast-region" aria-live="polite">
+      {toast && <div key={toast.text} className={toast.bad ? 'toast bad' : 'toast'} role={toast.bad ? 'alert' : undefined}>
+        <Icon name={toast.bad ? 'alert' : 'check'} /><span>{toast.text}</span>
+        <button className="icon-button" onClick={() => setToast(null)} aria-label="Dismiss message"><Icon name="close" /></button>
+      </div>}
+    </div>
+
+    {conflict && <Sheet title="Start a new cart?" onClose={() => setConflict(null)}>
+      <p>Your cart has items from <b>{cartStore?.name || 'another store'}</b>. To add <b>{conflict.name}</b> from <b>{merchant?.name}</b>, the current cart has to be cleared.</p>
+      <button className="primary full" onClick={replaceCart} disabled={!!pending}>Clear cart and add</button>
+      <button className="secondary full" onClick={() => setConflict(null)}>Keep my cart</button>
+    </Sheet>}
+    {accountOpen && auth && <Sheet title={auth.user.firstName ? `Hello, ${auth.user.firstName}` : 'Your account'} onClose={() => setAccountOpen(false)}>
+      <button className="secondary full" onClick={openOrders}>My orders</button>
+      <button className="secondary full" onClick={signOut}>Sign out</button>
+    </Sheet>}
+    {authOpen && <AuthSheet mode={authMode} appName={brand.appName} onClose={() => { wantsCart.current = false; setAuthOpen(false) }} onModeChange={setAuthMode} onSuccess={signedIn} />}
+    {verifyOpen && <VerifySheet onClose={() => setVerifyOpen(false)} onSuccess={verified} />}
   </div>
 }
 
-function MerchantCard({ merchant, onClick }: { merchant: Merchant; onClick: () => void }) { return <button className="merchant-card" onClick={onClick}><div className="card-image" style={{ backgroundImage: `url(${merchant.imageUrl || imageFallback(merchant.name)})` }}><span className={merchant.isOpen === false ? 'closed' : 'open'}>{merchant.isOpen === false ? 'Closed' : 'Open now'}</span></div><div className="card-content"><div className="card-title"><h3>{merchant.name}</h3><span>★ {merchant.rating?.toFixed(1) || 'New'}</span></div><p>{merchant.cuisineTypes?.join(' · ') || 'Local kitchen'}</p><small>{merchant.estimatedPrepTime || 30} min <i>·</i> {money(merchant.deliveryFee)} delivery</small></div></button> }
-function ProductCard({ product, onAdd }: { product: Product; onAdd: () => void }) { return <article className="product-card"><div className="product-image" style={{ backgroundImage: `url(${product.imageUrl || imageFallback(product.name)})` }}></div><div className="product-body"><div><h3>{product.name}</h3><p>{product.description || 'Freshly prepared with care.'}</p><div className="product-meta">{product.isVegetarian && <span>Veg</span>}{product.isSpicy && <span>Spicy</span>}<span>{product.prepTime || 10} min</span></div></div><div className="product-bottom"><b>{money(product.price)}</b><button className="add" onClick={onAdd}>Add <span>+</span></button></div></div></article> }
-function CartView({ cart, onBack, onChange, onCheckout }: { cart: Cart; onBack: () => void; onChange: (item: CartItem, qty: number) => void; onCheckout: () => void }) { return <main className="page narrow"><button className="back" onClick={onBack}>← Keep browsing</button><div className="section-head cart-head"><div><p className="eyebrow">Your basket</p><h1>Ready when you are.</h1></div><span className="result-count">{cart.itemCount || 0} items</span></div>{cart.items.length === 0 ? <Empty text="Your basket is waiting for something delicious." /> : <div className="cart-layout"><section className="cart-items">{cart.items.map(item => <div className="cart-item" key={item.id}><div className="cart-thumb" style={{ backgroundImage: `url(${item.product.imageUrl || imageFallback(item.product.name)})` }}></div><div className="cart-item-info"><h3>{item.product.name}</h3><p>{item.product.merchant.name}</p><b>{money(item.product.price * item.quantity)}</b></div><div className="quantity"><button onClick={() => onChange(item, Math.max(0, item.quantity - 1))}>−</button><span>{item.quantity}</span><button onClick={() => onChange(item, item.quantity + 1)}>+</button></div></div>)}</section><aside className="cart-summary"><p className="eyebrow">Summary</p><div className="summary-row"><span>Subtotal</span><b>{money(cart.total)}</b></div><div className="summary-row muted"><span>Delivery fee</span><span>Calculated next</span></div><hr /><div className="summary-row total"><span>Total</span><b>{money(cart.total)}</b></div><button className="primary full" onClick={onCheckout}>Continue to checkout</button></aside></div>}</main> }
-function AuthModal({ mode, onClose, onModeChange, onSuccess }: { mode: 'login' | 'register'; onClose: () => void; onModeChange: (mode: 'login' | 'register') => void; onSuccess: (auth: Auth) => void }) { const [error, setError] = useState(''); const submit = async (event: React.FormEvent<HTMLFormElement>) => { event.preventDefault(); const form = new FormData(event.currentTarget); const payload = mode === 'login' ? { email: form.get('email'), password: form.get('password') } : { email: form.get('email'), password: form.get('password'), firstName: form.get('firstName'), lastName: form.get('lastName'), phone: form.get('phone'), role: form.get('role') }; try { onSuccess(await api<Auth>(mode === 'login' ? '/auth/login' : '/auth/register', { method: 'POST', body: JSON.stringify(payload) })) } catch (e) { setError(e instanceof Error ? e.message : 'Unable to sign in') } }; return <div className="modal-backdrop" onClick={onClose}><div className="auth-modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={onClose}>×</button><p className="eyebrow">Welcome to quickcart</p><h2>{mode === 'login' ? 'Pick up where you left off.' : 'Make room at the table.'}</h2>{error && <div className="form-error">{error}</div>}<form className="checkout-form" onSubmit={submit}>{mode === 'register' && <><label>I am a<select name="role"><option value="CUSTOMER">Customer</option><option value="MERCHANT">Restaurant or grocery partner</option><option value="DRIVER">Delivery rider</option></select></label><label>First name<input name="firstName" required /></label><label>Last name<input name="lastName" required /></label><label>Phone<input name="phone" required /></label></>}<label>Email<input name="email" type="email" required /></label><label>Password<input name="password" type="password" required minLength={8} /></label><button className="primary full" type="submit">{mode === 'login' ? 'Sign in' : 'Create account'}</button></form><button className="switch-auth" onClick={() => onModeChange(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'New here? Create an account' : 'Already have an account? Sign in'}</button></div></div> }
-function VerifyModal({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) { const [note, setNote] = useState(''); const submit = async (event: React.FormEvent<HTMLFormElement>) => { event.preventDefault(); const token = new FormData(event.currentTarget).get('code'); try { await api('/auth/verify-email', { method: 'POST', body: JSON.stringify({ token }) }); onSuccess() } catch (e) { setNote(e instanceof Error ? e.message : 'Unable to verify') } }; const resend = async () => { try { await api('/auth/resend-verification', { method: 'POST', body: JSON.stringify({ type: 'EMAIL_VERIFICATION' }) }); setNote('A new code has been sent') } catch (e) { setNote(e instanceof Error ? e.message : 'Unable to send a code') } }; return <div className="modal-backdrop" onClick={onClose}><div className="auth-modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={onClose}>×</button><p className="eyebrow">One more step</p><h2>Enter your 6-digit code.</h2>{note && <div className="form-error">{note}</div>}<form className="checkout-form" onSubmit={submit}><label>Code<input name="code" inputMode="numeric" autoComplete="one-time-code" required minLength={6} maxLength={6} /></label><button className="primary full" type="submit">Verify</button></form><button className="switch-auth" onClick={resend}>Send a new code</button></div></div> }
-function Loading() { return <div className="loading"><span></span><p>Finding good places nearby…</p></div> }
-function Empty({ text }: { text: string }) { return <div className="empty"><span>⌁</span><p>{text}</p></div> }
+function MerchantCard({ merchant, index, onClick }: { merchant: Merchant; index: number; onClick: () => void }) {
+  const closed = merchant.isOpen === false
+  return <button className={closed ? 'merchant-card is-closed' : 'merchant-card'} style={{ '--i': Math.min(index, 8) } as React.CSSProperties} onClick={onClick}>
+    <span className="card-media">
+      <Thumb className="card-image" src={merchant.coverImageUrl || merchant.imageUrl} name={merchant.name} />
+      <span className={closed ? 'badge closed' : 'badge open'}>{closed ? 'Closed' : 'Open now'}</span>
+      <span className="eta">{merchant.estimatedPrepTime || 30} min</span>
+    </span>
+    <span className="card-content">
+      <span className="card-title"><b>{merchant.name}</b><span className="rating"><Icon name="star" />{merchant.rating ? merchant.rating.toFixed(1) : 'New'}</span></span>
+      <span className="muted">{merchant.cuisineTypes?.join(' · ') || 'Local store'}</span>
+      <span className="muted">{fee(merchant.deliveryFee)}{merchant.minOrderAmount ? ` · Min. ${money(merchant.minOrderAmount)}` : ''}</span>
+    </span>
+  </button>
+}
+
+function Stepper({ name, quantity, busy, onChange }: { name: string; quantity: number; busy: boolean; onChange: (quantity: number) => void }) {
+  return <div className="stepper" role="group" aria-label={`Quantity of ${name}`}>
+    <button onClick={() => onChange(quantity - 1)} disabled={busy} aria-label={quantity === 1 ? `Remove ${name}` : `One less ${name}`}>−</button>
+    <span key={quantity} aria-live="polite">{quantity}</span>
+    <button onClick={() => onChange(quantity + 1)} disabled={busy} aria-label={`One more ${name}`}>+</button>
+  </div>
+}
+
+function ProductCard({ product, quantity, busy, closed, onAdd, onChange }: { product: Product; quantity: number; busy: boolean; closed: boolean; onAdd: () => void; onChange: (quantity: number) => void }) {
+  return <article className={quantity ? 'product-card picked' : 'product-card'}>
+    <div className="product-body">
+      <div className="tags">
+        {product.isVegetarian && <span className="veg">Veg</span>}
+        {product.isSpicy && <span>Spicy</span>}
+      </div>
+      <h3>{product.name}</h3>
+      <b>{money(product.price)}</b>
+      {product.description && <p>{product.description}</p>}
+    </div>
+    <div className="product-side">
+      <Thumb className="product-image" src={product.imageUrl} name={product.name} />
+      {quantity ? <Stepper name={product.name} quantity={quantity} busy={busy} onChange={onChange} />
+        : <button className="add" onClick={onAdd} disabled={busy || closed} aria-label={`Add ${product.name}`}>{closed ? 'Closed' : busy ? 'Adding…' : 'Add +'}</button>}
+    </div>
+  </article>
+}
+
+function CartView({ cart, busy, onBack, onChange, onClear, onCheckout }: { cart: Cart; busy: string; onBack: () => void; onChange: (item: CartItem, qty: number) => void; onClear: () => void; onCheckout: () => void }) {
+  const store = cart.items[0]?.product.merchant
+  const mixed = cart.items.some(item => item.product.merchant.id !== store?.id)
+  return <main className="page narrow">
+    <button className="back" onClick={onBack}><Icon name="back" />Keep browsing</button>
+    <h1>Your cart</h1>
+    {!store ? <Empty icon="bag" title="Your cart is empty" text="Add something from a store to get started."><button className="primary" onClick={onBack}>Browse stores</button></Empty>
+      : <div className="split">
+        <section>
+          <div className="cart-store"><span className="muted">From <b>{store.name}</b></span><button className="text-button" onClick={onClear}>Clear cart</button></div>
+          {mixed && <div className="notice">Your cart has items from more than one store. Remove some to check out.</div>}
+          {cart.items.map(item => <div className="cart-item" key={item.id}>
+            <Thumb className="cart-thumb" src={item.product.imageUrl} name={item.product.name} />
+            <div className="cart-item-info"><h3>{item.product.name}</h3><b>{money(item.product.price * item.quantity)}</b></div>
+            <Stepper name={item.product.name} quantity={item.quantity} busy={busy === item.product.id} onChange={quantity => onChange(item, quantity)} />
+          </div>)}
+        </section>
+        <aside className="panel">
+          <div className="line"><span>Subtotal</span><span>{money(cart.total)}</span></div>
+          <div className="line muted"><span>Delivery, fees and tax</span><span>Shown at checkout</span></div>
+          <button className="primary full" onClick={onCheckout} disabled={mixed}>Continue to checkout</button>
+        </aside>
+      </div>}
+  </main>
+}
+
+function AuthSheet({ mode, appName, onClose, onModeChange, onSuccess }: { mode: 'login' | 'register'; appName: string; onClose: () => void; onModeChange: (mode: 'login' | 'register') => void; onSuccess: (auth: Auth) => void }) {
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault(); setBusy(true); setError('')
+    const form = new FormData(event.currentTarget)
+    const payload = mode === 'login' ? { email: form.get('email'), password: form.get('password') }
+      : { email: form.get('email'), password: form.get('password'), firstName: form.get('firstName'), lastName: form.get('lastName'), phone: form.get('phone'), role: form.get('role') }
+    try { onSuccess(await api<Auth>(mode === 'login' ? '/auth/login' : '/auth/register', { method: 'POST', body: JSON.stringify(payload) })) }
+    catch (e) { setError(errorText(e)) }
+    finally { setBusy(false) }
+  }
+  return <Sheet eyebrow={`Welcome to ${appName}`} title={mode === 'login' ? 'Sign in' : 'Create your account'} onClose={onClose}>
+    {error && <div className="form-error" role="alert">{error}</div>}
+    <form className="checkout-form" onSubmit={submit}>
+      {mode === 'register' && <>
+        <label>I am a<select name="role"><option value="CUSTOMER">Customer</option><option value="MERCHANT">Restaurant or grocery partner</option><option value="DRIVER">Delivery rider</option></select></label>
+        <label>First name<input name="firstName" autoComplete="given-name" required /></label>
+        <label>Last name<input name="lastName" autoComplete="family-name" required /></label>
+        <label>Phone<input name="phone" type="tel" autoComplete="tel" required /></label>
+      </>}
+      <label>Email<input name="email" type="email" autoComplete="email" required /></label>
+      <label>Password<input name="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={8} /></label>
+      <button className="primary full" type="submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}</button>
+    </form>
+    <button className="text-button" onClick={() => { setError(''); onModeChange(mode === 'login' ? 'register' : 'login') }}>{mode === 'login' ? 'New here? Create an account' : 'Already have an account? Sign in'}</button>
+  </Sheet>
+}
+
+function VerifySheet({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
+  const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null)
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const token = new FormData(event.currentTarget).get('code')
+    try { await api('/auth/verify-email', { method: 'POST', body: JSON.stringify({ token }) }); onSuccess() }
+    catch (e) { setNote({ text: errorText(e), bad: true }) }
+  }
+  const resend = async () => {
+    try { await api('/auth/resend-verification', { method: 'POST', body: JSON.stringify({ type: 'EMAIL_VERIFICATION' }) }); setNote({ text: 'A new code has been sent' }) }
+    catch (e) { setNote({ text: errorText(e), bad: true }) }
+  }
+  return <Sheet eyebrow="One more step" title="Enter your 6-digit code" onClose={onClose}>
+    {note && <div className={note.bad ? 'form-error' : 'notice'} role="status">{note.text}</div>}
+    <form className="checkout-form" onSubmit={submit}>
+      <label>Code<input className="code-input" name="code" inputMode="numeric" autoComplete="one-time-code" required minLength={6} maxLength={6} /></label>
+      <button className="primary full" type="submit">Verify</button>
+    </form>
+    <button className="text-button" onClick={resend}>Send a new code</button>
+  </Sheet>
+}
+
 export default App

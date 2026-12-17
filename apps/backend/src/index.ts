@@ -2,6 +2,7 @@ import 'dotenv/config';
 import Fastify from 'fastify';
 import { PrismaClient } from '@prisma/client';
 import { useZodValidation } from './utils/validate.js';
+import { documentRoute } from './utils/apiDocs.js';
 
 import type { UserRole } from './types/fastify.js';
 
@@ -59,10 +60,11 @@ async function main() {
 
   // Register Swagger
   await fastify.register(import('@fastify/swagger'), {
+    transform: documentRoute as any,
     openapi: {
       info: {
-        title: 'QuickCart API',
-        description: 'Food Delivery Platform API',
+        title: 'OORILO API',
+        description: 'Food and grocery delivery API. Sign in with POST /api/v1/auth/login, then press Authorize and paste the accessToken. Test accounts are listed in docs/API_TEST_GUIDE.md.',
         version: '1.0.0',
       },
       servers: [
@@ -88,14 +90,17 @@ async function main() {
     },
   });
 
-  await fastify.register(import('@fastify/swagger-ui'), {
-    routePrefix: '/docs',
-    uiConfig: {
-      docExpansion: 'list',
-      deepLinking: true,
-    },
-    staticCSP: true,
-  });
+  // API docs are for development and demos; production hides them unless asked.
+  if (process.env.NODE_ENV !== 'production' || process.env.ENABLE_DOCS === 'true') {
+    await fastify.register(import('@fastify/swagger-ui'), {
+      routePrefix: '/docs',
+      uiConfig: {
+        docExpansion: 'list',
+        deepLinking: true,
+      },
+      staticCSP: true,
+    });
+  }
 
   // Register multipart for file uploads
   await fastify.register(import('@fastify/multipart'), {
@@ -366,6 +371,7 @@ async function main() {
   await fastify.register(import('./modules/address/routes.js'), { prefix: '/api/v1/addresses' });
   await fastify.register(import('./modules/rider/routes.js'), { prefix: '/api/v1/rider' });
   await fastify.register(import('./modules/admin/routes.js'), { prefix: '/api/v1/admin' });
+  await fastify.register(import('./modules/config/routes.js'), { prefix: '/api/v1' });
 
   // Health check endpoint
   fastify.get('/health', async () => {

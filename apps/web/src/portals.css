@@ -1,0 +1,148 @@
+/* Partner and rider screens. Everything is scoped under .ops; values come from tokens.css. */
+.ops { flex: 1; display: flex; flex-direction: column; width: 100%; background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.45; }
+.ops *, .ops *::before, .ops *::after { box-sizing: border-box; }
+.ops-wrap { width: 100%; max-width: 76rem; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
+.ops-wrap.ops-narrow { max-width: 40rem; }
+/* :where keeps these resets weaker than the component classes below. */
+.ops :where(h1, h2, h3, p) { margin: 0; }
+.ops h1 { font-family: var(--font-display); font-size: 1.75rem; line-height: 1.15; overflow-wrap: anywhere; }
+.ops h2 { font-size: 1.15rem; }
+.ops h3 { font-size: 1rem; overflow-wrap: anywhere; }
+.ops-kicker, .ops-muted, .ops small { color: var(--muted); font-size: 0.875rem; }
+.ops-kicker { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+.ops-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ops-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+.ops-row { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; }
+
+/* Controls: every target is at least 44px */
+.ops :where(button, a.ops-secondary, input, select, summary) { font: inherit; min-height: 2.75rem; }
+.ops :where(button) { cursor: pointer; color: var(--text); transition: transform var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease); }
+.ops button:active:not(:disabled) { transform: scale(0.97); }
+.ops button:disabled { opacity: 0.55; cursor: progress; }
+.ops :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.ops-primary, .ops-secondary, .ops-danger { display: inline-flex; align-items: center; justify-content: center; text-align: center; border-radius: var(--radius); padding: 0.5rem 1rem; text-decoration: none; font-weight: 700; }
+/* Large bold text keeps the brand button readable (AA large text). */
+.ops button.ops-primary { width: 100%; min-height: 3.25rem; border: 0; background: var(--brand); color: var(--brand-contrast); font-size: 1.2rem; }
+.ops .ops-secondary { border: 1px solid var(--muted); background: var(--surface); color: var(--text); }
+.ops button.ops-danger { border: 0; background: var(--danger); color: var(--surface); }
+.ops button.ops-link { display: block; width: 100%; border: 0; background: none; text-decoration: underline; font-weight: 600; margin-top: 0.25rem; }
+.ops button.ops-link.ops-bad { color: var(--danger); }
+.ops-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.ops-actions > * { flex: 1 1 8rem; }
+
+.ops button.ops-switch { display: inline-flex; align-items: center; gap: 0.6rem; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 0.35rem 1rem 0.35rem 0.5rem; font-weight: 700; }
+.ops-knob { position: relative; width: 3rem; height: 1.75rem; border-radius: 999px; background: var(--muted); flex: none; }
+.ops-knob::after { content: ''; position: absolute; top: 0.2rem; left: 0.2rem; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--surface); transition: transform var(--dur) var(--ease); }
+.ops [aria-checked='true'] .ops-knob { background: var(--success); }
+.ops [aria-checked='true'] .ops-knob::after { transform: translateX(1.25rem); }
+
+/* Cards and labels */
+.ops-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; margin: 0 0 0.75rem; animation: ops-rise var(--dur) var(--ease) backwards; }
+.ops-ticket { display: flex; flex-direction: column; gap: 0.6rem; }
+.ops-ticket .ops-link { margin-top: -0.35rem; }
+.ops-fresh { border: 2px solid var(--brand); }
+.ops-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.ops-tag { border: 1px solid var(--border); border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.8125rem; font-weight: 600; }
+.ops-tag { display: inline-block; }
+.ops-tag::first-letter { text-transform: uppercase; }
+.ops-good { color: var(--success); border-color: currentColor; }
+.ops-bad { color: var(--danger); border-color: currentColor; }
+.ops-items { margin: 0; padding: 0; list-style: none; }
+.ops-note { background: color-mix(in srgb, var(--warning) 12%, var(--surface)); border-radius: var(--radius); padding: 0.5rem 0.75rem; overflow-wrap: anywhere; }
+.ops-total { font-weight: 700; font-size: 1.1rem; white-space: nowrap; }
+.ops-confirm { border: 1px solid var(--danger); border-radius: var(--radius); padding: 0.75rem; animation: ops-rise var(--dur) var(--ease) backwards; }
+.ops-error { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); border-left: 4px solid var(--danger); border-radius: var(--radius); padding: 0.75rem 1rem; margin: 0 0 1rem; }
+.ops-empty { border: 1px dashed var(--muted); border-radius: var(--radius); padding: 1.5rem 1rem; text-align: center; color: var(--muted); margin: 0 0 0.75rem; }
+.ops-state { display: grid; gap: 0.75rem; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 2rem 1.25rem; }
+.ops-state .ops-error { margin: 0; text-align: left; }
+.ops-count { display: inline-block; min-width: 1.5rem; margin-left: 0.35rem; padding: 0 0.4rem; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); color: var(--text); font-size: 0.8125rem; font-weight: 700; text-align: center; }
+.ops-count.ops-hot { background: var(--text); border-color: var(--text); color: var(--surface); }
+
+/* Approval and progress */
+.ops-waiting { display: grid; gap: 0.75rem; background: color-mix(in srgb, var(--warning) 10%, var(--surface)); border: 1px solid var(--warning); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; }
+.ops-progress { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 0.8125rem; }
+.ops-progress li { border-top: 4px solid var(--border); padding-top: 0.35rem; color: var(--muted); }
+.ops-progress .ops-done { border-color: var(--success); }
+.ops-progress .ops-current { border-color: var(--warning); color: var(--text); font-weight: 700; }
+
+/* Orders */
+.ops-filter { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.25rem; margin-bottom: 0.75rem; }
+.ops-filter button { display: flex; flex-direction: column; align-items: center; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 0.35rem 0.1rem; font-size: 0.8125rem; font-weight: 700; }
+.ops-filter button[aria-pressed='true'] { border: 2px solid var(--text); }
+.ops-filter .ops-count { margin: 0.15rem 0 0; }
+.ops-column { display: none; }
+.ops-column.ops-selected { display: block; }
+.ops-column > h2 { display: none; }
+
+/* Menu and forms */
+.ops-form { display: grid; gap: 0.875rem; }
+.ops fieldset { min-width: 0; display: grid; gap: 0.875rem; margin: 0; }
+.ops legend { float: left; width: 100%; font-weight: 700; font-size: 1.1rem; }
+.ops legend + * { clear: both; }
+.ops label { display: grid; gap: 0.3rem; font-weight: 600; font-size: 0.875rem; }
+.ops input, .ops select { width: 100%; min-width: 0; border: 1px solid var(--muted); border-radius: var(--radius); background: var(--surface); color: var(--text); padding: 0.5rem 0.75rem; font-size: 1rem; }
+.ops label.ops-check { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; }
+.ops .ops-check input { width: 1.5rem; min-height: 1.5rem; accent-color: var(--success); }
+.ops-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; align-items: start; }
+.ops summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 700; font-size: 1.1rem; }
+.ops summary::after { content: '+'; font-size: 1.5rem; }
+.ops details[open] > summary::after { content: '−'; }
+.ops details[open] > summary { margin-bottom: 0.75rem; }
+.ops-products .ops-card { display: grid; gap: 0.6rem; align-content: start; }
+.ops-products .ops-switch { justify-self: start; }
+.ops-off { border-style: dashed; }
+.ops-stock { display: flex; gap: 0.5rem; align-items: end; }
+.ops-stock label { flex: 1; }
+
+/* Bottom dock: alert, section tabs and the rider's main action, in thumb reach */
+.ops-dock { position: sticky; bottom: 0; z-index: 4; margin-top: auto; }
+.ops button.ops-alert { display: flex; justify-content: space-between; align-items: center; width: calc(100% - 1.5rem); max-width: 30rem; margin: 0 auto 0.75rem; border: 0; border-radius: var(--radius); background: var(--text); color: var(--surface); padding: 0.75rem 1rem; font-weight: 700; box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--text) 30%, transparent); animation: ops-rise var(--dur) var(--ease) backwards; }
+.ops-tabs { display: flex; gap: 0.25rem; }
+.ops-tabs button { flex: 1; border: 0; border-bottom: 3px solid transparent; background: none; font-weight: 700; color: var(--muted); }
+.ops .ops-tabs button[aria-current='page'] { color: var(--text); border-color: var(--brand); }
+.ops-tabs.ops-wide { display: none; }
+.ops-narrow-only { background: var(--surface); border-top: 1px solid var(--border); padding: 0.25rem 0.5rem max(0.25rem, env(safe-area-inset-bottom)); }
+.ops-narrow-only button { min-height: 3.25rem; }
+.ops-action { background: var(--surface); border-top: 1px solid var(--border); padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom)); }
+.ops .ops-action button { display: flex; max-width: 38rem; margin: 0 auto; }
+
+/* Rider */
+.ops-cash b { font-size: 1.35rem; }
+.ops .ops-items { margin-top: 0.35rem; }
+.ops-timeline { margin: 1rem 0 0; padding: 0; list-style: none; counter-reset: step; }
+.ops-timeline li { position: relative; counter-increment: step; padding: 0 0 1.25rem 2.75rem; }
+.ops-timeline li:last-child { padding-bottom: 0; }
+.ops-timeline li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; border: 2px solid var(--muted); background: var(--surface); color: var(--muted); font-weight: 700; }
+.ops-timeline li:not(:last-child)::after { content: ''; position: absolute; left: calc(1rem - 1px); top: 2.25rem; bottom: 0.25rem; width: 2px; background: var(--border); }
+.ops-timeline .ops-done::before { content: '✓'; background: var(--success); border-color: var(--success); color: var(--surface); }
+.ops-timeline .ops-done:not(:last-child)::after { background: var(--success); }
+.ops-timeline .ops-current::before { background: var(--text); border-color: var(--text); color: var(--surface); }
+.ops-timeline p { color: var(--muted); overflow-wrap: anywhere; }
+.ops-route { display: grid; gap: 0.4rem; margin: 0; }
+.ops-route dt { color: var(--muted); font-size: 0.8125rem; font-weight: 700; }
+.ops-route dd { margin: 0; overflow-wrap: anywhere; }
+.ops section > h2 { margin-bottom: 0.75rem; }
+.ops .ops-state > h2, .ops .ops-waiting > h2 { margin: 0; }
+
+/* Loading */
+.ops-skeleton { display: grid; gap: 0.75rem; }
+.ops-skeleton i { display: block; height: 7rem; border-radius: var(--radius); background: var(--border); animation: ops-pulse calc(var(--dur) * 5) ease-in-out infinite alternate; }
+
+@keyframes ops-rise { from { opacity: 0; transform: translateY(0.5rem); } }
+@keyframes ops-pulse { to { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .ops *, .ops *::after { animation: none !important; transition: none !important; } }
+
+@media (min-width: 40rem) {
+  .ops-products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 0.75rem; }
+}
+
+@media (min-width: 60rem) {
+  .ops-wrap { padding: 2rem 1.5rem 3rem; }
+  .ops-tabs.ops-wide { display: flex; max-width: 20rem; margin-bottom: 1.25rem; }
+  .ops-narrow-only, .ops-filter { display: none; }
+  .ops-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.875rem; align-items: start; }
+  .ops-column, .ops-column.ops-selected { display: block; }
+  .ops-column > h2 { display: block; margin-bottom: 0.75rem; }
+  .ops-products { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ops-add { max-width: 32rem; }
+}

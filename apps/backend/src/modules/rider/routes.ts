@@ -1,7 +1,7 @@
 import { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
+import { ACTIVE_DELIVERY as ACTIVE, claimJob } from '../order/claim.js';
 
-const ACTIVE = ['DRIVER_ASSIGNED', 'PICKED_UP', 'IN_TRANSIT'];
 const include = {
   items: { select: { name: true, quantity: true } },
   merchant: { select: { name: true, address: true, phone: true } },
@@ -33,7 +33,11 @@ const riderRoutes: FastifyPluginAsync = async (fastify: any) => {
     const orders = await fastify.prisma.order.findMany({
       where: { status: 'READY_FOR_PICKUP', deliveryType: 'DELIVERY', driverId: null },
       orderBy: { createdAt: 'asc' },
-      include: { ...include, deliveryAddress: { select: { city: true, postalCode: true } } },
+      select: {
+        id: true, orderNumber: true, status: true, total: true,
+        ...include,
+        deliveryAddress: { select: { city: true, postalCode: true } },
+      },
     });
     return orders;
   });
@@ -46,18 +50,7 @@ const riderRoutes: FastifyPluginAsync = async (fastify: any) => {
 
   fastify.post('/jobs/:id/accept', guard, async (request: any, reply: any) => {
     if (!(await profileOf(request.user.id))?.isOnline) return refuse(reply, 'Go online to accept jobs');
-    const busy = await fastify.prisma.order.count({ where: { driverId: request.user.id, status: { in: ACTIVE } } });
-    if (busy) return refuse(reply, 'Finish your current delivery first');
-
-    // Conditional update: only one rider can win the same job.
-    const claimed = await fastify.prisma.order.updateMany({
-      where: { id: request.params.id, status: 'READY_FOR_PICKUP', deliveryType: 'DELIVERY', driverId: null },
-      data: { driverId: request.user.id, status: 'DRIVER_ASSIGNED' },
-    });
-    if (!claimed.count) return refuse(reply, 'This job is no longer available');
-    await fastify.prisma.orderStatusHistory.create({
-      data: { orderId: request.params.id, status: 'DRIVER_ASSIGNED', changedBy: request.user.id },
-    });
+    await claimJob(fastify.prisma, request.params.id, request.user.id, request.user.id);
     return { accepted: true };
   });
 };

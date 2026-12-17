@@ -9,6 +9,7 @@ export function useZodValidation(route: RouteOptions) {
   if (!schema || typeof schema.safeParse !== 'function') return;
 
   delete route.schema;
+  route.config = { ...route.config, zod: schema } as RouteOptions['config'];
   const validate = async (request: any, reply: any) => {
     const result = schema.safeParse({ body: request.body, params: request.params, query: request.query });
     if (!result.success) {

@@ -1,3 +1,4 @@
+import { fail } from '../../utils/httpError.js';
 import { FastifyPluginAsync } from 'fastify';
 import { MerchantService } from './service.js';
 import type { Input } from '../../utils/validate.js';
@@ -19,10 +20,18 @@ const merchantRoutes: FastifyPluginAsync = async (fastify) => {
   // ==================== PUBLIC ROUTES ====================
 
   // Search merchants (public)
+  // Public pages show approved stores only, without owner or billing details.
+  const publicStore = ({ userId, email, commissionRate, _count, ...store }: any) =>
+    ({ ...store, _count: _count && { products: _count.products, reviews: _count.reviews } });
+  const requireListed = async (id: string) => {
+    if (!await fastify.prisma.merchant.count({ where: { id, isActive: true } })) throw fail(404, 'Merchant not found');
+  };
+
   fastify.get<Input<typeof merchantQuerySchema>>('/merchants', {
     schema: merchantQuerySchema,
   }, async (request, reply) => {
-    return await merchantService.searchMerchants(request.query);
+    const found: any = await merchantService.searchMerchants(request.query);
+    return { ...found, data: found.data.map(publicStore) };
   });
 
   // Get cuisine types
@@ -46,7 +55,7 @@ const merchantRoutes: FastifyPluginAsync = async (fastify) => {
     },
   }, async (request, reply) => {
     const { latitude, longitude, radius = 5, limit = 10 } = request.query as any;
-    return await merchantService.getNearbyMerchants(latitude, longitude, radius, limit);
+    return (await merchantService.getNearbyMerchants(latitude, longitude, radius, limit)).map(publicStore);
   });
 
   // Get merchant by ID (public)
@@ -54,16 +63,17 @@ const merchantRoutes: FastifyPluginAsync = async (fastify) => {
     schema: merchantIdParamSchema,
   }, async (request, reply) => {
     const merchant = await merchantService.getMerchantById(request.params.id);
-    if (!merchant) {
+    if (!merchant?.isActive) {
       return reply.status(404).send({ statusCode: 404, error: 'Not Found', message: 'Merchant not found' });
     }
-    return merchant;
+    return publicStore(merchant);
   });
 
   // Get merchant products (public)
   fastify.get<Input<typeof productQuerySchema>>('/merchants/:merchantId/products', {
     schema: productQuerySchema,
   }, async (request, reply) => {
+    await requireListed(request.params.merchantId);
     return await merchantService.getProducts(request.params.merchantId, request.query);
   });
 
@@ -80,6 +90,7 @@ const merchantRoutes: FastifyPluginAsync = async (fastify) => {
       },
     },
   }, async (request, reply) => {
+    await requireListed(request.params.merchantId);
     const product = await merchantService.getProductById(request.params.merchantId, request.params.productId);
     if (!product) {
       return reply.status(404).send({ statusCode: 404, error: 'Not Found', message: 'Product not found' });
@@ -90,6 +101,7 @@ const merchantRoutes: FastifyPluginAsync = async (fastify) => {
   // Get merchant categories (public)
   fastify.get<{ Params: { merchantId: string } }>('/merchants/:merchantId/categories', {
   }, async (request, reply) => {
+    await requireListed(request.params.merchantId);
     return await merchantService.getCategories(request.params.merchantId);
   });
 

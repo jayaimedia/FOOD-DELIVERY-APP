@@ -40,7 +40,8 @@
     "pino": "^8.19.0",
     "pino-pretty": "^11.0.0",
     "stripe": "^14.18.0",
-    "zod": "^3.22.4"
+    "zod": "^3.22.4",
+    "zod-to-json-schema": "^3.25.2"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",

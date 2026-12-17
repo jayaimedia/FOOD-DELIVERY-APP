@@ -35,14 +35,20 @@ const API_PORT = 4100;
 const api = spawn(process.execPath, ['dist/index.js'], {
   cwd: backend,
   stdio: 'inherit',
-  env: { ...process.env, PORT: String(API_PORT), HOST: '127.0.0.1', NODE_ENV: 'production', TRUST_PROXY: 'true' },
+  env: { ...process.env, PORT: String(API_PORT), HOST: '127.0.0.1', NODE_ENV: 'production', TRUST_PROXY: 'true', ENABLE_DOCS: 'true' },
 });
 api.on('exit', code => process.exit(code ?? 1));
 
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon' };
 
 createServer((req, res) => {
-  if (req.url.startsWith('/api/')) {
+  if (req.url.startsWith('/api/') || req.url.startsWith('/docs')) {
+    // Reset codes are never delivered and can be guessed, so the routes stay closed here.
+    let asked;
+    try { asked = decodeURIComponent(req.url); } catch { res.writeHead(400); return res.end(); }
+    if (/(forgot|reset)-password/i.test(asked)) { res.writeHead(404); return res.end(); }
+    // Rate limits key on this header, so a visitor must not be able to choose it.
+    req.headers['x-forwarded-for'] = req.headers['cf-connecting-ip'] || req.socket.remoteAddress;
     const proxy = request({ host: '127.0.0.1', port: API_PORT, path: req.url, method: req.method, headers: req.headers }, up => {
       res.writeHead(up.statusCode, up.headers);
       up.pipe(res);
@@ -50,6 +56,11 @@ createServer((req, res) => {
     proxy.on('error', () => { res.writeHead(503); res.end('Starting, try again'); });
     return req.pipe(proxy);
   }
+  // Same page protections as the production proxy (infrastructure/Caddyfile).
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
   let path = req.url.split('?')[0];
   if (path === '/admin') { res.writeHead(302, { Location: '/admin/' }); return res.end(); }
   const admin = path.startsWith('/admin/');
@@ -59,4 +70,4 @@ createServer((req, res) => {
   if (!file.startsWith(dir) || !existsSync(file) || statSync(file).isDirectory()) file = join(dir, 'index.html');
   res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'X-Robots-Tag': 'noindex' });
   createReadStream(file).pipe(res);
-}).listen(Number(process.env.PORT || 8080), '0.0.0.0', () => console.log('Preview ready'));
+}).listen(Number(process.env.PORT || 8080), process.env.HOST || '0.0.0.0', () => console.log('Preview ready'));

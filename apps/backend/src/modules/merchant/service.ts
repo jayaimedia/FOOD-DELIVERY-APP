@@ -1,3 +1,4 @@
+import { fail } from '../../utils/httpError.js';
 import { FastifyInstance } from 'fastify';
 import { calculateDistance } from '../../utils/geo.js';
 
@@ -531,6 +532,9 @@ export class MerchantService {
 
     if (!product) {
       throw new Error('PRODUCT_NOT_FOUND');
+    }
+    if (data.categoryId && !await this.fastify.prisma.category.count({ where: { id: data.categoryId, merchantId } })) {
+      throw fail(404, 'Category not found');
     }
 
     const updateData = { ...data };

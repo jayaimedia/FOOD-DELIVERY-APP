@@ -196,8 +196,15 @@ export class AuthService {
       throw new Error('INVALID_REFRESH_TOKEN');
     }
 
-    // Revoke old token
-    await this.revokeRefreshToken(refreshToken);
+    // Revoke the old token. Only one of several parallel requests can do so.
+    const used = await this.fastify.prisma.refreshToken.updateMany({
+      where: { token: refreshToken, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    if (!used.count) {
+      this.fastify.log.warn({ userId: verified.userId }, 'Refresh token used twice');
+      throw new Error('INVALID_REFRESH_TOKEN');
+    }
 
     // Get user
     const user = await this.fastify.prisma.user.findUnique({

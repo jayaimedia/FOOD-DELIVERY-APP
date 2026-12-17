@@ -33,6 +33,8 @@ const adminRoutes: FastifyPluginAsync = async (fastify: any) => {
       if (status === 'SUSPENDED') {
         await fastify.prisma.refreshToken.updateMany({ where: { userId: request.params.id, revokedAt: null }, data: { revokedAt: new Date() } });
         await fastify.prisma.driverProfile.updateMany({ where: { userId: request.params.id }, data: { isOnline: false, isAvailable: false } });
+        // Their store stops taking orders until an admin approves it again.
+        await fastify.prisma.merchant.updateMany({ where: { userId: request.params.id }, data: { isActive: false } });
       }
       return fastify.prisma.user.update({ where: { id: request.params.id }, data: { status }, select: userSelect });
     });

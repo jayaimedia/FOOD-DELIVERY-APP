@@ -2,6 +2,8 @@ import { FastifyInstance } from 'fastify';
 import { Prisma } from '@prisma/client';
 import { randomBytes } from 'crypto';
 import { calculateDistance } from '../../utils/geo.js';
+import { fail } from '../../utils/httpError.js';
+import { claimJob } from './claim.js';
 
 type OrderStatus = 'PENDING' | 'CONFIRMED' | 'PREPARING' | 'READY_FOR_PICKUP' | 'DRIVER_ASSIGNED' | 'PICKED_UP' | 'IN_TRANSIT' | 'DELIVERED' | 'CANCELLED' | 'REFUNDED';
 type PaymentStatus = 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'REFUNDED' | 'PARTIALLY_REFUNDED';
@@ -57,6 +59,9 @@ export class OrderService {
     if (!merchant || !merchant.isActive) {
       throw new Error('MERCHANT_NOT_AVAILABLE');
     }
+    if (!merchant.isOpen) throw fail(400, 'This store is closed right now');
+    const gone = cart.items.find(item => !item.product.isAvailable);
+    if (gone) throw fail(400, `${gone.product.name} is no longer available. Remove it from your cart.`);
 
     // Check minimum order
     const subtotal = cart.items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
@@ -65,7 +70,7 @@ export class OrderService {
     }
 
     // Validate delivery address for delivery orders
-    let deliveryAddress;
+    let deliveryAddress: Awaited<ReturnType<typeof this.fastify.prisma.address.findFirst>> = null;
     if (data.deliveryType === 'DELIVERY') {
       if (!data.deliveryAddressId) {
         throw new Error('DELIVERY_ADDRESS_REQUIRED');
@@ -104,12 +109,16 @@ export class OrderService {
 
     // Create order
     const order = await this.fastify.prisma.$transaction(async (tx) => {
+      // Emptying the cart first means a repeated checkout finds nothing to order.
+      const cleared = await tx.cartItem.deleteMany({ where: { id: { in: cart.items.map(item => item.id) } } });
+      if (cleared.count !== cart.items.length) throw fail(409, 'This order was already placed');
+
       const order = await tx.order.create({
         data: {
           orderNumber: this.generateOrderNumber(),
           customerId: userId,
           merchantId,
-          deliveryAddressId: data.deliveryAddressId,
+          deliveryAddressId: deliveryAddress?.id,
           deliveryType: data.deliveryType,
           subtotal,
           deliveryFee,
@@ -154,9 +163,6 @@ export class OrderService {
         });
         if (!taken.count) throw new Error('INSUFFICIENT_STOCK');
       }
-
-      // Clear cart
-      await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
 
       return order;
     });
@@ -287,6 +293,9 @@ export class OrderService {
     const allowed = order.deliveryType === 'PICKUP' && order.status === 'READY_FOR_PICKUP'
       ? ['DELIVERED', 'CANCELLED']
       : validTransitions[order.status as OrderStatus] || [];
+    if (data.status === 'CANCELLED' && ['CANCELLED', 'DELIVERED', 'REFUNDED'].includes(order.status)) {
+      throw fail(400, 'This order can no longer be cancelled');
+    }
     if (!allowed.includes(data.status)) {
       throw new Error(`INVALID_STATUS_TRANSITION: Cannot change from ${order.status} to ${data.status}`);
     }
@@ -304,6 +313,9 @@ export class OrderService {
     if (userRole === 'MERCHANT') {
       const merchantStatuses = ['CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'CANCELLED'];
       const handover = order.deliveryType === 'PICKUP' && data.status === 'DELIVERED';
+      if (data.status === 'CANCELLED' && ['PICKED_UP', 'IN_TRANSIT'].includes(order.status)) {
+        throw fail(400, 'The rider already has this order');
+      }
       if (!handover && !merchantStatuses.includes(data.status)) {
         throw new Error('MERCHANT_INVALID_STATUS');
       }
@@ -354,6 +366,9 @@ export class OrderService {
       }
 
       return updated;
+    }).catch((error: any) => {
+      if (error?.code === 'P2025') throw fail(409, 'This order was just updated. Refresh and try again.');
+      throw error;
     });
 
     // Notify via WebSocket
@@ -379,6 +394,7 @@ export class OrderService {
     if (order.status !== 'READY_FOR_PICKUP') {
       throw new Error('ORDER_NOT_READY_FOR_PICKUP');
     }
+    if (order.deliveryType !== 'DELIVERY') throw fail(400, 'Collection orders do not need a rider');
 
     const driver = await this.fastify.prisma.driverProfile.findUnique({
       where: { userId: driverId },
@@ -388,13 +404,11 @@ export class OrderService {
       throw new Error('DRIVER_NOT_AVAILABLE');
     }
 
-    return this.fastify.prisma.order.update({
-      where: { id: orderId },
-      data: {
-        driverId,
-        status: 'DRIVER_ASSIGNED' as OrderStatus,
-      },
+    await claimJob(this.fastify.prisma, orderId, driverId, userId).catch((error: any) => {
+      if (error?.statusCode === 409) throw fail(400, 'That rider is busy or the job has been taken');
+      throw error;
     });
+    return this.fastify.prisma.order.findUnique({ where: { id: orderId } });
   }
 
   async updateDriverLocation(orderId: string, driverId: string, data: {

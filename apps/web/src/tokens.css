@@ -1,0 +1,24 @@
+/* Theme contract: every colour, size and timing in the apps comes from these.
+   Defaults only; the saved configuration overrides them at runtime (theme.ts). */
+:root {
+  --brand: #c2421f;
+  --brand-contrast: #ffffff;
+  --bg: #f7f6f1;
+  --surface: #ffffff;
+  --text: #20211e;
+  --muted: #66675f;
+  --border: #dfded7;
+  --success: #1d7a4f;
+  --warning: #b45309;
+  --danger: #b3341f;
+  --radius: 12px;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-scale: 1;
+  --motion: 1; /* 1 full, 0.5 reduced, 0 off */
+  --dur-fast: calc(150ms * var(--motion));
+  --dur: calc(250ms * var(--motion));
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html { font-size: calc(100% * var(--font-scale)); }
+@media (prefers-reduced-motion: reduce) { :root { --motion: 0; } }
