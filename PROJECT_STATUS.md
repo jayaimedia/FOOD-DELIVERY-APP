@@ -68,6 +68,10 @@ account.
 UPI on delivery is live but off. Owner to save the UPI ID (admin, Payouts) and scan a code to check the name.
 Payment is checked by a person; a gateway would confirm it automatically. `payment.json` sits beside the database.
 
+Play Store: preparation is in `docs/play-store/README.md`. Waiting for the owner: developer account, contact
+email, upload key, real stores. Retake the screenshots with real stores. Redis is only used for one-time codes and
+is not installed on the server.
+
 ## Demo data
 `DEMO=1` on `preview/server.mjs` adds sample stores and 1000 orders, locally only. Load more on long lists is live.
 

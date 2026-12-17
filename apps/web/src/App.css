@@ -295,3 +295,4 @@ footer nav a { display: inline-flex; align-items: center; min-height: 32px; colo
 .bell-panel li.new { background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
 .bell-panel li small { color: var(--text-muted, #64748b); }
 .coupon { display: flex; gap: .5rem; margin: .5rem 0; } .coupon input { flex: 1; min-width: 0; }
+.account-links { text-align: center; padding: 1rem 1rem 7rem; margin: 0; font-size: var(--fs-small); }

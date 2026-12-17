@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { send, errorText } from './api'
 import { useBrand } from './theme'
+import DeleteAccount from './DeleteAccount'
 
 // Fill these in once confirmed; empty ones are not shown.
 const CONTACT = { phone: '', email: '', address: '' }
@@ -19,7 +20,7 @@ const ICONS: Record<keyof typeof SOCIAL, string> = {
 
 export const INFO_PAGES = {
   privacy: 'Privacy policy', security: 'Security', terms: 'Terms of use', refunds: 'Cancellation and refunds',
-  help: 'Help and support', fraud: 'Report a fraud', contact: 'Contact us', franchise: 'Franchise with us',
+  help: 'Help and support', fraud: 'Report a fraud', contact: 'Contact us', franchise: 'Franchise with us', 'delete-account': 'Delete your account',
 } as const
 export type InfoPage = keyof typeof INFO_PAGES
 export const infoFromHash = (): InfoPage | null => {
@@ -31,15 +32,15 @@ type Section = [string, string]
 type Policy = 'privacy' | 'security' | 'terms' | 'refunds' | 'help'
 const isPolicy = (page: InfoPage): page is Policy => ['privacy', 'security', 'terms', 'refunds', 'help'].includes(page)
 const POLICIES: Record<Policy, (app: string) => Section[]> = {
-  security: app => [
+  security: () => [
     ['Your account', 'Passwords are stored only in scrambled (hashed) form, and the site is served over an encrypted connection.'],
-    ['What we never ask for', `${app} takes cash only. We never ask for your card number, bank PIN, UPI PIN or a password over the phone or by message.`],
+    ['What we never ask for', `We never ask for your card number, bank PIN, UPI PIN or a password over the phone or by message.`],
     ['If something looks wrong', 'Change nothing and pay nothing. Tell us on the Report a fraud page.'],
   ],
   help: () => [
     ['Where is my order?', 'Open My orders and choose Track to see its progress and, during delivery, the rider on the map.'],
     ['Can I cancel?', 'Yes, from My orders, until the store starts preparing it.'],
-    ['How do I pay?', 'In cash, when you receive your order.'],
+    ['How do I pay?', 'When you receive your order: in cash, or by UPI QR code where offered.'],
     ['My account is waiting for a code', 'New accounts are activated by our team. Send us a message from Contact us if yours is taking long.'],
   ],
   privacy: app => [
@@ -52,14 +53,14 @@ const POLICIES: Record<Policy, (app: string) => Section[]> = {
   ],
   terms: app => [
     ['Using the service', `${app} connects you with local stores and riders. Give correct details and keep your password private.`],
-    ['Orders and prices', 'Stores set item prices and availability. The bill shown at checkout includes delivery, platform fee and tax. Payment is in cash when you receive your order.'],
+    ['Orders and prices', 'Stores set item prices and availability. The bill shown at checkout includes delivery, platform fee and tax. You pay when you receive your order, in cash or by UPI where offered.'],
     ['Stores and riders', 'Stores are responsible for the quality and safety of what they sell. Riders must hold a valid licence and follow traffic rules.'],
     ['Content rules', 'Store names, menus, photos and reviews must be truthful, lawful and yours to use. We may remove content that is not.'],
     ['Misuse', 'We may suspend accounts that place false orders, abuse others or break the law.'],
   ],
   refunds: () => [
     ['Cancelling', 'You can cancel from Your orders until the store starts preparing it. After that, please call the store.'],
-    ['Payment', 'Orders are paid in cash on delivery or collection, so a cancelled order costs you nothing.'],
+    ['Payment', 'You pay only on delivery or collection, so a cancelled order costs you nothing.'],
     ['Problems with an order', 'If items are missing, wrong or damaged, tell the store or contact us on the same day with your order number.'],
   ],
 }
@@ -108,6 +109,7 @@ export function Info({ page }: { page: InfoPage }) {
       <p>Tell us about a suspicious call, message, payment request or order. Do not include passwords or PINs.</p>
       <EnquiryForm key="fraud" kind="CONTACT" fraud />
     </>}
+    {page === 'delete-account' && <DeleteAccount app={appName} />}
     {isPolicy(page) && <>
       <p className="muted">Last updated {UPDATED}</p>
       {POLICIES[page](appName).map(([title, text]) => <section key={title}><h3>{title}</h3><p>{text}</p></section>)}
@@ -122,7 +124,7 @@ export function Footer() {
   const link = (id: InfoPage) => <a key={id} href={`#${id}`}>{INFO_PAGES[id]}</a>
   return <footer className="site-footer">
     <div className="foot-brand"><b>{appName}</b><span>{tagline}</span></div>
-    <nav aria-label="Learn more"><h2>Learn more</h2>{(['privacy', 'security', 'terms', 'refunds'] as const).map(link)}</nav>
+    <nav aria-label="Learn more"><h2>Learn more</h2>{(['privacy', 'security', 'terms', 'refunds', 'delete-account'] as const).map(link)}</nav>
     <nav aria-label="Help"><h2>Help</h2>{(['help', 'fraud', 'contact', 'franchise'] as const).map(link)}</nav>
     <div>
       <h2>{social.length ? 'Social links' : 'On your phone'}</h2>

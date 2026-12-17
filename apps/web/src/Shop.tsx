@@ -69,5 +69,6 @@ export function Profile({ onBack, onOrders, onSignOut, onSaved }: { onBack: () =
     </>}
     <button className="secondary full" onClick={onOrders}>My orders</button>
     <button className="text-button" onClick={onSignOut}>Sign out</button>
+    <a className="text-button" href="#delete-account">Delete my account</a>
   </main>
 }

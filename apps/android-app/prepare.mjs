@@ -11,8 +11,8 @@ if (!xml.includes('ACCESS_FINE_LOCATION')) writeFileSync(manifest, xml.replace('
 
 // The brand colour with a white ring, as vectors, so no image files are needed.
 const vector = (body) => `<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">${body}</vector>\n`
-writeFileSync(`${app}/res/drawable/oorilo_mark.xml`, vector('<path android:strokeColor="#FFFFFF" android:strokeWidth="9" android:fillColor="#00000000" android:pathData="M54,34a17,20 0,1 0,0.1 0z"/>'))
-writeFileSync(`${app}/res/drawable/oorilo_back.xml`, vector('<path android:fillColor="#C2421F" android:pathData="M0,0h108v108h-108z"/>'))
+writeFileSync(`${app}/res/drawable/oorilo_mark.xml`, vector('<group android:scaleX="1.15" android:scaleY="1.15" android:translateX="17" android:translateY="17"><path android:fillColor="#FFFFFF" android:pathData="M39,10c-10.5,0 -18,7.6 -18,17.5C21,39 32,48 39,55c7,-7 18,-16 18,-27.5C57,17.6 49.5,10 39,10z"/><path android:fillColor="#FF9B45" android:pathData="M30,28a9,9 0,1 0,18 0a9,9 0,1 0,-18 0z"/><path android:strokeColor="#75C5FF" android:strokeWidth="4.5" android:strokeLineCap="round" android:pathData="M7,22h10M4,31h13M9,40h11"/></group>'))
+writeFileSync(`${app}/res/drawable/oorilo_back.xml`, vector('<path android:fillColor="#104E8B" android:pathData="M0,0h108v108h-108z"/>'))
 const icon = `<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@drawable/oorilo_back"/>
     <foreground android:drawable="@drawable/oorilo_mark"/>

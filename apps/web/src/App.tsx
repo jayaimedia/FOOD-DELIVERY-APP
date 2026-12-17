@@ -239,6 +239,7 @@ function App() {
     {auth.user.status === 'PENDING_VERIFICATION'
       ? <main className="page narrow"><h2>Verify your account to continue</h2><button className="primary" onClick={() => setVerifyOpen(true)}>Enter code</button></main>
       : role === 'MERCHANT' ? <Partner /> : role === 'DRIVER' ? <Rider /> : <main className="page narrow"><h2>Use the admin app to manage the platform.</h2></main>}
+    {role !== 'ADMIN' && <p className="account-links"><a href="#privacy">Privacy policy</a> · <a href="#delete-account">Delete my account</a></p>}
     {verifyOpen && <VerifySheet onClose={() => setVerifyOpen(false)} onSuccess={verified} />}
   </div>
 
@@ -372,7 +373,7 @@ function App() {
       {screen === 'order' && order && <main className="page slim success">
         <div className="success-mark"><Icon name="check" /></div>
         <h1>Order placed</h1>
-        <p className="muted">Order <b>#{order.orderNumber.slice(-6)}</b> · {money(order.total)} in cash. The store will accept it shortly.</p>
+        <p className="muted">Order <b>#{order.orderNumber.slice(-6)}</b> · {money(order.total)}, paid on delivery. The store will accept it shortly.</p>
         <button className="primary full" onClick={() => { setTrackId(order.id); go('track') }}>Track order</button>
         <button className="text-button" onClick={goHome}>Back to stores</button>
       </main>}

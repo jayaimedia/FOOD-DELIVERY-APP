@@ -305,6 +305,7 @@ async function main() {
 
   // ==================== REGISTER ROUTES ====================
   await fastify.register(import('./modules/auth/routes.js'), { prefix: '/api/v1' });
+  await fastify.register(import('./modules/auth/delete-account.js'), { prefix: '/api/v1' });
   await fastify.register(import('./modules/merchant/routes.js'), { prefix: '/api/v1' });
   await fastify.register(import('./modules/cart/routes.js'), { prefix: '/api/v1/cart' });
   await fastify.register(import('./modules/order/routes.js'), { prefix: '/api/v1/orders' });

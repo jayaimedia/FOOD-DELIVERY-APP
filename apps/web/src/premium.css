@@ -163,3 +163,7 @@ footer.site-footer span:first-child { color: inherit; font-weight: 400; }
 .ops-more { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; }
 .ops-more > span { display: grid; gap: .25rem; justify-items: center; }
 .ops .ops-more .ops-secondary { font-size: var(--fs-small); }
+
+/* a long town name ends in dots beside the bell, instead of being cut off */
+.topbar .location, .topbar .location > * { min-width: 0; }
+.topbar .location * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }

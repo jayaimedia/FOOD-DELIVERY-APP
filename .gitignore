@@ -18,3 +18,5 @@ apps/backend/prisma/*.d.ts
 apps/backend/prisma/*.d.ts.map
 # unfixed security findings must not be public
 docs/SECURITY_REVIEW.md
+*.jks
+*.keystore

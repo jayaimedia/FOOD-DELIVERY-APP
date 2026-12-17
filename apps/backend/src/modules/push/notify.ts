@@ -121,3 +121,11 @@ export function orderChanged(fastify: any, orderId: string) {
     await Promise.all(jobs);
   })().catch(error => fastify.log.warn({ error: error.message }, 'Order notification failed'));
 }
+
+/** Drops a deleted account's devices and notices. */
+export function forgetUser(userId: string) {
+  const store = load();
+  store.devices = store.devices.filter(d => d.userId !== userId);
+  store.notices = (store.notices ?? []).filter(n => n.userId !== userId);
+  save(store);
+}
