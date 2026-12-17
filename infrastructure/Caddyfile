@@ -1,0 +1,20 @@
+(site) {
+	encode zstd gzip
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+{$DOMAIN} {
+	root * /srv/web
+	import site
+}
+
+admin.{$DOMAIN} {
+	root * /srv/admin
+	import site
+}

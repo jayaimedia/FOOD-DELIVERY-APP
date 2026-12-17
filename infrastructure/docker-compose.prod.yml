@@ -1,0 +1,31 @@
+# Production pilot. Run from the repository root; see DEPLOY.md.
+name: oorilo
+services:
+  api:
+    build: { context: .., target: api }
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: file:/data/oorilo.db
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      FRONTEND_URL: https://${DOMAIN:?set DOMAIN}
+      ADMIN_URL: https://admin.${DOMAIN}
+      TRUST_PROXY: "true"
+      RATE_LIMIT_MAX: "300"
+    volumes:
+      - data:/data
+  proxy:
+    build: { context: .., target: proxy }
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api]
+volumes:
+  data:
+  caddy_data:
+  caddy_config:

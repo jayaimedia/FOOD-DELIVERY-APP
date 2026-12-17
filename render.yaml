@@ -1,0 +1,17 @@
+# Free demo preview on Render. It redeploys after each commit to main once CI passes.
+services:
+  - type: web
+    name: oorilo-preview
+    runtime: node
+    plan: free
+    buildCommand: sh preview/build.sh
+    startCommand: node preview/server.mjs
+    autoDeployTrigger: checksPass
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PREVIEW_PASSWORD
+        generateValue: true

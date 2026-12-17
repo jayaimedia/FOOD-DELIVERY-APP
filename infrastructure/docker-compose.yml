@@ -1,0 +1,111 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: quickcart-postgres
+    environment:
+      POSTGRES_USER: quickcart
+      POSTGRES_PASSWORD: quickcart_dev_password
+      POSTGRES_DB: quickcart
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quickcart -d quickcart"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - quickcart-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: quickcart-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - quickcart-network
+
+  minio:
+    image: minio/minio:latest
+    container_name: quickcart-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: quickcart
+      MINIO_ROOT_PASSWORD: quickcart_dev_password
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    networks:
+      - quickcart-network
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.11
+    container_name: quickcart-meilisearch
+    environment:
+      MEILI_MASTER_KEY: quickcart_master_key
+      MEILI_ENV: development
+    ports:
+      - "7700:7700"
+    volumes:
+      - meilisearch_data:/meili_data
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:7700/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - quickcart-network
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: quickcart-mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - quickcart-network
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: quickcart-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@quickcart.local
+      PGADMIN_DEFAULT_PASSWORD: admin123
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    networks:
+      - quickcart-network
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+  meilisearch_data:
+  pgadmin_data:
+
+networks:
+  quickcart-network:
+    driver: bridge

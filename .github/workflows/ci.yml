@@ -1,0 +1,56 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/backend
+    env:
+      DATABASE_URL: file:${{ github.workspace }}/ci.db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/backend/package-lock.json
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run build
+      - name: Create a throwaway database
+        run: npx prisma migrate deploy && npx tsx prisma/seed.ts
+      - name: End-to-end API checks
+        run: |
+          PORT=3999 NODE_ENV=development RATE_LIMIT_MAX=1000 node dist/index.js > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:3999/health && break; sleep 1; done
+          node test/customer-flow.mjs server.log | tee customer.log
+          node test/four-roles.mjs | tee roles.log
+          ! grep -E "FAIL" customer.log roles.log
+          grep -q "ALL PASSED" customer.log
+          grep -Eq "^([0-9]+)/\1 passed" roles.log
+
+  sites:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app: [web, admin]
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/${{ matrix.app }}/package-lock.json
+      - run: npm ci
+      - run: npm run build

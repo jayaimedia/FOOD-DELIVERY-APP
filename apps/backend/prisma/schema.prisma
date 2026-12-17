@@ -1,0 +1,481 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Enums as String fields for SQLite compatibility
+// UserRole: CUSTOMER, MERCHANT, DRIVER, ADMIN
+// UserStatus: ACTIVE, INACTIVE, SUSPENDED, PENDING_VERIFICATION
+// OrderStatus: PENDING, CONFIRMED, PREPARING, READY_FOR_PICKUP, DRIVER_ASSIGNED, PICKED_UP, IN_TRANSIT, DELIVERED, CANCELLED, REFUNDED
+// PaymentStatus: PENDING, PROCESSING, COMPLETED, FAILED, REFUNDED, PARTIALLY_REFUNDED
+// PaymentMethod: CARD, CASH, WALLET, UPI
+// DeliveryType: DELIVERY, PICKUP
+
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  phone             String?   @unique
+  passwordHash      String
+  firstName         String
+  lastName          String
+  avatarUrl         String?
+  role              String    @default("CUSTOMER")
+  status            String    @default("PENDING_VERIFICATION")
+  emailVerified     Boolean   @default(false)
+  phoneVerified     Boolean   @default(false)
+  dateOfBirth       DateTime?
+  gender            String?
+  preferredLanguage String    @default("en")
+  timezone          String    @default("UTC")
+  lastLoginAt       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+reviews Review[]
+  addresses         Address[]
+  paymentMethods    PaymentMethodModel[]
+  orders            Order[]           @relation("CustomerOrders")
+  driverOrders      Order[]           @relation("DriverOrders")
+  merchant          Merchant?
+  driverProfile     DriverProfile?
+  cart              Cart?
+  favorites         Favorite[]
+  loyaltyAccount    LoyaltyAccount?
+  notifications     Notification[]
+  refreshTokens     RefreshToken[]
+  otpCodes          OtpCode[]
+
+  @@index([email])
+  @@index([phone])
+  @@index([role])
+  @@index([status])
+}
+
+model Address {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type          String   @default("HOME") // HOME, WORK, OTHER
+  label         String?  // e.g., "Home", "Office"
+  street        String
+  city          String
+  state         String
+  postalCode    String
+  country       String   @default("India")
+  latitude      Float?
+  longitude     Float?
+  isDefault     Boolean  @default(false)
+  instructions  String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  orders        Order[]  @relation("DeliveryAddress")
+
+  @@index([userId])
+  @@index([latitude, longitude])
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+
+  @@index([userId])
+  @@index([token])
+  @@index([expiresAt])
+}
+
+model OtpCode {
+  id        String   @id @default(cuid())
+  code      String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String   // EMAIL_VERIFICATION, PHONE_VERIFICATION, PASSWORD_RESET, LOGIN
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, type])
+  @@index([expiresAt])
+}
+
+model Merchant {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name              String
+  description       String?
+  logoUrl           String?
+  coverImageUrl     String?
+  cuisineTypes      String   // JSON string: ["Italian", "Pizza", "Fast Food"]
+  phone             String
+  email             String
+  address           String
+  latitude          Float
+  longitude         Float
+  deliveryRadius    Float    @default(5.0) // in km
+  minOrderAmount    Float    @default(0)
+  deliveryFee       Float    @default(0)
+  estimatedPrepTime Int      @default(30) // in minutes
+  isOpen            Boolean  @default(true)
+  isActive          Boolean  @default(true)
+  rating            Float    @default(0)
+  reviewCount       Int      @default(0)
+  commissionRate    Float    @default(0.15) // 15%
+  opensAt           String   // "09:00"
+  closesAt          String   // "23:00"
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  products          Product[]
+  categories        Category[]
+  orders            Order[]
+  schedules         MerchantSchedule[]
+  reviews           Review[]
+
+  @@index([latitude, longitude])
+  @@index([isActive, isOpen])
+  @@index([cuisineTypes])
+}
+
+model MerchantSchedule {
+  id         String   @id @default(cuid())
+  merchantId String
+  merchant   Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  dayOfWeek  Int      // 0 = Sunday, 6 = Saturday
+  opensAt    String   // "09:00"
+  closesAt   String   // "23:00"
+  isClosed   Boolean  @default(false)
+
+  @@unique([merchantId, dayOfWeek])
+  @@index([merchantId])
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  merchantId  String
+  merchant    Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  imageUrl    String?
+  displayOrder Int     @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products    Product[]
+
+  @@index([merchantId])
+  @@unique([merchantId, name])
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  merchantId    String
+  merchant      Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  categoryId    String?
+  category      Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  name          String
+  description   String?
+  imageUrl      String?
+  price         Float
+  originalPrice Float?   // for discounts
+  isVegetarian  Boolean  @default(false)
+  isVegan       Boolean  @default(false)
+  isGlutenFree  Boolean  @default(false)
+  isSpicy       Boolean  @default(false)
+  allergens     String   // JSON string: ["nuts", "dairy", "gluten"]
+  calories      Int?
+  prepTime      Int      @default(10) // in minutes
+  isAvailable   Boolean  @default(true)
+  displayOrder  Int      @default(0)
+  stockQuantity Int?     // null = unlimited
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  orderItems    OrderItem[]
+  cartItems     CartItem[]
+  favorites     Favorite[]
+  reviews       Review[]
+
+  @@index([merchantId])
+  @@index([categoryId])
+  @@index([isAvailable])
+  @@index([name])
+}
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  items     CartItem[]
+
+  @@index([userId])
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int      @default(1)
+  notes     String?  // special instructions
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([cartId, productId])
+  @@index([cartId])
+  @@index([productId])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([userId])
+  @@index([productId])
+}
+
+model Order {
+  id                    String   @id @default(cuid())
+  orderNumber           String   @unique
+  customerId            String
+  customer              User     @relation("CustomerOrders", fields: [customerId], references: [id], onDelete: Restrict)
+  merchantId            String
+  merchant              Merchant @relation(fields: [merchantId], references: [id], onDelete: Restrict)
+  driverId              String?
+  driver                User?    @relation("DriverOrders", fields: [driverId], references: [id], onDelete: SetNull)
+  deliveryAddressId     String?
+  deliveryAddress       Address? @relation("DeliveryAddress", fields: [deliveryAddressId], references: [id], onDelete: SetNull)
+  status                String   @default("PENDING")
+  deliveryType          String   @default("DELIVERY")
+  subtotal              Float
+  deliveryFee           Float    @default(0)
+  platformFee           Float    @default(0)
+  tax                   Float    @default(0)
+  discount              Float    @default(0)
+  total                 Float
+  paymentStatus         String   @default("PENDING")
+  paymentMethod         String?
+  paymentId             String?  // Stripe payment intent ID
+  notes                 String?  // customer notes
+  estimatedDeliveryTime DateTime?
+  actualDeliveryTime    DateTime?
+  cancelledAt           DateTime?
+  cancellationReason    String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  items                 OrderItem[]
+  statusHistory         OrderStatusHistory[]
+  payment               Payment?
+  review                Review?
+  driverLocationUpdates DriverLocationUpdate[]
+
+  @@index([customerId])
+  @@index([merchantId])
+  @@index([driverId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([orderNumber])
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  name        String  // snapshot of product name
+  price       Float   // snapshot of product price
+  quantity    Int
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model OrderStatusHistory {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  note      String?
+  changedBy String?  // user ID who changed status
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+  @@index([status])
+}
+
+model Payment {
+  id              String   @id @default(cuid())
+  orderId         String   @unique
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  amount          Float
+  currency        String   @default("INR")
+  status          String   @default("PENDING")
+  method          String
+  provider        String   @default("stripe") // stripe, razorpay, cash
+  providerPaymentId String?  // Stripe payment intent ID
+  providerResponse String?   // JSON string: full provider response
+  refundedAmount  Float    @default(0)
+  refundReason    String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([orderId])
+  @@index([status])
+  @@index([providerPaymentId])
+}
+
+model DriverProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  licenseNumber   String   @unique
+  vehicleType     String   // BIKE, SCOOTER, BICYCLE, CAR
+  vehicleNumber   String
+  vehicleModel    String?
+  isOnline        Boolean  @default(false)
+  isAvailable     Boolean  @default(false)
+  currentLat      Float?
+  currentLng      Float?
+  lastLocationUpdate DateTime?
+  rating          Float    @default(5.0)
+  totalDeliveries Int      @default(0)
+  totalEarnings   Float    @default(0)
+  currentShiftStart DateTime?
+  bankAccountNumber String?
+  bankIfscCode    String?
+  bankAccountName String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([isOnline, isAvailable])
+  @@index([currentLat, currentLng])
+}
+
+model DriverLocationUpdate {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  driverId  String
+  latitude  Float
+  longitude Float
+  heading   Float?   // degrees
+  speed     Float?   // km/h
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+  @@index([driverId])
+  @@index([createdAt])
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  orderId     String   @unique
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customerId  String
+  customer    User     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  merchantId  String
+  merchant    Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  rating      Int      // 1-5
+  comment     String?
+  images      String   // JSON string: review images
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([merchantId])
+  @@index([productId])
+  @@index([customerId])
+  @@index([rating])
+}
+
+model LoyaltyAccount {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  points        Int      @default(0)
+  tier          String   @default("BRONZE") // BRONZE, SILVER, GOLD, PLATINUM
+  totalEarned   Int      @default(0)
+  totalRedeemed Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  transactions  LoyaltyTransaction[]
+
+  @@index([userId])
+  @@index([tier])
+}
+
+model LoyaltyTransaction {
+  id              String   @id @default(cuid())
+  accountId       String
+  account         LoyaltyAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  type            String   // EARN, REDEEM, EXPIRE, ADJUST
+  points          Int      // positive for earn, negative for redeem
+  description     String
+  orderId         String?
+  expiresAt       DateTime?
+  createdAt       DateTime @default(now())
+
+  @@index([accountId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String   // ORDER_UPDATE, PROMOTION, SYSTEM, REMINDER
+  title     String
+  message   String
+  data      String?  // JSON string
+  isRead    Boolean  @default(false)
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt])
+}
+
+model PaymentMethodModel {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type            String
+  provider        String   // stripe, razorpay
+  providerId      String   // payment method ID from provider
+  last4           String?  // last 4 digits of card
+  brand           String?  // visa, mastercard, etc.
+  expiryMonth     Int?
+  expiryYear      Int?
+  isDefault       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([userId])
+  @@index([providerId])
+}

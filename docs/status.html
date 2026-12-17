@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OORILO project status</title>
+<meta name="claude:search" content="Status report for the OORILO food and grocery delivery app. Shows what is finished, what is being built now, what is still pending, what the owner needs to provide, and the risks before the pilot.">
+<style>
+:root{--bg:#f7f6f1;--card:#fff;--text:#20211e;--muted:#6f7069;--line:#e2e1da;--ok:#1d7a4f;--now:#b45309;--no:#b3341f;--accent:#e25736}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161714;--card:#1f201d;--text:#eeede6;--muted:#a3a49c;--line:#34352f;--ok:#5fce98;--now:#f2b35b;--no:#ff8a75;--accent:#ff7a59}}
+:root[data-theme=dark]{--bg:#161714;--card:#1f201d;--text:#eeede6;--muted:#a3a49c;--line:#34352f;--ok:#5fce98;--now:#f2b35b;--no:#ff8a75;--accent:#ff7a59}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,'Segoe UI',sans-serif}
+main{max-width:880px;margin:auto;padding:32px 18px 80px}h1{font-size:30px;margin:0 0 4px}h2{font-size:19px;margin:34px 0 10px}p{margin:8px 0}.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:10px 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;border:1px solid;border-radius:99px;padding:1px 10px;margin-right:6px}.ok{color:var(--ok)}.now{color:var(--now)}.no{color:var(--no)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card)}th,td{text-align:left;vertical-align:top;padding:9px 12px;border:1px solid var(--line);font-size:14px}
+li{margin:5px 0}
+</style></head><body><main>
+<h1>OORILO project status</h1>
+<p class="muted">Food and grocery delivery · web pilot · last updated 17 December 2026 · target 19 December 2026</p>
+<div class="card"><p><b>Where we are:</b> the four portals work together on this computer. The app is <b>not online yet</b>. Making the look configurable and polishing the design is the current work.</p></div>
+
+<h2><span class="tag ok">Complete</span>What works today</h2>
+<div class="scroll"><table>
+<tr><th>Portal</th><th>A person can</th></tr>
+<tr><td><b>Customer</b></td><td>Sign up, verify, browse food and grocery stores, add to cart, save an address, order for delivery or pickup, pay cash, see order status, cancel early</td></tr>
+<tr><td><b>Partner</b> (restaurant or grocery)</td><td>Set up a store, add items and stock, open or close, accept or reject orders, mark ready, hand over pickup orders</td></tr>
+<tr><td><b>Rider</b></td><td>Go online, accept one job, see addresses and directions, mark picked up and delivered</td></tr>
+<tr><td><b>Super admin</b></td><td>Approve stores and riders, activate or suspend people, view and cancel orders, see totals</td></tr>
+</table></div>
+<ul><li>Production build has no type errors.</li><li>The built server passed 48 four-role checks and 25 customer checks, on copies of the database.</li><li>Deployment files and written steps exist (<code>DEPLOY.md</code>). The Docker images have never been built, because Docker is not installed here.</li></ul>
+
+<h2><span class="tag now">In progress</span>Four agents working in parallel</h2>
+<p class="muted">Each appears as its own session in your left sidebar. The main session coordinates them and is your point of contact.</p>
+<div class="scroll"><table>
+<tr><th>Agent</th><th>Job</th><th>Finished when</th></tr>
+<tr><td><b>1. Branding and settings</b></td><td>Super admin screen to change app name, logo, colours, font size, font, corner roundness and animation level</td><td>A change in admin shows in every portal without editing code</td></tr>
+<tr><td><b>2. Customer design</b></td><td>New look and motion for home, store, cart, checkout and order tracking</td><td>Works on phone and desktop, uses only the shared settings</td></tr>
+<tr><td><b>3. Partner and rider design</b></td><td>Clear, fast order screens for stores and riders</td><td>One-hand use on a phone, clear next action on each order</td></tr>
+<tr><td><b>4. Quality and safety</b></td><td>Saved automated tests, security review, performance check</td><td><code>npm test</code> passes and findings are listed</td></tr>
+</table></div>
+<p><b>Design standard the agents follow:</b> readable contrast (WCAG 2.2 AA), touch targets of at least 44 px, keyboard use, motion of 150–300 ms that respects “reduce motion”, loading placeholders, and clear empty and error messages. No copying of other apps’ logos or artwork.</p>
+
+<h2><span class="tag no">Pending</span>Not started or not finished</h2>
+<ul>
+<li><b>Going online:</b> server, domain, HTTPS, first real build.</li>
+<li><b>Sending codes:</b> no email or SMS is sent. You activate each new user by hand.</li>
+<li><b>Online payment:</b> cash only.</li>
+<li><b>Password reset:</b> no screen and nothing is sent.</li>
+<li><b>Item editing and photos,</b> rider earnings, admin reports, opening-hours enforcement, push notifications (screens refresh every 10 seconds).</li>
+<li><b>iPhone and Android store apps:</b> left out of the web pilot.</li>
+</ul>
+
+<h2>What I need from you</h2>
+<div class="scroll"><table>
+<tr><th>Needed</th><th>Why</th><th>When</th></tr>
+<tr><td><b>A Linux server</b> with Docker (2 GB RAM)</td><td>To run the app</td><td>Now</td></tr>
+<tr><td><b>A domain name</b>, plus an <code>admin.</code> address</td><td>HTTPS, which location capture requires</td><td>Now</td></tr>
+<tr><td><b>Logo file</b> and preferred <b>colours</b></td><td>Branding. A plain default is used until then; you can change it yourself later</td><td>When you have them</td></tr>
+<tr><td><b>Email or SMS provider</b> account</td><td>To send verification codes</td><td>Before opening to the public</td></tr>
+<tr><td><b>Payment gateway</b> account (for example Razorpay)</td><td>Online payments</td><td>After the pilot</td></tr>
+<tr><td><b>Real stores and riders</b> for a trial</td><td>To test with real orders</td><td>Before 19 December</td></tr>
+<tr><td><b>Legal check</b> (food licences, GST, privacy policy)</td><td>Required to trade. I have not verified these</td><td>Before public launch</td></tr>
+</table></div>
+<p class="muted">Never paste passwords or secret keys into the chat. Put them in the settings file on your server.</p>
+
+<h2>Risks to the 19 December date</h2>
+<ul><li>The first build on a real server may fail and need fixes.</li><li>Manual activation only suits a small invited group.</li><li>The project is not under Git, so there is no history to go back to, and several agents edit the same folder. Each owns separate files to avoid clashes.</li></ul>
+</main></body></html>
