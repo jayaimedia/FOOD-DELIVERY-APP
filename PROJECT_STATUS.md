@@ -45,7 +45,7 @@ veg-only filter, order again, automatic opening hours, theme settings in admin.
 | Play Store and App Store apps | Not in the stores. An Android test app (`apps/android-app`, built by GitHub Actions) opens the live site; not yet tried on a phone. No iPhone app |
 
 ## Needed from the owner
-Store commission and rider pay rules (the Payouts report, not yet live, shows totals only), and
+Store commission and rider pay rules (see the Payouts page), and
 Contact phone, email and address, social and app-store links (`apps/web/src/Info.tsx`), review of the policy
 text, real store photos, and the first real stores and riders (the live site has no stores).
 
@@ -53,7 +53,7 @@ text, real store photos, and the first real stores and riders (the live site has
 `demo.oorilo.in` runs beside production (`infrastructure/docker-compose.demo.yml`), data rebuilt on every start.
 Waiting for the owner: A record `demo`, then `infrastructure/demo-up.sh` on the server (asks for the password).
 
-## Built, not live (17 Dec)
+## Fourth release (17 Dec, live, `588c487`)
 Notifications with ring tone, Payouts report, site check, backup download. Not tried on a real phone; iPhone
 alerts with the app closed need a web app manifest (not added). Stores have a saved commission rate of 15%:
 the owner to confirm it, and give a rider pay rule.
