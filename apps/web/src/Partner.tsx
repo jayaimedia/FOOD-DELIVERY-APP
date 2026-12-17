@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
-import { Thumb } from './Customer'
+import { PhotoField } from './PhotoField'
+import { uploadPhoto } from './photo'
 import './portals.css'
 import { api, send, money, label } from './api'
 import { usePolling } from './hooks'
@@ -88,11 +89,9 @@ export default function Partner() {
       form.reset()
     })
   }
-  const savePhoto = (event: React.FormEvent<HTMLFormElement>, key: string, path: string, field: string) => {
-    event.preventDefault()
-    const link = String(new FormData(event.currentTarget).get('photo') ?? '').trim()
-    run(key, () => send('PATCH', path, { [field]: link }))
-  }
+  const savePhoto = (key: string, path: string, field: string, link: string) => run(key, () => send('PATCH', path, { [field]: link }))
+  const upload = (key: string, path: string, field: string, file: File) =>
+    run(key, async () => { await send('PATCH', path, { [field]: await uploadPhoto(file) }) })
   const saveStock = (event: React.FormEvent<HTMLFormElement>, product: Product) => {
     event.preventDefault()
     const value = String(new FormData(event.currentTarget).get('stock') ?? '')
@@ -229,11 +228,10 @@ export default function Partner() {
             <button className="ops-primary" type="submit" disabled={busy === 'add'}>{busy === 'add' ? 'Adding…' : 'Add item'}</button>
           </form>
         </details>
-        <form className="ops-card ops-stock ops-photo" onSubmit={e => savePhoto(e, 'cover', '/merchant/me', 'coverImageUrl')}>
-          <Thumb className="ops-thumb" src={store.coverImageUrl} name={store.name} />
-          <label>Store photo link<input key={store.coverImageUrl ?? ''} name="photo" type="url" pattern="https://.*" placeholder="https://…" defaultValue={store.coverImageUrl ?? ''} /></label>
-          <button className="ops-secondary" type="submit" disabled={busy === 'cover'}>Save</button>
-        </form>
+        <div className="ops-card">
+          <h3>Store photo</h3>
+          <PhotoField src={store.coverImageUrl} name={store.name} busy={busy === 'cover'} onUpload={file => upload('cover', '/merchant/me', 'coverImageUrl', file)} onLink={link => savePhoto('cover', '/merchant/me', 'coverImageUrl', link)} />
+        </div>
         {!products.length && <p className="ops-empty">Your menu is empty. Add your first item above.</p>}
         <div className="ops-products">{products.map(p => <article className={`ops-card${p.isAvailable ? '' : ' ops-off'}`} key={p.id}>
           <header className="ops-row"><h3>{p.name}</h3><b>{money(p.price)}</b></header>
@@ -244,11 +242,7 @@ export default function Partner() {
           <button className="ops-switch" role="switch" aria-checked={p.isAvailable} aria-label={`${p.name} available`} disabled={busy === p.id} onClick={() => run(p.id, () => send('PATCH', `/merchant/me/products/${p.id}/toggle-availability`, { isAvailable: !p.isAvailable }))}>
             <span className="ops-knob" aria-hidden="true" /><span>{p.isAvailable ? 'Available' : 'Unavailable'}</span>
           </button>
-          <form className="ops-stock ops-photo" onSubmit={e => savePhoto(e, p.id, `/merchant/me/products/${p.id}`, 'imageUrl')}>
-            <Thumb className="ops-thumb" src={p.imageUrl} name={p.name} />
-            <label>Photo link<input key={p.imageUrl ?? ''} name="photo" type="url" pattern="https://.*" placeholder="https://…" defaultValue={p.imageUrl ?? ''} aria-label={`Photo link for ${p.name}`} /></label>
-            <button className="ops-secondary" type="submit" disabled={busy === p.id}>Save</button>
-          </form>
+          <PhotoField src={p.imageUrl} name={p.name} busy={busy === p.id} onUpload={file => upload(p.id, `/merchant/me/products/${p.id}`, 'imageUrl', file)} onLink={link => savePhoto(p.id, `/merchant/me/products/${p.id}`, 'imageUrl', link)} />
           <form className="ops-stock" onSubmit={e => saveStock(e, p)}>
             <label>Stock<input key={p.stockQuantity ?? 'none'} name="stock" type="number" inputMode="numeric" min="0" step="1" placeholder="Unlimited" defaultValue={p.stockQuantity ?? ''} aria-label={`Stock for ${p.name}, empty for unlimited`} /></label>
             <button className="ops-secondary" type="submit" disabled={busy === p.id}>Save</button>

@@ -50,6 +50,7 @@ Back up, copy the new code, then run step 3 again.
 
 `/root/backup-oorilo.sh` runs from `/etc/cron.d/oorilo-backup` at 20:30 UTC (2:00 am India time),
 keeps the newest 7 copies in `/root/backups/nightly`, and logs to `/var/log/oorilo-backup.log`.
+Uploaded photos are copied to `/root/backups/photos` in the same run; copies are never deleted.
 The copies are on the same server, so also download one now and then:
 
     scp -i ~/.ssh/oorilo_deploy root@SERVER_IP:/root/backups/nightly/FILE.db .

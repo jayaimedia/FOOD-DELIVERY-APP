@@ -4,8 +4,8 @@ import { z } from 'zod';
 // Seeded rows use readable ids (e.g. prod-chicken-65), so ids are not restricted to CUIDs.
 const cuidSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, 'Invalid id');
 
-// Pictures are links for now. Only https is shown by the apps; empty removes the picture.
-const imageLink = z.string().max(2000).regex(/^https:\/\/\S+$/, 'Use a picture link that starts with https://');
+// A picture is an https link or an uploaded photo; empty removes it.
+const imageLink = z.string().max(2000).regex(/^(https:\/\/\S+|\/api\/v1\/uploads\/[a-f0-9]{32}\.jpg)$/, 'Use a picture link that starts with https://');
 const changedImage = z.union([imageLink, z.literal('').transform(() => null)]).optional();
 
 // z.coerce.boolean() would read the string "false" as true.

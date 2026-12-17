@@ -4,7 +4,7 @@ import { api, send, money, label, errorText } from './api'
 import { usePolling } from './hooks'
 
 type Address = { id: string; street: string; city: string; postalCode: string }
-type OrderLine = { id: string; name: string; quantity: number; price?: number }
+type OrderLine = { id: string; productId?: string; name: string; quantity: number; price?: number }
 type Order = { id: string; orderNumber: string; status: string; deliveryType: string; total: number; merchant: { name: string }; items: OrderLine[] }
 type OrderDetail = Order & {
   subtotal?: number; deliveryFee?: number; platformFee?: number; tax?: number; estimatedDeliveryTime?: string
@@ -36,11 +36,14 @@ export function Icon({ name }: { name: string }) {
   return <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={PATHS[name]} /></svg>
 }
 
+/** Uploaded photos are stored as paths on the API's address. */
+const photoUrl = (src: string) => src.startsWith('/api/') ? new URL(src, new URL(import.meta.env.VITE_API_URL || 'http://localhost:3000/api/v1', location.origin)).href : src
+
 /** Picture, or a tinted initial when there is none or it fails to load. */
 export function Thumb({ src, name, className }: { src?: string | null; name: string; className: string }) {
   const [broken, setBroken] = useState(false)
   return <span className={`thumb ${className}`} aria-hidden="true">
-    {src && !broken ? <img src={src} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} /> : <span>{name.trim().charAt(0).toUpperCase()}</span>}
+    {src && !broken ? <img src={photoUrl(src)} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} /> : <span>{name.trim().charAt(0).toUpperCase()}</span>}
   </span>
 }
 
@@ -269,14 +272,40 @@ export function TrackOrder({ id, onBack }: { id: string; onBack: () => void }) {
   </main>
 }
 
-export function MyOrders({ onBack, onTrack }: { onBack: () => void; onTrack: (id: string) => void }) {
+export function MyOrders({ onBack, onTrack, onReordered }: { onBack: () => void; onTrack: (id: string) => void; onReordered: (missed: number) => void }) {
   const [orders, setOrders] = useState<Order[] | null>(null)
+  const [again, setAgain] = useState<Order | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [problem, setProblem] = useState('')
+
+  // Fills the cart with a past order. An existing cart is only cleared after asking.
+  const reorder = async (order: Order, replace = false) => {
+    setAdding(true); setProblem('')
+    try {
+      const cart = await api<{ items: unknown[] }>('/cart')
+      if (cart.items.length && !replace) return setAgain(order)
+      if (cart.items.length) await api('/cart', { method: 'DELETE' })
+      let missed = 0, reason = ''
+      for (const item of order.items) {
+        try { await send('POST', '/cart', { productId: item.productId, quantity: item.quantity }) }
+        catch (e) { missed++; reason = errorText(e) }
+      }
+      setAgain(null)
+      if (missed === order.items.length) setProblem(reason)
+      else onReordered(missed)
+    } catch (e) { setProblem(errorText(e)) } finally { setAdding(false) }
+  }
   const load = useCallback(async () => setOrders((await api<{ data: Order[] }>('/orders?limit=50')).data), [])
   const { error, act } = usePolling(load)
   return <main className="page narrow">
     <button className="back" onClick={onBack}><Icon name="back" />Keep browsing</button>
     <h1>Your orders</h1>
-    {error && <div className="form-error" role="alert">{error}</div>}
+    {(error || problem) && <div className="form-error" role="alert">{problem || error}</div>}
+    {again && <Sheet title="Replace your cart?" onClose={() => setAgain(null)}>
+      <p>Your cart already has items. Ordering again from <b>{again.merchant.name}</b> will clear it first.</p>
+      <button className="primary full" disabled={adding} onClick={() => reorder(again, true)}>Clear cart and add</button>
+      <button className="secondary full" onClick={() => setAgain(null)}>Keep my cart</button>
+    </Sheet>}
     {!orders ? !error && <Skeleton kind="row" count={4} /> : !orders.length
       ? <Empty icon="receipt" title="No orders yet" text="Your orders will show up here."><button className="primary" onClick={onBack}>Browse stores</button></Empty>
       : orders.map(o => <article className="ticket" key={o.id}>
@@ -285,6 +314,7 @@ export function MyOrders({ onBack, onTrack }: { onBack: () => void; onTrack: (id
         <div className="row"><span>{money(o.total)} · {label(o.deliveryType)} · #{o.orderNumber.slice(-6)}</span>
           <span>
             {CANCELLABLE.includes(o.status) && <button className="chip" onClick={() => act(() => send('POST', `/orders/${o.id}/cancel`, { reason: 'Cancelled by customer' }))}>Cancel</button>}
+            {FINISHED.includes(o.status) && <button className="chip on" disabled={adding} onClick={() => reorder(o)}>Order again</button>}
             <button className={FINISHED.includes(o.status) ? 'chip' : 'chip on'} onClick={() => onTrack(o.id)}>{FINISHED.includes(o.status) ? 'Details' : 'Track'}</button>
           </span></div>
       </article>)}

@@ -150,3 +150,11 @@
 .ops-photo { align-items: end; }
 .ops-photo label { flex: 1; min-width: 0; }
 .ops-thumb { width: 48px; height: 48px; flex: none; border-radius: var(--radius, 10px); overflow: hidden; }
+
+/* photos */
+.photo-field { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.photo-field details { width: 100%; font-size: 0.875rem; }
+.photo-field summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--muted); }
+.photo-pick { position: relative; cursor: pointer; min-height: 44px; }
+.photo-pick input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.photo-pick:focus-within { outline: 3px solid var(--brand); outline-offset: 2px; }

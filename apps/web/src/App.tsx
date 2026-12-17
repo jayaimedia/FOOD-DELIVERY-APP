@@ -49,6 +49,7 @@ function App() {
   const [authOpen, setAuthOpen] = useState(false)
   const [place, setPlace] = useState<Place | null>(savedPlace.get)
   const [placeOpen, setPlaceOpen] = useState(false)
+  const [vegOnly, setVegOnly] = useState(false)
   const [verifyOpen, setVerifyOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
@@ -210,6 +211,7 @@ function App() {
     : view === 'checkout' && !count ? 'cart' : view
   const tab = screen === 'cart' || screen === 'checkout' ? 'cart' : screen === 'orders' || screen === 'track' || screen === 'order' ? 'orders' : 'home'
   const shown = merchants.filter(m => kind === 'All' || kindOf(m) === kind)
+  const menu = vegOnly ? products.filter(p => p.isVegetarian) : products
   const cartBar = count > 0 && (screen === 'home' || screen === 'merchant')
   const elsewhere = screen === 'merchant' && merchant && cartStore && cartStore.id !== merchant.id
 
@@ -277,10 +279,11 @@ function App() {
             onClick={() => selectCategory(category.id)}>{category.name}</button>)}
         </nav>}
         <h2 className="visually-hidden">Menu</h2>
+        <button type="button" className="veg-toggle" role="switch" aria-checked={vegOnly} onClick={() => setVegOnly(!vegOnly)}><i aria-hidden="true" />Veg only</button>
         {menuLoading ? <Skeleton kind="product" count={4} />
           : menuError ? <Empty icon="alert" title="Could not load the menu" text={menuError}><button className="primary" onClick={() => loadMenu(merchant.id, selectedCategory, true)}>Try again</button></Empty>
-          : !products.length ? <Empty icon="bag" title="Nothing here yet" text="This store has not added items to this section." />
-          : <div className="product-grid">{products.map(product => {
+          : !menu.length ? <Empty icon="bag" title={vegOnly && products.length ? 'No veg items here' : 'Nothing here yet'} text={vegOnly && products.length ? 'Turn off "Veg only" to see everything.' : 'This store has not added items to this section.'} />
+          : <div className="product-grid">{menu.map(product => {
             const inCart = cart.items.find(item => item.product.id === product.id)
             return <ProductCard key={product.id} product={product} closed={merchant.isOpen === false} busy={pending === product.id}
               quantity={inCart?.quantity || 0} onAdd={() => addToCart(product)}
@@ -304,7 +307,7 @@ function App() {
         <button className="text-button" onClick={goHome}>Back to stores</button>
       </main>}
 
-      {screen === 'orders' && <MyOrders onBack={() => go('home')} onTrack={id => { setTrackId(id); go('track') }} />}
+      {screen === 'orders' && <MyOrders onBack={() => go('home')} onReordered={async missed => { await refreshCart().catch(fail); go('cart'); say(missed ? `Added to cart. ${missed} item${missed > 1 ? 's are' : ' is'} not available now.` : 'Added to your cart') }} onTrack={id => { setTrackId(id); go('track') }} />}
       {screen === 'track' && <TrackOrder key={trackId} id={trackId} onBack={() => go('orders')} />}
     </div>
 
