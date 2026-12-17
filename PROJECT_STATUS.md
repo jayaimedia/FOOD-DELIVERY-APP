@@ -37,7 +37,7 @@ veg-only filter, order again, automatic opening hours, theme settings in admin.
 | No codes are sent | Admin activates every account by hand until SMS (MSG91) or email is connected |
 | Password reset is off | Needs code delivery and a per-account attempt limit |
 | No online payments | Cash only |
-| Rider location | Website: only while the screen is on. Android app: also with the screen off (not committed, not tried on a phone) |
+| Rider location | Website: only while the screen is on. Android app: also with the screen off (not tried on a phone) |
 | Free OpenStreetMap maps and search | Fine for a small pilot, not for heavy traffic |
 | Store opening hours | Automatic from the daily opening and closing times (India time); the switch closes early. Per-weekday hours are not editable |
 | Backups | Kept on the same server only |
@@ -73,7 +73,7 @@ Play Store: preparation is in `docs/play-store/README.md`. Waiting for the owner
 email, upload key, real stores. Retake the screenshots with real stores. Redis is only used for one-time codes and
 is not installed on the server.
 
-Screen-off rider tracking is written for the Android app but not committed, not live and not tried on a phone.
+Screen-off rider tracking is in the Android test app (web side live); not yet tried on a phone.
 Heavy traffic still needs a paid map provider (`apps/web/src/maps.ts`) and, with approval, a move to PostgreSQL.
 
 ## Demo data
