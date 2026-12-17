@@ -10,8 +10,7 @@ import { Info, Footer, infoFromHash } from './Info'
 import { Cuisines, DishSheet, Profile } from './Shop'
 import Bell from './Bell'
 import { stopAlerts } from './Notify'
-import { SideMenu, Rail } from './Premium'
-import Hero from './Hero'
+import { Slider, SideMenu, Rail } from './Premium'
 import { Logo } from './Logo'
 import { Photos } from './Photos'
 import { api, session, money, errorText, type Auth } from './api'
@@ -285,10 +284,10 @@ function App() {
           <input type="search" value={search} onChange={e => { setSearch(e.target.value); if (!e.target.value && searched) loadMerchants() }} placeholder="Search stores" aria-label="Search stores by name" enterKeyHint="search" />
           <button className="primary" type="submit">Search</button>
         </form>
-        {!searched && <Hero slides={[
-          { kicker: brand.appName, title: brand.tagline, action: 'Order food', onClick: () => { setKind('Food'); setCuisine('') } },
-          { kicker: 'Groceries', title: 'Daily needs from shops in your town', action: 'Shop groceries', onClick: () => { setKind('Grocery'); setCuisine('') } },
-          { kicker: 'Work with us', title: `Bring ${brand.appName} to your town`, action: 'Franchise enquiry', onClick: () => { location.hash = 'franchise' } },
+        {!searched && <Slider slides={[
+          { kicker: brand.appName, title: brand.tagline, action: 'Order food', art: 'biryani', onClick: () => { setKind('Food'); setCuisine('') } },
+          { kicker: 'Groceries', title: 'Daily needs from shops in your town', action: 'Shop groceries', art: 'grocery basket', onClick: () => { setKind('Grocery'); setCuisine('') } },
+          { kicker: 'Work with us', title: `Bring ${brand.appName} to your town`, action: 'Franchise enquiry', art: 'juice', onClick: () => { location.hash = 'franchise' } },
         ]} />}
         <div className="segmented kinds" role="group" aria-label="Show">
           <i style={{ transform: `translateX(${KINDS.indexOf(kind) * 100}%)` }} />
