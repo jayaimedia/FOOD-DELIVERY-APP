@@ -468,28 +468,4 @@ export class AuthService {
 
     return { message: 'Password changed successfully' };
   }
-
-  async uploadAvatar(userId: string, file: Buffer, filename: string) {
-    // Upload to MinIO
-    if (!this.fastify.minio) {
-      throw new Error('MINIO_NOT_AVAILABLE');
-    }
-
-    const objectName = `avatars/${userId}/${Date.now()}-${filename}`;
-    await this.fastify.minio.putObject(
-      process.env.MINIO_BUCKET || 'quickcart',
-      objectName,
-      file,
-      file.length
-    );
-
-    const avatarUrl = `https://${process.env.MINIO_ENDPOINT || 'localhost'}:${process.env.MINIO_PORT || 9000}/${process.env.MINIO_BUCKET || 'quickcart'}/${objectName}`;
-
-    await this.fastify.prisma.user.update({
-      where: { id: userId },
-      data: { avatarUrl },
-    });
-
-    return { avatarUrl };
-  }
 }

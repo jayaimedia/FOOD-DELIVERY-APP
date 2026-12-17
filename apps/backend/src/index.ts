@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import Fastify from 'fastify';
+import Fastify, { type FastifyError } from 'fastify';
 import { PrismaClient } from '@prisma/client';
 import { useZodValidation } from './utils/validate.js';
 import { documentRoute } from './utils/apiDocs.js';
@@ -102,13 +102,6 @@ async function main() {
     });
   }
 
-  // Register multipart for file uploads
-  await fastify.register(import('@fastify/multipart'), {
-    limits: {
-      fileSize: 10 * 1024 * 1024, // 10MB
-    },
-  });
-
   // Register websocket for real-time features
   await fastify.register(import('@fastify/websocket'));
 
@@ -173,65 +166,6 @@ async function main() {
       fastify.log.info('📦 Redis disconnected');
     }
   });
-
-  // ==================== INLINE MINIO PLUGIN ====================
-  let minio: any = null;
-  try {
-    const { Client } = await import('minio');
-    minio = new Client({
-      endPoint: process.env.MINIO_ENDPOINT || 'localhost',
-      port: parseInt(process.env.MINIO_PORT || '9000'),
-      useSSL: process.env.MINIO_USE_SSL === 'true',
-      accessKey: process.env.MINIO_ACCESS_KEY || 'quickcart',
-      secretKey: process.env.MINIO_SECRET_KEY || 'quickcart_dev_password',
-    });
-
-    const bucket = process.env.MINIO_BUCKET || 'quickcart';
-    try {
-      const exists = await minio.bucketExists(bucket);
-      if (!exists) {
-        await minio.makeBucket(bucket, 'us-east-1');
-        fastify.log.info(`✅ MinIO bucket "${bucket}" created`);
-      } else {
-        fastify.log.info(`✅ MinIO bucket "${bucket}" exists`);
-      }
-    } catch (error) {
-      fastify.log.debug({ err: error }, 'MinIO bucket check error (non-fatal)');
-      minio = null;
-    }
-  } catch (error) {
-    fastify.log.warn('⚠️ MinIO not available, continuing without object storage');
-    minio = null;
-  }
-
-  fastify.decorate('minio', minio);
-
-  fastify.addHook('onClose', async () => {
-    if (minio) fastify.log.info('📦 MinIO client released');
-  });
-
-  // ==================== INLINE MEILISEARCH PLUGIN ====================
-  let meili: any = null;
-  try {
-    const { Meilisearch } = await import('meilisearch');
-    meili = new Meilisearch({
-      host: process.env.MEILISEARCH_HOST || 'http://localhost:7700',
-      apiKey: process.env.MEILISEARCH_API_KEY || 'quickcart_master_key',
-    });
-
-    try {
-      const health = await meili.health();
-      fastify.log.info(`✅ Meilisearch connected: ${health.status}`);
-    } catch (error) {
-      fastify.log.debug({ err: error }, 'Meilisearch health check error (non-fatal)');
-      meili = null;
-    }
-  } catch (error) {
-    fastify.log.warn('⚠️ Meilisearch not available, continuing without search');
-    meili = null;
-  }
-
-  fastify.decorate('meili', meili);
 
   // ==================== INLINE STRIPE PLUGIN ====================
   let stripe: any = null;
@@ -339,7 +273,7 @@ async function main() {
   fastify.decorate('requireDriverOrAdmin', fastify.requireRole('DRIVER', 'ADMIN'));
 
   // Global error handler
-  fastify.setErrorHandler((error, request, reply) => {
+  fastify.setErrorHandler<FastifyError>((error, request, reply) => {
     fastify.log.error(error);
 
     if (error.validation) {

@@ -235,18 +235,6 @@ const authRoutes: FastifyPluginAsync = async (fastify) => {
     }
   });
 
-  // Upload avatar
-  fastify.post('/auth/me/avatar', {
-    preHandler: [fastify.authenticate],
-  }, async (request, reply) => {
-    const data = await request.file();
-    if (!data) {
-      return reply.status(400).send({ statusCode: 400, error: 'Bad Request', message: 'No file uploaded' });
-    }
-
-    const buffer = await data.toBuffer();
-    return await authService.uploadAvatar(request.user!.id, buffer, data.filename);
-  });
 };
 
 export default authRoutes;

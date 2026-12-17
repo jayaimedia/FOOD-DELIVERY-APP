@@ -14,8 +14,6 @@ declare module 'fastify' {
   interface FastifyInstance {
     prisma: PrismaClient;
     redis: any;
-    minio: any;
-    meili: any;
     stripe: any;
     authenticate: preHandlerAsyncHookHandler;
     optionalAuth: preHandlerAsyncHookHandler;

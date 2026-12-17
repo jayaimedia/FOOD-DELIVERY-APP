@@ -21,7 +21,8 @@ export function useZodValidation(route: RouteOptions) {
       });
     }
     for (const part of PARTS) {
-      if (result.data[part] !== undefined) request[part] = result.data[part];
+      const value = (result.data as Record<string, unknown>)[part];
+      if (value !== undefined) request[part] = value;
     }
   };
 
