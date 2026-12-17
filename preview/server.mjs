@@ -31,7 +31,7 @@ const prisma = new PrismaClient();
 await prisma.user.updateMany({ data: { passwordHash: await bcrypt.hash(password, 12) } });
 await prisma.$disconnect();
 
-const API_PORT = 4100;
+const API_PORT = Number(process.env.API_PORT || 4100);
 const api = spawn(process.execPath, ['dist/index.js'], {
   cwd: backend,
   stdio: 'inherit',

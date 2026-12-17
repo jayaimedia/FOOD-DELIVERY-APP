@@ -1,5 +1,5 @@
 // Swagger content. Request fields come from the same Zod schemas the server validates with.
-import { zodToJsonSchema } from 'zod-to-json-schema';
+import { z } from 'zod';
 
 const PUBLIC = [/^\/health$/, /^\/ready$/, /^\/api\/v1\/config$/, /^\/api\/v1\/merchants/, /^\/api\/v1\/auth\/(register|login|refresh|forgot-password|reset-password)$/];
 
@@ -52,7 +52,6 @@ const SUMMARY: Record<string, string> = {
   'post /verify-phone': 'Verify my phone number with a code',
   'post /auth/send-otp': 'Send a one-time code',
   'post /auth/change-password': 'Change my password',
-  'post /auth/me/avatar': 'Upload my photo (needs object storage)',
   'get /merchants/cuisines': 'List cuisine types',
   'get /merchants/{id}': 'Store details',
   'get /merchants/{merchantId}/products/{productId}': 'One item',
@@ -76,7 +75,11 @@ const SUMMARY: Record<string, string> = {
   'get /ready': 'Is the database reachable',
 };
 
-const json = (schema: any) => zodToJsonSchema(schema, { target: 'openApi3', $refStrategy: 'none', effectStrategy: 'input' });
+// `io: 'input'` describes what a caller sends, so fields with defaults stay optional.
+const json = (schema: any) => {
+  const { $schema, ...out } = z.toJSONSchema(schema, { target: 'openapi-3.0', io: 'input', unrepresentable: 'any' }) as any;
+  return out;
+};
 
 export function documentRoute({ schema, url, route }: { schema: any; url: string; route: any }) {
   const path = url.replace(/^\/api\/v1/, '').replace(/:(\w+)/g, '{$1}').replace(/(.)\/$/, '$1');
