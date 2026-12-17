@@ -4,6 +4,10 @@ import { z } from 'zod';
 // Seeded rows use readable ids (e.g. prod-chicken-65), so ids are not restricted to CUIDs.
 const cuidSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/, 'Invalid id');
 
+// Pictures are links for now. Only https is shown by the apps; empty removes the picture.
+const imageLink = z.string().max(2000).regex(/^https:\/\/\S+$/, 'Use a picture link that starts with https://');
+const changedImage = z.union([imageLink, z.literal('').transform(() => null)]).optional();
+
 // z.coerce.boolean() would read the string "false" as true.
 const queryBoolean = z.enum(['true', 'false']).transform(v => v === 'true').optional();
 
@@ -48,6 +52,7 @@ export const updateMerchantSchema = z.object({
     estimatedPrepTime: z.number().min(5).max(120).optional(),
     opensAt: z.string().regex(/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/).optional(),
     closesAt: z.string().regex(/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/).optional(),
+    coverImageUrl: changedImage,
     isOpen: z.boolean().optional(),
   }),
 });
@@ -79,7 +84,7 @@ export const createProductSchema = z.object({
     categoryId: cuidSchema.optional(),
     name: z.string().min(1, 'Name is required').max(100),
     description: z.string().max(1000).optional(),
-    imageUrl: z.string().url().optional(),
+    imageUrl: imageLink.optional(),
     price: z.number().positive('Price must be positive'),
     originalPrice: z.number().positive().optional(),
     isVegetarian: z.boolean().default(false),
@@ -98,7 +103,7 @@ export const updateProductSchema = z.object({
     categoryId: cuidSchema.optional().nullable(),
     name: z.string().min(1).max(100).optional(),
     description: z.string().max(1000).optional(),
-    imageUrl: z.string().url().optional(),
+    imageUrl: changedImage,
     price: z.number().positive().optional(),
     originalPrice: z.number().positive().optional().nullable(),
     isVegetarian: z.boolean().optional(),

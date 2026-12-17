@@ -237,6 +237,7 @@ function App() {
         </div>
         {loading ? <Skeleton kind="card" count={6} />
           : homeError ? <Empty icon="alert" title="Could not load stores" text={homeError}><button className="primary" onClick={() => loadMerchants(searched)}>Try again</button></Empty>
+          : !shown.length && !searched && kind === 'All' ? <Empty title="No stores yet" text="Stores are joining soon. Please check back." />
           : !shown.length ? <Empty title="Nothing matches yet" text={searched ? 'Try another name, or clear the search.' : 'No stores in this group yet.'}><button className="secondary" onClick={() => { setSearch(''); setKind('All'); loadMerchants() }}>Show all stores</button></Empty>
           : <div className="merchant-grid">{shown.map((item, i) => <MerchantCard key={item.id} index={i} merchant={item} onClick={() => openMerchant(item)} />)}</div>}
       </main>}

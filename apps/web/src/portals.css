@@ -146,3 +146,7 @@
   .ops-products { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ops-add { max-width: 32rem; }
 }
+
+.ops-photo { align-items: end; }
+.ops-photo label { flex: 1; min-width: 0; }
+.ops-thumb { width: 48px; height: 48px; flex: none; border-radius: var(--radius, 10px); overflow: hidden; }

@@ -1,12 +1,13 @@
 import { useCallback, useRef, useState } from 'react'
+import { Thumb } from './Customer'
 import './portals.css'
 import { api, send, money, label } from './api'
 import { usePolling } from './hooks'
 import { useBrand } from './theme'
 
-type Store = { id: string; name: string; isOpen: boolean; isActive: boolean }
+type Store = { coverImageUrl?: string | null; id: string; name: string; isOpen: boolean; isActive: boolean }
 type Order = { id: string; orderNumber: string; status: string; deliveryType: string; total: number; createdAt?: string; notes?: string; customer: { firstName: string }; items: { id: string; name: string; quantity: number }[] }
-type Product = { id: string; name: string; price: number; isAvailable: boolean; isVegetarian?: boolean; stockQuantity: number | null }
+type Product = { imageUrl?: string | null; id: string; name: string; price: number; isAvailable: boolean; isVegetarian?: boolean; stockQuantity: number | null }
 
 const NEXT: Record<string, [string, string]> = { PENDING: ['CONFIRMED', 'Accept order'], CONFIRMED: ['PREPARING', 'Start preparing'], PREPARING: ['READY_FOR_PICKUP', 'Mark ready'] }
 
@@ -83,9 +84,14 @@ export default function Partner() {
     event.preventDefault()
     const form = event.currentTarget, f = Object.fromEntries(new FormData(form)) as Record<string, string>
     run('add', async () => {
-      await send('POST', '/merchant/me/products', { name: f.name, price: Number(f.price), isVegetarian: f.veg === 'on', stockQuantity: f.stock ? Number(f.stock) : undefined })
+      await send('POST', '/merchant/me/products', { name: f.name, price: Number(f.price), isVegetarian: f.veg === 'on', imageUrl: f.photo.trim() || undefined, stockQuantity: f.stock ? Number(f.stock) : undefined })
       form.reset()
     })
+  }
+  const savePhoto = (event: React.FormEvent<HTMLFormElement>, key: string, path: string, field: string) => {
+    event.preventDefault()
+    const link = String(new FormData(event.currentTarget).get('photo') ?? '').trim()
+    run(key, () => send('PATCH', path, { [field]: link }))
   }
   const saveStock = (event: React.FormEvent<HTMLFormElement>, product: Product) => {
     event.preventDefault()
@@ -218,10 +224,16 @@ export default function Partner() {
               <label>Price (₹)<input name="price" type="number" inputMode="decimal" min="1" step="any" required /></label>
               <label>Stock<input name="stock" type="number" inputMode="numeric" min="0" placeholder="Unlimited" /></label>
             </div>
+            <label>Photo link (optional)<input name="photo" type="url" pattern="https://.*" placeholder="https://…" /></label>
             <label className="ops-check"><input name="veg" type="checkbox" /> Vegetarian</label>
             <button className="ops-primary" type="submit" disabled={busy === 'add'}>{busy === 'add' ? 'Adding…' : 'Add item'}</button>
           </form>
         </details>
+        <form className="ops-card ops-stock ops-photo" onSubmit={e => savePhoto(e, 'cover', '/merchant/me', 'coverImageUrl')}>
+          <Thumb className="ops-thumb" src={store.coverImageUrl} name={store.name} />
+          <label>Store photo link<input key={store.coverImageUrl ?? ''} name="photo" type="url" pattern="https://.*" placeholder="https://…" defaultValue={store.coverImageUrl ?? ''} /></label>
+          <button className="ops-secondary" type="submit" disabled={busy === 'cover'}>Save</button>
+        </form>
         {!products.length && <p className="ops-empty">Your menu is empty. Add your first item above.</p>}
         <div className="ops-products">{products.map(p => <article className={`ops-card${p.isAvailable ? '' : ' ops-off'}`} key={p.id}>
           <header className="ops-row"><h3>{p.name}</h3><b>{money(p.price)}</b></header>
@@ -232,6 +244,11 @@ export default function Partner() {
           <button className="ops-switch" role="switch" aria-checked={p.isAvailable} aria-label={`${p.name} available`} disabled={busy === p.id} onClick={() => run(p.id, () => send('PATCH', `/merchant/me/products/${p.id}/toggle-availability`, { isAvailable: !p.isAvailable }))}>
             <span className="ops-knob" aria-hidden="true" /><span>{p.isAvailable ? 'Available' : 'Unavailable'}</span>
           </button>
+          <form className="ops-stock ops-photo" onSubmit={e => savePhoto(e, p.id, `/merchant/me/products/${p.id}`, 'imageUrl')}>
+            <Thumb className="ops-thumb" src={p.imageUrl} name={p.name} />
+            <label>Photo link<input key={p.imageUrl ?? ''} name="photo" type="url" pattern="https://.*" placeholder="https://…" defaultValue={p.imageUrl ?? ''} aria-label={`Photo link for ${p.name}`} /></label>
+            <button className="ops-secondary" type="submit" disabled={busy === p.id}>Save</button>
+          </form>
           <form className="ops-stock" onSubmit={e => saveStock(e, p)}>
             <label>Stock<input key={p.stockQuantity ?? 'none'} name="stock" type="number" inputMode="numeric" min="0" step="1" placeholder="Unlimited" defaultValue={p.stockQuantity ?? ''} aria-label={`Stock for ${p.name}, empty for unlimited`} /></label>
             <button className="ops-secondary" type="submit" disabled={busy === p.id}>Save</button>

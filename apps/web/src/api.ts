@@ -19,6 +19,8 @@ function refresh() {
     const auth = session.get()
     if (!auth?.refreshToken) return false
     const response = await fetch(`${API}/auth/refresh`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refreshToken: auth.refreshToken }) })
+    // The sign-in can no longer be renewed: sign out instead of leaving a broken screen.
+    if (response.status === 401) { session.clear(); window.location.reload() }
     if (!response.ok) return false
     session.set({ ...auth, ...(await response.json()) })
     return true
