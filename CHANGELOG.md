@@ -1,8 +1,10 @@
 # Changelog
 
 ## Unreleased
+
+## 2026-12-17 (fourteenth release, live)
 - Home shows the sliding pictures again, in sea colours. The large seaside picture, its "Explore" tab and side
-  links are removed (not live).
+  links are removed.
 
 ## 2026-12-17 (thirteenth release, live)
 - App icons, browser tab icons and the Play Store banner recoloured to the sea palette.
