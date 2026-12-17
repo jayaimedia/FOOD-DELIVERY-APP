@@ -2,6 +2,8 @@ import { useCallback, useState } from 'react'
 import { api, send, session, money, label, errorText, type Auth } from './api'
 import Appearance from './Appearance'
 import Posters from './Posters'
+import Bell from './Bell'
+import Payouts from './Payouts'
 import { usePolling, useHistoryTab } from './hooks'
 import { useBrand } from './theme'
 
@@ -10,12 +12,12 @@ type Overview = { users: number; stores: number; pendingStores: number; orders: 
 type Store = { id: string; name: string; address: string; phone: string; isActive: boolean; _count: { products: number; orders: number } }
 type Person = { id: string; email: string; phone: string | null; firstName: string; lastName: string; role: string; status: string; driverProfile: { vehicleNumber: string } | null }
 type Order = { id: string; orderNumber: string; status: string; total: number; merchant: { name: string }; customer: { firstName: string } }
-const TABS = ['Overview', 'Stores', 'Users', 'Orders', 'Messages', 'Posters', 'Appearance'] as const
+const TABS = ['Overview', 'Stores', 'Users', 'Orders', 'Payouts', 'Messages', 'Posters', 'Appearance'] as const
 type Tab = typeof TABS[number]
 const ICONS: Record<Tab, string> = {
   Overview: 'M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z', Stores: 'M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6',
   Users: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M22 21c0-3-2-5-4-6', Orders: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
-  Messages: 'M4 5h16v12H9l-5 4z', Posters: 'M5 3h14v18H5zM5 16l4-4 3 3 3-4 4 5M9 8v.5', Appearance: 'M12 3a9 9 0 100 18c2 0 2-2 1-3s0-3 2-3h3c2 0 3-1 3-3 0-5-4-9-9-9zM7 11v.5M10 7v.5M15 7v.5',
+  Payouts: 'M6 4h12M6 9h12M9 4c6 0 6 10 0 10H6l8 7', Messages: 'M4 5h16v12H9l-5 4z', Posters: 'M5 3h14v18H5zM5 16l4-4 3 3 3-4 4 5M9 8v.5', Appearance: 'M12 3a9 9 0 100 18c2 0 2-2 1-3s0-3 2-3h3c2 0 3-1 3-3 0-5-4-9-9-9zM7 11v.5M10 7v.5M15 7v.5',
 }
 const Glyph = ({ d }: { d: string }) => <svg className="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>
 
@@ -96,7 +98,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
     act(() => send('POST', '/admin/riders', { userId, ...vehicle }))
   }
 
-  const loading = { Overview: !overview, Stores: !stores, Users: !users, Orders: !orders, Messages: !messages, Posters: false, Appearance: false }[tab]
+  const loading = { Overview: !overview, Stores: !stores, Users: !users, Orders: !orders, Messages: !messages, Posters: false, Payouts: false, Appearance: false }[tab]
 
   const match = (...values: (string | null | undefined)[]) => values.join(' ').toLowerCase().includes(query.trim().toLowerCase())
   const shownStores = stores?.filter(s => match(s.name, s.address, s.phone))
@@ -108,6 +110,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
     <header className="topbar">
       <button type="button" className="burger" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><Glyph d="M4 7h16M4 12h16M4 17h10" /></button>
       <Brandmark />
+      <Bell />
       <button onClick={onSignOut}>Sign out</button>
     </header>
     {menuOpen && <div className="scrim" onClick={() => setMenuOpen(false)} />}
@@ -162,6 +165,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
         <p>{msg.message}</p>
       </article>))}
 
+      {tab === 'Payouts' && <Payouts />}
       {tab === 'Posters' && <Posters />}
       {tab === 'Appearance' && <Appearance />}
     </main>

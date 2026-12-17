@@ -4,7 +4,8 @@ import { expect, inject } from 'vitest';
 export const PASSWORD = 'SmokeTest123!';
 export const AT = { latitude: 15.9046, longitude: 80.4675 };
 
-let ip = 0;
+// Each test file starts somewhere else, so files do not share one address and use up its sign-up limit.
+let ip = Math.floor(Math.random() * 1_000_000);
 const nextIp = () => { ip += 1; return `10.${(ip >> 16) & 255}.${(ip >> 8) & 255}.${ip & 255}`; };
 
 export async function call(method, path, token, body, headers = {}) {

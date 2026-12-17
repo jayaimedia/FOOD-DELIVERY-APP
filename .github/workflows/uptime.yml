@@ -1,0 +1,18 @@
+# Checks that the live site answers. GitHub emails the repository owner when a run fails.
+# Scheduled runs can be a few minutes late, and GitHub pauses them after 60 days without a commit.
+name: Site check
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Website, admin and server answer
+        run: |
+          for url in https://oorilo.in/ https://admin.oorilo.in/ https://oorilo.in/api/v1/config; do
+            curl -fsS --retry 2 --retry-delay 20 --retry-all-errors --max-time 30 -o /dev/null "$url" || { echo "DOWN: $url"; exit 1; }
+          done

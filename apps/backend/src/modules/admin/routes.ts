@@ -21,6 +21,44 @@ const adminRoutes: FastifyPluginAsync = async (fastify: any) => {
     return { users, stores, pendingStores, orders, deliveredValue: delivered._sum.total ?? 0 };
   });
 
+  // Money from delivered orders between two Indian calendar days (both included).
+  const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(d => !Number.isNaN(Date.parse(d)));
+  fastify.get('/payouts', { ...guard, schema: z.object({ query: z.object({ from: day, to: day }) }) as any }, async (request: any) => {
+    const start = new Date(`${request.query.from}T00:00:00+05:30`);
+    const end = new Date(new Date(`${request.query.to}T00:00:00+05:30`).getTime() + 24 * 60 * 60 * 1000);
+    const range = { gte: start, lt: end };
+    const orders = await fastify.prisma.order.findMany({
+      where: { status: 'DELIVERED', OR: [{ actualDeliveryTime: range }, { actualDeliveryTime: null, createdAt: range }] },
+      select: {
+        subtotal: true, deliveryFee: true, platformFee: true, tax: true, total: true, deliveryType: true, paymentMethod: true,
+        merchant: { select: { id: true, name: true, commissionRate: true } },
+        driver: { select: { id: true, firstName: true, lastName: true } },
+      },
+    });
+    const empty = () => ({ orders: 0, food: 0, deliveryFees: 0, platformFees: 0, tax: 0, total: 0, cash: 0, commission: 0, due: 0 });
+    const stores = new Map<string, any>(), riders = new Map<string, any>();
+    const totals = empty();
+    const add = (row: any, o: any, cash: boolean) => {
+      row.orders += 1; row.food += o.subtotal; row.deliveryFees += o.deliveryFee; row.platformFees += o.platformFee;
+      row.tax += o.tax; row.total += o.total; if (cash) row.cash += o.total;
+      // At the store's rate as it is now; food sales less commission is the store's share.
+      const commission = Math.round(o.subtotal * o.merchant.commissionRate * 100) / 100;
+      row.commission += commission; row.due += o.subtotal - commission;
+    };
+    const rowFor = (map: Map<string, any>, id: string, name: string) => map.get(id) ?? map.set(id, { id, name, ...empty() }).get(id);
+    for (const o of orders) {
+      const cash = o.paymentMethod === 'CASH';
+      const pickup = o.deliveryType === 'PICKUP';
+      add(totals, o, cash);
+      // A store holds cash only for orders the customer collected; riders hold the rest.
+      add(rowFor(stores, o.merchant.id, o.merchant.name), o, cash && pickup);
+      if (o.driver && !pickup) add(rowFor(riders, o.driver.id, `${o.driver.firstName} ${o.driver.lastName}`), o, cash);
+    }
+    const tidy = (row: any) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v * 100) / 100 : v]));
+    const list = (map: Map<string, any>) => [...map.values()].map(tidy).sort((a: any, b: any) => b.total - a.total);
+    return { totals: tidy(totals), stores: list(stores), riders: list(riders) };
+  });
+
   fastify.get('/users', guard, async () =>
     fastify.prisma.user.findMany({ select: userSelect, orderBy: { createdAt: 'desc' }, take: 200 }));
 

@@ -314,6 +314,7 @@ async function main() {
   await fastify.register(import('./modules/config/routes.js'), { prefix: '/api/v1' });
   await fastify.register(import('./modules/uploads/routes.js'), { prefix: '/api/v1' });
   await fastify.register(import('./modules/enquiries/routes.js'), { prefix: '/api/v1' });
+  await fastify.register(import('./modules/push/routes.js'), { prefix: '/api/v1' });
 
   // Health check endpoint
   fastify.get('/health', async () => {

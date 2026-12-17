@@ -5,6 +5,7 @@ import { randomBytes } from 'crypto';
 import { calculateDistance } from '../../utils/geo.js';
 import { fail } from '../../utils/httpError.js';
 import { claimJob } from './claim.js';
+import { orderChanged } from '../push/notify.js';
 
 type OrderStatus = 'PENDING' | 'CONFIRMED' | 'PREPARING' | 'READY_FOR_PICKUP' | 'DRIVER_ASSIGNED' | 'PICKED_UP' | 'IN_TRANSIT' | 'DELIVERED' | 'CANCELLED' | 'REFUNDED';
 type PaymentStatus = 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'REFUNDED' | 'PARTIALLY_REFUNDED';
@@ -168,8 +169,7 @@ export class OrderService {
       return order;
     });
 
-    // Notify merchant (via WebSocket - will be implemented)
-    // this.fastify.io?.to(`merchant:${merchantId}`).emit('order:new', order);
+    orderChanged(this.fastify, order.id);
 
     return order;
   }
@@ -373,8 +373,7 @@ export class OrderService {
       throw error;
     });
 
-    // Notify via WebSocket
-    // this.fastify.io?.to(`order:${orderId}`).emit('order:status:changed', { orderId, status: data.status });
+    orderChanged(this.fastify, orderId);
 
     return updatedOrder;
   }

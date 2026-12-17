@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+- Order notifications (not live): bell with a list and ring tone for customer, partner, rider and admin; optional
+  alerts when the app is closed (Web Push, new `web-push` library, keys and notices in `push.json` beside the database).
+- Payouts report also shows commission at each store's saved rate and the store share (not live).
+- Site check every 15 minutes (`.github/workflows/uptime.yml`, starts once pushed) and
+  `infrastructure/pull-backup.ps1` to copy the newest backup to a computer.
+- Demo site setup (`demo.oorilo.in`, sample data, separate from the live database). On the server but not started: needs the DNS record and password.
+- Admin "Payouts": delivered orders by store and rider for a date range, who holds the cash, spreadsheet download (not live).
 
 ## 2026-12-17 (third release, live)
 - Poster maker in admin (coming soon, we are live, delivery partners, stores): three sizes, own photo, PNG download.

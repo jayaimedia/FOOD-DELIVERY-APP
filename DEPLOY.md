@@ -57,3 +57,19 @@ The copies are on the same server, so also download one now and then:
 
 To restore, stop the API, copy the chosen file over `/data/oorilo.db` in the `api` container, remove any
 `/data/oorilo.db-wal` and `-shm` files, then start the API again. Take a fresh backup first.
+
+## Demo site (demo.<domain>)
+Sample data only, in its own container with no volume; the live database is not used.
+1. Add a DNS A record `demo` pointing to the server.
+2. On the server: `/opt/oorilo/infrastructure/demo-up.sh` (asks for the demo password the first time).
+
+Run it again to reset the data or after `git pull`. `demo-up.sh password` changes the password. Stop it with
+`docker compose -f infrastructure/docker-compose.demo.yml down`.
+
+Sign-ins (all use the demo password): `customer@`, `merchant@`, `grocery@`, `driver@`, `admin@quickcart.local`,
+and `customer2@`, `store1@`, `rider2@`, `admin2@demo.local`. Customer and partner and rider use `demo.<domain>`,
+the admin uses `demo.<domain>/admin/`.
+
+## Copy of the backup on your computer
+From the project folder: `.\infrastructure\pull-backup.ps1 -Server root@SERVER_IP` (saves to `OORILO-backups` in your
+user folder). The files hold customers' details; keep them private.

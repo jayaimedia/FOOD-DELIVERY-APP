@@ -7,6 +7,8 @@ import { LazyMotion, MotionConfig, AnimatePresence, domAnimation, m } from 'moti
 import { pages, LoadMore } from './paging'
 import { Info, Footer, infoFromHash } from './Info'
 import { Cuisines, DishSheet, Profile } from './Shop'
+import Bell from './Bell'
+import { stopAlerts } from './Notify'
 import { Slider, SideMenu, Rail } from './Premium'
 import { Logo } from './Logo'
 import { Photos } from './Photos'
@@ -156,6 +158,7 @@ function App() {
   const openProfile = () => { if (auth) go('profile'); else openAuth() }
   const goHome = () => { go('home'); loadMerchants(); setSearch('') }
   const signOut = () => {
+    void stopAlerts().catch(() => {})
     session.clear()
     setAuth(null); setCart({ items: [] })
     go('home', true); say('You have been signed out')
@@ -232,7 +235,7 @@ function App() {
     <Footer />
   </div>
   if (auth && role !== 'CUSTOMER') return <div className="app">
-    <header className="topbar"><span className="brand">{brandMark}<span className="role-tag">{role === 'MERCHANT' ? 'Partner' : role === 'DRIVER' ? 'Rider' : 'Admin'}</span></span><div className="top-actions"><button className="ghost" onClick={signOut}>Sign out</button></div></header>
+    <header className="topbar"><span className="brand">{brandMark}<span className="role-tag">{role === 'MERCHANT' ? 'Partner' : role === 'DRIVER' ? 'Rider' : 'Admin'}</span></span><div className="top-actions"><Bell /><button className="ghost" onClick={signOut}>Sign out</button></div></header>
     {auth.user.status === 'PENDING_VERIFICATION'
       ? <main className="page narrow"><h2>Verify your account to continue</h2><button className="primary" onClick={() => setVerifyOpen(true)}>Enter code</button></main>
       : role === 'MERCHANT' ? <Partner /> : role === 'DRIVER' ? <Rider /> : <main className="page narrow"><h2>Use the admin app to manage the platform.</h2></main>}
@@ -261,6 +264,7 @@ function App() {
       <button type="button" className="menu-button" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Icon name="menu" /></button>
       <button className="brand" onClick={goHome} aria-label={`${brand.appName} home`}>{brandMark}</button>
       <button type="button" className="location" onClick={() => setPlaceOpen(true)} aria-label={`Delivering to ${place?.name || brand.city}. Change location`}><Icon name="pin" /><span><small>Delivering to</small>{place?.name || brand.city}</span></button>
+      {auth && <Bell />}
       <nav className="top-actions" aria-label="Account">
         {auth && <button className="ghost" onClick={openOrders}>My orders</button>}
         <button className="ghost" onClick={openProfile}>{auth ? 'Profile' : 'Sign in'}</button>

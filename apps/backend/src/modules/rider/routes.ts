@@ -1,6 +1,7 @@
 import { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 import { ACTIVE_DELIVERY as ACTIVE, claimJob } from '../order/claim.js';
+import { orderChanged } from '../push/notify.js';
 
 const include = {
   items: { select: { name: true, quantity: true } },
@@ -51,6 +52,7 @@ const riderRoutes: FastifyPluginAsync = async (fastify: any) => {
   fastify.post('/jobs/:id/accept', guard, async (request: any, reply: any) => {
     if (!(await profileOf(request.user.id))?.isOnline) return refuse(reply, 'Go online to accept jobs');
     await claimJob(fastify.prisma, request.params.id, request.user.id, request.user.id);
+    orderChanged(fastify, request.params.id);
     return { accepted: true };
   });
 };
