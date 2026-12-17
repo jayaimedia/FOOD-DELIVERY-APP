@@ -301,3 +301,26 @@ footer.site-footer span:first-child { color: inherit; font-weight: 400; }
 
 /* the dish pictures come after the menu, so the menu is on the first screen */
 .has-nav .product-grid + * + .carousel, .has-nav .product-grid + .carousel { margin-top: var(--space-6); }
+
+/* ---------- town boutique: checkout and payment ---------- */
+/* two-way switches (delivery or pickup, cash or UPI) have no sliding underline, so they are filled pills */
+.has-nav .segmented:not(.kinds) { gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); }
+.has-nav .segmented:not(.kinds) button { border-radius: var(--radius-pill); font-family: var(--font-body); font-size: var(--fs-small); }
+.has-nav .segmented:not(.kinds) button[aria-pressed="true"] { background: var(--accent); color: var(--brand-contrast); }
+.has-nav .split:has(.coupon) .panel { padding: var(--space-5); border-radius: var(--radius-lg); box-shadow: none; }
+.has-nav .split:has(.coupon) h3 { font-family: var(--font-display); font-size: var(--fs-section); margin-bottom: var(--space-3); }
+.has-nav .split:has(.coupon) .choice { min-height: 4rem; padding: var(--space-3) var(--space-4); border-radius: var(--radius); }
+.has-nav .split:has(.coupon) .choice:has(:checked) { box-shadow: inset 0 0 0 1px var(--accent); }
+.has-nav .split:has(.coupon) .line { font-variant-numeric: tabular-nums; }
+.has-nav .split:has(.coupon) .line.grand { margin: var(--space-3) 0; padding-top: var(--space-4); border-top: 1px solid var(--border); font-family: var(--font-display); font-size: var(--fs-section); }
+.has-nav .split:has(.coupon) .line.grand span:last-child { color: var(--accent-ink); }
+.has-nav .coupon input { min-height: var(--touch); padding: 0 var(--space-4); border: 1px dashed var(--border); border-radius: var(--radius-pill); background: none; letter-spacing: .08em; }
+.has-nav .split:has(.coupon) .checkout-form input, .has-nav .split:has(.coupon) .checkout-form textarea { border-color: var(--border); border-radius: var(--radius); background: var(--bg); }
+.has-nav .success-mark { background: var(--accent); }
+.has-nav .success h1 { font-size: var(--fs-page); }
+@media (max-width: 800px) {
+  /* "Place order" stays under the thumb, above the bottom bar */
+  .has-nav .split:has(.coupon) aside .checkout-form > .primary { position: fixed; left: var(--gutter); right: var(--gutter); bottom: calc(5.75rem + env(safe-area-inset-bottom)); z-index: 14; width: auto; min-height: 3.5rem; box-shadow: var(--shadow-lift); }
+  .has-nav .split:has(.coupon) aside .checkout-form > .primary:disabled { opacity: 1; background: var(--border); color: var(--muted); }
+  .has-nav .split:has(.coupon) { padding-bottom: 5rem; }
+}
