@@ -1,10 +1,12 @@
 # Changelog
 
 ## Unreleased
+
+## 2026-12-17 (ninth release, live)
 - Sign in with a phone number or email. "Continue with Google" for customers, off until a client ID is saved in
-  Admin > Appearance; it then asks for a phone number. Hidden in the Android app (not live).
+  Admin > Appearance; it then asks for a phone number. Hidden in the Android app.
 - New "quiet luxury" look (`DESIGN_SYSTEM.md`): obsidian surfaces, hairlines, champagne gold, Fraunces titles,
-  in all portals; layout restyled so far for shared navigation, cards, buttons, Home, and the store and menu screen (not live).
+  in all portals; layout restyled so far for shared navigation, cards, buttons, Home, and the store and menu screen.
 
 ## 2026-12-17 (eighth release, live)
 - Android app: rider location keeps being shared with the screen off, with a notification (needs a new app build;
