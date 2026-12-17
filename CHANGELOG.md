@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- My orders and order tracking restyled: order cards with a status pill, a clearer timeline and a larger map
+  (not live).
 
 ## 2026-12-17 (eleventh release, live)
 - Checkout restyled, with "Place order" always in reach on phones. Fixes the delivery/pickup switch, where the

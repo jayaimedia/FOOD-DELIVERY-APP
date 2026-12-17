@@ -324,3 +324,30 @@ footer.site-footer span:first-child { color: inherit; font-weight: 400; }
   .has-nav .split:has(.coupon) aside .checkout-form > .primary:disabled { opacity: 1; background: var(--border); color: var(--muted); }
   .has-nav .split:has(.coupon) { padding-bottom: 5rem; }
 }
+
+/* ---------- town boutique: my orders and tracking ---------- */
+.has-nav .ticket { padding: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: none; }
+.has-nav .ticket header { align-items: center; gap: var(--space-3); }
+.has-nav .ticket header b { font-family: var(--font-display); font-size: var(--fs-section); line-height: var(--leading-tight); }
+.has-nav .ticket .status { flex: none; padding: .3rem .75rem; border-radius: var(--radius-pill); background: var(--tint); }
+.has-nav .ticket p { color: var(--muted); font-size: var(--fs-small); }
+.has-nav .ticket .row { flex-wrap: wrap; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.has-nav .ticket .row .chip { min-height: var(--touch); padding: 0 var(--space-5); }
+
+/* tracking pages are the only ones with a timeline or an order eyebrow */
+.has-nav .page.slim .eyebrow + h1 { font-family: var(--font-display); font-size: var(--fs-page); }
+.has-nav .progress { height: 6px; border-radius: var(--radius-pill); overflow: hidden; }
+.has-nav .track { padding: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.has-nav .track li { min-height: 3.5rem; }
+.has-nav .track .now b { font-family: var(--font-display); font-size: var(--fs-section); }
+.has-nav .track .done::after { background: var(--accent); }
+.has-nav .track .done .dot { border-color: var(--accent); background: var(--accent); color: var(--brand-contrast); }
+.has-nav .live-map { height: clamp(16rem, 40vh, 22rem); border-radius: var(--radius-lg); }
+.has-nav .track ~ .panel { padding: var(--space-5); border-radius: var(--radius-lg); box-shadow: none; }
+.has-nav .track ~ .panel .line { font-variant-numeric: tabular-nums; }
+.has-nav .track ~ .panel .line.grand { font-family: var(--font-display); font-size: var(--fs-section); }
+.has-nav .track .now .dot .icon { display: none; }
+.has-nav .ticket .row > span:last-child { display: flex; gap: var(--space-2); margin-left: auto; }
+/* the question on its own line, so all five stars stay together */
+.has-nav .ticket .rate { flex-wrap: wrap; gap: var(--space-1); }
+.has-nav .ticket .rate > span { flex-basis: 100%; }

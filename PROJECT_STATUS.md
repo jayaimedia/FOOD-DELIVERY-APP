@@ -77,7 +77,8 @@ Screen-off rider tracking is in the Android test app (web side live); not yet tr
 Heavy traffic still needs a paid map provider (`apps/web/src/maps.ts`) and, with approval, a move to PostgreSQL.
 
 Restyle to `DESIGN_SYSTEM.md` (sea palette, live): tokens, shared pieces, Home, and Store and menu done (live). Cart done (live). Checkout done (live).
-Next: order tracking, after the owner checks checkout. App icons, install manifest icons and Play Store pictures are still blue. Home banners are still to become small pills.
+My orders and tracking done (not committed).
+Next: sign-in and location. App icons, install manifest icons and Play Store pictures are still blue. Home banners are still to become small pills.
 
 Sign-in: phone or email with password, and Google for customers (live, button off until a client ID is saved). Google needs the owner's
 OAuth client ID; SMS and email codes need provider accounts.
