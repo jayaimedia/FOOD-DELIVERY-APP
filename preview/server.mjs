@@ -54,7 +54,8 @@ createServer((req, res) => {
     try { asked = decodeURIComponent(req.url); } catch { res.writeHead(400); return res.end(); }
     if (/(forgot|reset)-password/i.test(asked)) { res.writeHead(404); return res.end(); }
     // Rate limits key on this header, so a visitor must not be able to choose it.
-    req.headers['x-forwarded-for'] = req.headers['cf-connecting-ip'] || req.socket.remoteAddress;
+    // Behind our own proxy (BEHIND_PROXY) the header already holds the visitor's address.
+    if (process.env.BEHIND_PROXY !== '1') req.headers['x-forwarded-for'] = req.headers['cf-connecting-ip'] || req.socket.remoteAddress;
     const proxy = request({ host: '127.0.0.1', port: API_PORT, path: req.url, method: req.method, headers: req.headers }, up => {
       res.writeHead(up.statusCode, up.headers);
       up.pipe(res);

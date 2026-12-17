@@ -1,0 +1,18 @@
+# Demo site beside production. Start it with infrastructure/demo-up.sh.
+name: oorilo-demo
+services:
+  demo:
+    build: { context: .., dockerfile: infrastructure/demo.Dockerfile }
+    restart: unless-stopped
+    env_file: /root/oorilo-demo.env
+    environment:
+      DEMO: "1"
+      BEHIND_PROXY: "1"
+      PORT: "8080"
+      RATE_LIMIT_MAX: "1000"
+    mem_limit: 768m
+    networks: [live]
+networks:
+  live:
+    external: true
+    name: oorilo_default

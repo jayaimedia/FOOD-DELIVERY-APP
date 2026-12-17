@@ -31,6 +31,8 @@ export async function addDemoData(prisma, passwordHash, hoursAlwaysOpen = true) 
     data: { userId, street: `${10 + i} Main Road`, city: town[0], state: 'Andhra Pradesh', postalCode: town[3], ...near(town) },
   });
 
+  await person('admin2@demo.local', 'Demo', 'Admin', 'ADMIN');
+
   const customers = [];
   const first = await prisma.user.findUnique({ where: { email: 'customer@quickcart.local' }, include: { addresses: true } });
   for (let i = 0; i < 20; i++) {

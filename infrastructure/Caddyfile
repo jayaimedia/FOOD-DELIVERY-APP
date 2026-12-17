@@ -26,6 +26,12 @@ admin.{$DOMAIN} {
 	import site
 }
 
+# Demo site with sample data (docker-compose.demo.yml); it answers only while that is running.
+demo.{$DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy demo:8080
+}
+
 www.{$DOMAIN} {
 	redir https://{$DOMAIN}{uri} permanent
 }
