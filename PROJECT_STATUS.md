@@ -38,7 +38,7 @@ veg-only filter, order again, automatic opening hours, theme settings in admin.
 | Store opening hours | Automatic from the daily opening and closing times (India time); the switch closes early. Per-weekday hours are not editable |
 | Backups | Kept on the same server only |
 | Rider-race test | Failed once, passed in four reruns; watch for it |
-| Play Store and App Store apps | Not started |
+| Play Store and App Store apps | Not in the stores. An Android test app (`apps/android-app`, built by GitHub Actions) opens the live site; not yet tried on a phone. No iPhone app |
 
 ## Run locally
 `npm run dev` in `apps/backend`, `apps/web` and `apps/admin`. Tests: `npm test` in `apps/backend`.
