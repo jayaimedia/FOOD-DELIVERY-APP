@@ -270,3 +270,4 @@ button.location { background: none; border: 0; padding: 0; font: inherit; color:
 .thumb { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .thumb > span { place-self: center; }
 .thumb img { min-width: 0; min-height: 0; }
+.load-more { display: flex; justify-content: center; margin: 1rem 0; }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode, lazy, Suspens
 import type { Pin } from './LiveMap'
 import { api, send, money, label, errorText } from './api'
 import { usePolling } from './hooks'
+import { pages, LoadMore } from './paging'
 
 type Address = { id: string; street: string; city: string; postalCode: string }
 type OrderLine = { id: string; productId?: string; name: string; quantity: number; price?: number }
@@ -299,7 +300,12 @@ export function MyOrders({ onBack, onTrack, onReordered }: { onBack: () => void;
       else onReordered(missed)
     } catch (e) { setProblem(errorText(e)) } finally { setAdding(false) }
   }
-  const load = useCallback(async () => setOrders((await api<{ data: Order[] }>('/orders?limit=50')).data), [])
+  const [count, setCount] = useState(1)
+  const [more, setMore] = useState(false)
+  const load = useCallback(async () => {
+    const result = await pages<Order>('/orders', count)
+    setOrders(result.data); setMore(result.more)
+  }, [count])
   const { error, act } = usePolling(load)
   return <main className="page narrow">
     <button className="back" onClick={onBack}><Icon name="back" />Keep browsing</button>
@@ -322,5 +328,6 @@ export function MyOrders({ onBack, onTrack, onReordered }: { onBack: () => void;
             <button className={FINISHED.includes(o.status) ? 'chip' : 'chip on'} onClick={() => onTrack(o.id)}>{FINISHED.includes(o.status) ? 'Details' : 'Track'}</button>
           </span></div>
       </article>)}
+    <LoadMore show={more} onClick={() => setCount(count + 1)} />
   </main>
 }

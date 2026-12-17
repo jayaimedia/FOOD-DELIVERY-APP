@@ -54,12 +54,19 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
   const [stores, setStores] = useState<Store[]>()
   const [users, setUsers] = useState<Person[]>()
   const [orders, setOrders] = useState<Order[]>()
+  const [orderPages, setOrderPages] = useState(1)
+  const [moreOrders, setMoreOrders] = useState(false)
   const load = useCallback(async () => {
     if (tab === 'Overview') setOverview(await api('/admin/overview'))
     if (tab === 'Stores') setStores(await api('/admin/merchants'))
     if (tab === 'Users') setUsers(await api('/admin/users'))
-    if (tab === 'Orders') setOrders((await api<{ data: Order[] }>('/orders?limit=50')).data)
-  }, [tab])
+    if (tab === 'Orders') {
+      const results = await Promise.all(Array.from({ length: orderPages }, (_, i) =>
+        api<{ data: Order[]; pagination: { totalPages: number } }>(`/orders?limit=50&page=${i + 1}`)))
+      setOrders([...new Map(results.flatMap(r => r.data).map(o => [o.id, o])).values()])
+      setMoreOrders(orderPages < results[0].pagination.totalPages)
+    }
+  }, [tab, orderPages])
   const { error, act } = usePolling(load)
 
   const approveRider = (event: React.FormEvent<HTMLFormElement>, userId: string) => {
@@ -107,6 +114,8 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
         <div><b>#{o.orderNumber.slice(-6)} · {o.merchant.name}</b><small>{o.customer.firstName} · {money(o.total)} · {label(o.status)}</small></div>
         {!['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status) && <button className="danger" aria-label={`Cancel order ${o.orderNumber.slice(-6)}`} onClick={() => confirm('Cancel this order?') && act(() => send('PATCH', `/orders/${o.id}/status`, { status: 'CANCELLED', note: 'Cancelled by admin' }))}>Cancel</button>}
       </article>))}
+
+      {tab === 'Orders' && moreOrders && <button type="button" onClick={() => setOrderPages(orderPages + 1)}>Load more</button>}
 
       {tab === 'Appearance' && <Appearance />}
     </main>

@@ -4,6 +4,7 @@ import './App.css'
 import './ux.css'
 import { flushSync } from 'react-dom'
 import { LazyMotion, MotionConfig, AnimatePresence, domAnimation, m } from 'motion/react'
+import { pages, LoadMore } from './paging'
 import { HeroArt, Cuisines, DishSheet, Profile } from './Shop'
 import { api, session, money, errorText, type Auth } from './api'
 import { useBrand } from './theme'
@@ -44,6 +45,10 @@ function App() {
   const [selectedCategory, setSelectedCategory] = useState('')
   const [menuLoading, setMenuLoading] = useState(false)
   const [menuError, setMenuError] = useState('')
+  const [storePages, setStorePages] = useState(1)
+  const [moreStores, setMoreStores] = useState(false)
+  const [menuPages, setMenuPages] = useState(1)
+  const [moreMenu, setMoreMenu] = useState(false)
   const [cart, setCart] = useState<Cart>({ items: [] })
   const [pending, setPending] = useState('')
   const [conflict, setConflict] = useState<Product | null>(null)
@@ -86,10 +91,12 @@ function App() {
     return () => window.removeEventListener('popstate', back)
   }, [])
 
-  const loadMerchants = async (term = '', at = savedPlace.get()) => {
-    setLoading(true); setHomeError(''); setSearched(term)
-    try { const result = await api<{ data: Merchant[] }>(`/merchants?limit=50${at ? `&latitude=${at.latitude}&longitude=${at.longitude}&sortBy=distance&sortOrder=asc` : ''}${term ? `&search=${encodeURIComponent(term)}` : ''}`); setMerchants(result.data || []) }
-    catch (error) { setHomeError(errorText(error)) }
+  const loadMerchants = async (term = '', at = savedPlace.get(), count = 1) => {
+    setLoading(count === 1); setHomeError(''); setSearched(term); setStorePages(count)
+    try {
+      const result = await pages<Merchant>(`/merchants?${at ? `latitude=${at.latitude}&longitude=${at.longitude}&sortBy=distance&sortOrder=asc` : ''}${term ? `&search=${encodeURIComponent(term)}` : ''}`, count)
+      setMerchants(result.data); setMoreStores(result.more)
+    } catch (error) { if (count === 1) setHomeError(errorText(error)); else fail(error) }
     finally { setLoading(false) }
   }
   const pickPlace = (next: Place | null) => {
@@ -103,19 +110,19 @@ function App() {
     if (saved?.user.role === 'CUSTOMER' && saved.user.status !== 'PENDING_VERIFICATION') refreshCart().catch(() => {})
   }, [])
 
-  const loadMenu = async (merchantId: string, categoryId = '', withDetail = false) => {
+  const loadMenu = async (merchantId: string, categoryId = '', withDetail = false, count = 1) => {
     const request = ++menuRequest.current
-    setMenuLoading(true); setMenuError(''); setSelectedCategory(categoryId)
+    setMenuLoading(count === 1); setMenuError(''); setSelectedCategory(categoryId); setMenuPages(count)
     try {
-      const query = categoryId ? `&categoryId=${encodeURIComponent(categoryId)}` : ''
+      const query = categoryId ? `?categoryId=${encodeURIComponent(categoryId)}` : ''
       const [menu, detail] = await Promise.all([
-        api<{ data: Product[] }>(`/merchants/${merchantId}/products?limit=50${query}`),
+        pages<Product>(`/merchants/${merchantId}/products${query}`, count),
         withDetail ? api<Merchant>(`/merchants/${merchantId}`) : null,
       ])
       if (request !== menuRequest.current) return
-      setProducts(menu.data || [])
+      setProducts(menu.data); setMoreMenu(menu.more)
       if (detail) setMerchant(detail)
-    } catch (error) { if (request === menuRequest.current) { setProducts([]); setMenuError(errorText(error)) } }
+    } catch (error) { if (request !== menuRequest.current) return; if (count > 1) fail(error); else { setProducts([]); setMenuError(errorText(error)) } }
     finally { if (request === menuRequest.current) setMenuLoading(false) }
   }
   const openMerchant = (item: Merchant) => {
@@ -265,6 +272,7 @@ function App() {
           : !shown.length && !searched && kind === 'All' ? <Empty title="No stores yet" text="Stores are joining soon. Please check back." />
           : !shown.length ? <Empty title="Nothing matches yet" text={searched ? 'Try another name, or clear the search.' : 'No stores in this group yet.'}><button className="secondary" onClick={() => { setSearch(''); setKind('All'); setCuisine(''); loadMerchants() }}>Show all stores</button></Empty>
           : <div className="merchant-grid">{shown.map((item, i) => <MerchantCard key={item.id} index={i} merchant={item} onClick={() => openMerchant(item)} />)}</div>}
+        <LoadMore show={!loading && !homeError && moreStores} onClick={() => loadMerchants(searched, savedPlace.get(), storePages + 1)} />
       </main>}
 
       {screen === 'merchant' && merchant && <main className="page">
@@ -298,6 +306,7 @@ function App() {
               quantity={inCart?.quantity || 0} onAdd={() => addToCart(product)}
               onChange={quantity => inCart && updateQuantity(inCart, quantity)} onOpen={() => setDish(product)} />
           })}</div>}
+        <LoadMore show={!menuLoading && !menuError && moreMenu} onClick={() => loadMenu(merchant.id, selectedCategory, false, menuPages + 1)} />
       </main>}
 
       {screen === 'cart' && <CartView cart={cart} busy={pending} onBack={() => go('home')} onChange={updateQuantity} onClear={emptyCart} onCheckout={() => go('checkout')} />}

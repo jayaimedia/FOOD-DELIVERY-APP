@@ -42,6 +42,11 @@ GitHub Actions builds and tests every commit to `main`.
 **Android test app:** open **Actions > Android test app**, run it or pick the latest run, and download
 `oorilo-test-apk`. See [apps/android-app](apps/android-app/README.md).
 
+## Changing the project
+
+[CLAUDE.md](CLAUDE.md) holds the rules: every change is recorded in the changelog and status notes, nothing is
+deployed without the owner's approval, and no secrets go into this public repository.
+
 ## Production
 
 See [DEPLOY.md](DEPLOY.md) for server setup and backups. Current progress is in

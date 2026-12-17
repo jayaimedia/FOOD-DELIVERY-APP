@@ -44,5 +44,8 @@ veg-only filter, order again, automatic opening hours, theme settings in admin.
 | Rider-race test | Failed once, passed in four reruns; watch for it |
 | Play Store and App Store apps | Not in the stores. An Android test app (`apps/android-app`, built by GitHub Actions) opens the live site; not yet tried on a phone. No iPhone app |
 
+## Built but not live
+"Load more" on store, menu and order lists (committed, not deployed).
+
 ## Run locally
 `npm run dev` in `apps/backend`, `apps/web` and `apps/admin`. Tests: `npm test` in `apps/backend`.

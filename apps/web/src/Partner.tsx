@@ -1,3 +1,4 @@
+import { pages, LoadMore } from './paging'
 import { useCallback, useRef, useState } from 'react'
 import { PhotoField } from './PhotoField'
 import { uploadPhoto } from './photo'
@@ -54,19 +55,24 @@ export default function Partner() {
   const [busy, setBusy] = useState('')
   const [locationNote, setLocationNote] = useState('')
   const seen = useRef<Set<string> | null>(null)
+  const [orderPages, setOrderPages] = useState(1)
+  const [menuPages, setMenuPages] = useState(1)
+  const [more, setMore] = useState({ orders: false, menu: false })
+  const [menuTotal, setMenuTotal] = useState(0)
 
   const load = useCallback(async () => {
     let mine: Store
     try { mine = await api<Store>('/merchant/me') }
     catch (e) { if (e instanceof Error && e.message === 'Merchant profile not found') return setStore(null); throw e }
     setStore(mine)
-    const [list, menu] = await Promise.all([api<{ data: Order[] }>('/orders?limit=50'), api<{ data: Product[] }>('/merchant/me/products?limit=50')])
+    const [list, menu] = await Promise.all([pages<Order>('/orders', orderPages), pages<Product>('/merchant/me/products', menuPages)])
+    setMore({ orders: list.more, menu: menu.more }); setMenuTotal(menu.total)
     const pending = list.data.filter(o => o.status === 'PENDING').map(o => o.id)
     const added = seen.current ? pending.filter(id => !seen.current!.has(id)) : []
     if (added.length) { beep(); setFresh(current => [...current, ...added]) }
     seen.current = new Set(pending)
     setOrders(list.data); setProducts(menu.data)
-  }, [])
+  }, [orderPages, menuPages])
   const { error, act } = usePolling(load)
 
   /** One action at a time, so a double tap cannot send it twice. */
@@ -196,7 +202,7 @@ export default function Partner() {
 
   const tabs = (className: string) => <nav className={`ops-tabs ${className}`} aria-label="Partner sections">
     <button aria-current={tab === 'orders' ? 'page' : undefined} onClick={() => setTab('orders')}>Orders{inGroup('new').length > 0 && <span className="ops-count ops-hot">{inGroup('new').length}</span>}</button>
-    <button aria-current={tab === 'menu' ? 'page' : undefined} onClick={() => setTab('menu')}>Menu{products && <span className="ops-count">{products.length}</span>}</button>
+    <button aria-current={tab === 'menu' ? 'page' : undefined} onClick={() => setTab('menu')}>Menu{products && <span className="ops-count">{menuTotal}</span>}</button>
   </nav>
 
   return <main className="ops">
@@ -237,6 +243,7 @@ export default function Partner() {
             {list.length ? list.map(ticket) : <p className="ops-empty">{g.empty}</p>}
           </section>
         })}</div>
+        <LoadMore show={more.orders} className="ops-secondary" onClick={() => setOrderPages(orderPages + 1)} />
       </>)}
 
       {tab === 'menu' && (products === null ? <Skeleton /> : <div className="ops-menu">
@@ -273,6 +280,7 @@ export default function Partner() {
             <button className="ops-secondary" type="submit" disabled={busy === p.id}>Save</button>
           </form>
         </article>)}</div>
+        <LoadMore show={more.menu} className="ops-secondary" onClick={() => setMenuPages(menuPages + 1)} />
       </div>)}
     </div>
 
