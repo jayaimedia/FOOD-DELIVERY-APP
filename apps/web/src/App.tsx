@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LocationSheet, savedPlace, type Place } from './Location'
 import './App.css'
+import './ux.css'
+import { flushSync } from 'react-dom'
 import { api, session, money, errorText, type Auth } from './api'
 import { useBrand } from './theme'
 import { Checkout, MyOrders, TrackOrder, Sheet, Thumb, Empty, Skeleton, Icon } from './Customer'
@@ -68,7 +70,11 @@ function App() {
   // Views go into browser history so the phone's back button works.
   const go = useCallback((next: View, replace = false) => {
     window.history[replace ? 'replaceState' : 'pushState']({ view: next }, '')
-    setView(next); window.scrollTo(0, 0)
+    const show = () => { setView(next); window.scrollTo(0, 0) }
+    // Cross-fades between screens where the browser supports it.
+    const doc = document as Document & { startViewTransition?: (update: () => void) => unknown }
+    if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) doc.startViewTransition(() => flushSync(show))
+    else show()
   }, [])
   useEffect(() => {
     const back = (event: PopStateEvent) => setView(event.state?.view || 'home')

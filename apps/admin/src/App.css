@@ -78,3 +78,21 @@ input[type=color] { width: 3.5rem; padding: .25rem; flex: none; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes pulse { to { opacity: .45; } }
+
+/* ---------- polish ---------- */
+button { transition: transform var(--dur) cubic-bezier(0.34, 1.45, 0.5, 1), box-shadow var(--dur) var(--ease), background-color var(--dur); }
+button:hover:not(:disabled) { transform: translateY(-2px); }
+button.primary:hover:not(:disabled) { box-shadow: 0 10px 24px color-mix(in srgb, var(--brand) 34%, transparent); }
+input, select { transition: border-color var(--dur), box-shadow var(--dur); }
+input:focus, select:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent); }
+.card { transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.card:hover { box-shadow: 0 14px 34px color-mix(in srgb, var(--text) 13%, transparent); }
+.stats .card { position: relative; overflow: hidden; animation: rise calc(var(--dur) * 2) var(--ease) backwards; }
+.stats .card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 25%, transparent)); }
+.stats .card:hover { transform: translateY(-3px); }
+.stats .card:nth-child(2) { animation-delay: calc(60ms * var(--motion)); }
+.stats .card:nth-child(3) { animation-delay: calc(120ms * var(--motion)); }
+.stats .card:nth-child(4) { animation-delay: calc(180ms * var(--motion)); }
+.stats .card:nth-child(5) { animation-delay: calc(240ms * var(--motion)); }
+.login.card { animation: rise calc(var(--dur) * 2) var(--ease); box-shadow: 0 14px 34px color-mix(in srgb, var(--text) 13%, transparent); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

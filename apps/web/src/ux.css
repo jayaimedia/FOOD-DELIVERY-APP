@@ -1,0 +1,89 @@
+/* Polish layer. Colours, radius and timing still come from the theme, so the admin's
+   colour and animation settings apply. Everything stops when the device asks for reduced motion. */
+:root { --spring: cubic-bezier(0.34, 1.45, 0.5, 1); --slow: calc(450ms * var(--motion)); --glass: color-mix(in srgb, var(--surface) 78%, transparent); }
+
+/* glass bars */
+.topbar { background: var(--glass); backdrop-filter: blur(14px) saturate(1.5); }
+.has-nav .bottom-nav { background: var(--glass); backdrop-filter: blur(14px) saturate(1.5); }
+
+/* buttons: lift, glow and press */
+.primary, .secondary, .add, .chip, .category, .cart-button { transition: transform var(--dur) var(--spring), box-shadow var(--dur) var(--ease), background-color var(--dur), opacity var(--dur-fast); }
+.primary:hover:not(:disabled), .cart-bar:hover { box-shadow: 0 10px 24px color-mix(in srgb, var(--brand) 38%, transparent); }
+.primary:hover:not(:disabled), .secondary:hover:not(:disabled), .add:hover:not(:disabled), .cart-button:hover { transform: translateY(-2px); }
+.add:hover:not(:disabled) { background: var(--accent); color: var(--brand-contrast); }
+.ops-primary, .ops-secondary { transition: transform var(--dur) var(--spring), box-shadow var(--dur) var(--ease); }
+.ops-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 24px color-mix(in srgb, var(--brand) 34%, transparent); }
+.ops-primary:active:not(:disabled), .ops-secondary:active:not(:disabled), .area-result:active { transform: scale(.97); }
+.ops-knob::after { transition: transform var(--slow) var(--spring); }
+input, select, textarea { transition: border-color var(--dur), box-shadow var(--dur); }
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent); }
+
+/* home banner: drifting colour and a staggered entrance */
+.hero { position: relative; overflow: hidden; isolation: isolate; padding: clamp(1.25rem, 4vw, 2.75rem); }
+.hero::before, .hero::after { content: ''; position: absolute; z-index: -1; width: 18rem; aspect-ratio: 1; border-radius: 50%; filter: blur(48px); opacity: .45; animation: drift calc(14s * var(--motion)) ease-in-out infinite alternate; }
+.hero::before { right: -4rem; top: -6rem; background: var(--brand); }
+.hero::after { left: 35%; bottom: -11rem; background: color-mix(in srgb, var(--warning) 70%, var(--surface)); animation-delay: calc(-6s * var(--motion)); }
+.hero h1, .hero p, .hero .search { animation: ux-rise var(--slow) var(--ease) backwards; }
+.hero p { animation-delay: calc(90ms * var(--motion)); }
+.hero .search { animation-delay: calc(180ms * var(--motion)); box-shadow: var(--shadow-lift); }
+
+/* cards */
+.merchant-card, .product-card, .panel, .ticket { transition: transform var(--slow) var(--spring), box-shadow var(--slow) var(--ease), border-color var(--dur); }
+.merchant-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lift); border-color: color-mix(in srgb, var(--brand) 45%, var(--border)); }
+.product-card:hover, .ticket:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+.card-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, rgb(255 255 255 / .35) 50%, transparent 60%); transform: translateX(-120%); pointer-events: none; }
+.merchant-card:hover .card-media::after { transform: translateX(120%); transition: transform calc(800ms * var(--motion)) var(--ease); }
+.merchant-card:hover .card-image img { transform: scale(1.09); }
+.thumb:not(:has(img)) { background: radial-gradient(circle at 20% 20%, rgb(255 255 255 / .55), transparent 35%), radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--brand) 35%, transparent), transparent 45%), linear-gradient(135deg, var(--tint), color-mix(in srgb, var(--brand) 30%, var(--surface))); }
+.badge.open::before { content: ''; display: inline-block; width: .45rem; height: .45rem; margin-right: .35rem; border-radius: 50%; background: currentColor; animation: blink calc(1.6s * var(--motion)) ease-in-out infinite; }
+
+/* dialogs: spring in, fade and drop out */
+.sheet::backdrop { backdrop-filter: blur(6px); }
+.sheet[open] { animation: dialog-in var(--slow) var(--spring); }
+.sheet.closing { animation: dialog-out var(--dur) var(--ease) forwards; }
+.sheet.closing::backdrop { animation: fade-out var(--dur) var(--ease) forwards; }
+.sheet-body > :not(.sheet-close) { animation: ux-rise var(--slow) var(--ease) backwards; animation-delay: calc(70ms * var(--motion)); }
+.sheet-close { transition: transform var(--dur) var(--spring), background-color var(--dur); }
+.sheet-close:hover { background: var(--tint); transform: rotate(90deg); }
+@media (max-width: 800px) {
+  .sheet[open] { animation: sheet-up var(--slow) var(--spring); }
+  .sheet.closing { animation: sheet-down var(--dur) var(--ease) forwards; }
+  .sheet-body::before { content: ''; position: absolute; top: .6rem; left: 50%; width: 2.5rem; height: .25rem; margin-left: -1.25rem; border-radius: 1rem; background: var(--border); }
+}
+
+/* feedback */
+.toast { position: relative; overflow: hidden; }
+.toast::after { content: ''; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--brand); transform-origin: left; animation: drain calc(2500ms) linear forwards; }
+.success-mark { position: relative; }
+.success-mark::before, .success-mark::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--success); animation: ripple calc(1.4s * var(--motion)) var(--ease) 2; opacity: 0; }
+.success-mark::after { animation-delay: calc(.35s * var(--motion)); }
+.map-rider::after { content: ''; position: absolute; inset: -6px; border-radius: 999px; border: 2px solid var(--brand); animation: ripple calc(1.6s * var(--motion)) var(--ease) infinite; }
+
+/* partner and rider */
+.ops-card { transition: transform var(--slow) var(--spring), box-shadow var(--slow) var(--ease); }
+.ops-card:hover { box-shadow: var(--shadow-lift); }
+.ops-board .ops-card:hover, .ops-products .ops-card:hover { transform: translateY(-3px); }
+.ops-count { animation: ux-pop var(--slow) var(--spring); }
+
+/* menu items slide in one after another */
+.product-card { animation: ux-rise var(--slow) var(--ease) backwards; }
+.product-card:nth-child(2) { animation-delay: calc(60ms * var(--motion)); }
+.product-card:nth-child(3) { animation-delay: calc(120ms * var(--motion)); }
+.product-card:nth-child(n+4) { animation-delay: calc(180ms * var(--motion)); }
+
+/* screen changes */
+::view-transition-old(root) { animation: fade-out var(--dur) var(--ease) both; }
+::view-transition-new(root) { animation: ux-rise var(--slow) var(--ease) both; }
+
+@keyframes ux-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes ux-pop { from { transform: scale(.5); } }
+@keyframes drift { to { transform: translate(-3rem, 2rem) scale(1.2); } }
+@keyframes blink { 50% { opacity: .25; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(24px) scale(.92); } }
+@keyframes dialog-out { to { opacity: 0; transform: translateY(16px) scale(.95); } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes sheet-down { to { transform: translateY(100%); } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes drain { to { transform: scaleX(0); } }
+@keyframes ripple { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop, ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; transition: none !important; } }

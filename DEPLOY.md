@@ -45,3 +45,14 @@ Do this daily and before every update. **Never** run `docker compose down -v`: i
 
 ## Update
 Back up, copy the new code, then run step 3 again.
+
+### Nightly backup (installed on the server)
+
+`/root/backup-oorilo.sh` runs from `/etc/cron.d/oorilo-backup` at 20:30 UTC (2:00 am India time),
+keeps the newest 7 copies in `/root/backups/nightly`, and logs to `/var/log/oorilo-backup.log`.
+The copies are on the same server, so also download one now and then:
+
+    scp -i ~/.ssh/oorilo_deploy root@SERVER_IP:/root/backups/nightly/FILE.db .
+
+To restore, stop the API, copy the chosen file over `/data/oorilo.db` in the `api` container, remove any
+`/data/oorilo.db-wal` and `-shm` files, then start the API again. Take a fresh backup first.

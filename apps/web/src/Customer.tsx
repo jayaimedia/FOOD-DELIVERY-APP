@@ -62,12 +62,19 @@ export function Sheet({ title, eyebrow, onClose, children }: { title: string; ey
     dialog.showModal()
     return () => dialog.close()
   }, [])
+  // Lets the closing animation play before the dialog is removed.
+  const leave = () => {
+    const dialog = ref.current
+    if (!dialog || dialog.classList.contains('closing')) return
+    dialog.classList.add('closing')
+    setTimeout(onClose, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220)
+  }
   return <dialog ref={ref} className="sheet" aria-label={title}
-    onCancel={e => { e.preventDefault(); onClose() }}
+    onCancel={e => { e.preventDefault(); leave() }}
     onClose={() => { if (!ref.current?.open) onClose() }}
-    onClick={e => { if (e.target === ref.current) onClose() }}>
+    onClick={e => { if (e.target === ref.current) leave() }}>
     <div className="sheet-body">
-      <button type="button" className="icon-button sheet-close" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
+      <button type="button" className="icon-button sheet-close" onClick={leave} aria-label="Close"><Icon name="close" /></button>
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}
       <h2>{title}</h2>
       {children}
