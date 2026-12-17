@@ -116,7 +116,13 @@ async function main() {
   await fastify.register(import('@fastify/sensible'));
 
   // ==================== INLINE PRISMA PLUGIN ====================
+  // SQLite takes one writer at a time. Parallel connections make simultaneous requests
+  // block each other until they all fail, so queries share a single connection.
+  const url = process.env.DATABASE_URL;
+  const sqlite = url?.startsWith('file:') && !url.includes('connection_limit');
   const prisma = new PrismaClient({
+    ...(sqlite && { datasources: { db: { url: `${url}${url!.includes('?') ? '&' : '?'}connection_limit=1` } } }),
+    transactionOptions: { maxWait: 10_000, timeout: 10_000 },
     log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
   });
 
