@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### Match the design canvas (not live yet)
+### Match the design canvas (live 19 Dec 2026)
 - Partner and rider action buttons (Accept, Mark ready, Accept job and so on) are now orange-red.
 - The quick tour has the welcome photo behind it.
 - Not built: the dish detail page, photo sign-in top, orange "On the way" pill and photo admin side menu shown on the canvas. The canvas Track and Admin boards were set back to match the app.
