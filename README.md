@@ -14,7 +14,7 @@
 | Rider | Online switch, take delivery jobs, update progress, share location |
 | Super admin | Activate accounts, approve stores, add riders, view orders, change app name, logo, colours and fonts |
 
-Not available yet: SMS or email codes (the admin activates each account), password reset, online payments,
+Customers can sign in with a free email code (Brevo, 300 emails a day). Not available yet: SMS codes, password reset, online payments,
 Play Store and App Store apps.
 
 ## Project layout

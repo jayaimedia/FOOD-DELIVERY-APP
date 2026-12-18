@@ -36,7 +36,7 @@ and sign-in screen opens first in the phone app. All four portals update live th
 |---|---|
 | Offer pictures, five home slides, banner photos | Built and tested, not live yet. Needs a deploy; the migration `20261218100000_offer_photo` adds one empty column to `Coupon`. |
 | Real pilot data and a test on real phones | No real stores or riders yet |
-| Email sign-in code is built, not live | Needs a free SMTP account (for example Brevo) added to the server settings. Until then no codes are sent and the admin activates password accounts by hand. SMS codes are paid (DLT) and not planned |
+| Email sign-in code works but has limits | Live since 18 Dec 2026 through a free Brevo account (300 emails a day). A real code was sent and arrived. The sender is a Gmail address, so codes may land in spam; a sender on oorilo.in with DKIM is better later. The server has the mail settings in its private `.env.production`. SMS codes are paid (DLT) and not planned |
 | Password reset is off | Needs code delivery and a per-account attempt limit |
 | No online payments | Cash only |
 | Rider location | Website: only while the screen is on. Android app: also with the screen off (not tried on a phone) |

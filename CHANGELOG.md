@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Email sign-in code is now ON in production (18 Dec 2026)
+- Brevo SMTP (smtp-relay.brevo.com, port 587) is set in the server's private `infrastructure/.env.production` (not in the repository); the API was restarted. `/api/v1/auth/options` now shows `emailCode: true`.
+- A real test code was sent to the owner's email and arrived; sign-in used it. Sender is a Gmail address, so spam folders may catch codes at first. Free plan limit: 300 emails a day.
+- The SMTP key was pasted in chat once: regenerate it in Brevo if it worries you and update the server file.
+
 ### Second test pass: notifications and a few texts now follow the chosen language (not live yet)
 - Tested the whole order journey in the local preview (sign in with an email code, order, store, rider, delivered) and then the customer, store, rider and admin screens in Telugu and dark mode: no sideways scrolling, no broken layout.
 - Found and fixed: bell notifications ("New order", "Order placed", "Your order is on the way"...) and the store's "Opening hours" line stayed in English. The notice texts, the offer-picture form and the new home slides now have Telugu and Hindi (`notice.ts` in web and admin).
