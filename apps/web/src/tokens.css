@@ -1,20 +1,21 @@
 /* Theme contract: every colour, size and timing in the apps comes from these.
    Defaults only; the saved configuration overrides them at runtime (theme.ts). */
 :root {
-  --brand: #0e6e78;
+  --brand: #0b8a8d;
   --brand-contrast: #ffffff;
   --secondary: #135572;
   --sky: #c4eae7;
   --offer: #f2d59c; /* dark text only */
-  --hot: #d63c14; /* bold accent: offers, call-to-action chips; white text is fine */
-  --bg: #f2f8f8;
+  --hot: #ff6b57; /* bold accent: offers, call-to-action chips; white text is fine */
+  --bg: #f4fafb;
   --surface: #ffffff;
-  --text: #0d2b36;
+  --text: #0e2a35;
   --muted: #53707a;
-  --border: #d5e7e7;
+  --border: #dcebef;
   --success: #2c7250;
   --warning: #8a5810;
   --danger: #a92f45;
+  --gold: #0b8a8d; --gold-deep: #087174; --gold-text: #087174; --on-gold: #ffffff; /* action colour: sea teal */
   --radius: 16px;
   --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-display: 'Fraunces', Georgia, serif;

@@ -2,7 +2,7 @@
    bright orange-red actions, big photo cards with soft shadow, deep teal header.
    Loaded last; selectors start with `html body` so they win over the older files. */
 html body {
-  --hot: #ff5a1f;
+  --hot: var(--gold, #0b8a8d);
   --font-display: var(--font-body); /* every heading that used the serif now uses the sans */
   --radius-lg: 1.5rem;
   --soft-shadow: 0 6px 18px rgb(10 74 83 / .10);
@@ -68,7 +68,7 @@ html body .has-nav .store-head { display: grid; }
 html body .has-nav .store-cover { grid-area: 1 / 1; height: 16rem; border-radius: 0; }
 html body .has-nav .store-head::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / .82), rgb(0 0 0 / .15) 60%, rgb(0 0 0 / .3)); pointer-events: none; }
 html body .has-nav .store-info { position: static; z-index: 1; grid-area: 1 / 1; align-self: end; margin: 0; padding: 1rem; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; text-align: left; color: #fff; }
-html body .has-nav .store-info h1 { color: #fff; margin: .25rem 0; font-size: 1.75rem; }
+html body .has-nav .store-info h1 { color: #fff; margin: .25rem 0; font-size: 1.5rem; }
 html body .has-nav .store-info p { color: rgb(255 255 255 / .9); margin: 0; }
 html body .has-nav .store-info .badge, html body .has-nav .store-info .badge.open { background: #fff; color: #1f6a45; width: fit-content; }
 html body .has-nav .store-info .meta { border-top: 0; margin-top: .5rem; padding-top: 0; gap: .75rem; }
@@ -77,3 +77,187 @@ html body .has-nav .store-info .heart { position: absolute; z-index: 2; top: 1re
 
 /* "Track" on an active order is the orange action. */
 html body .ticket .chip.on { background: var(--hot); border-color: var(--hot); color: #fff; font-weight: 800; border-radius: .85rem; }
+
+/* ---- Home: search band under the header, store cards like the design ---- */
+html body .topbar:has(+ #content .home-search) { border-radius: 0; }
+html body .has-nav .home-search {
+  width: calc(100% + 2 * var(--gutter, 1.25rem)); max-width: none; margin-inline: calc(-1 * var(--gutter, 1.25rem)); padding: .25rem var(--gutter, 1.25rem) 1.1rem;
+  background: var(--brand); border: 0; border-radius: 0 0 1.75rem 1.75rem; box-shadow: none; position: sticky;
+}
+html body .has-nav .home-search > .icon, html body .has-nav .home-search input, html body .has-nav .home-search .voice-button { position: relative; z-index: 1; }
+html body .has-nav .home-search::before { content: ''; position: absolute; inset: .25rem var(--gutter, 1.25rem) 1.1rem; background: #fff; border-radius: 1rem; box-shadow: 0 8px 22px rgb(0 0 0 / .18); }
+html body .has-nav .home-search > * { position: relative; }
+html body .has-nav .home-search > .icon { margin-left: 1rem; }
+html body .has-nav .home-search:focus-within { outline: 0; }
+html body .has-nav .home-search .primary { border-radius: .75rem; margin-right: .4rem; }
+
+html body .has-nav .merchant-card { display: flex; flex-direction: column; background: #fff; border: 0; border-radius: 1.5rem; overflow: hidden; box-shadow: var(--soft-shadow); text-align: left; }
+html body .has-nav .merchant-card .card-media { position: relative; width: 100%; height: 11rem; aspect-ratio: auto; border-radius: 0; box-shadow: none; flex: none; }
+html body .has-nav .merchant-card .card-media .card-image { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+html body .has-nav .merchant-card .card-media::after { background: linear-gradient(180deg, transparent 50%, rgb(0 0 0 / .5)); }
+html body .has-nav .card-media .badge, html body .has-nav .is-closed .card-media .badge, html body .has-nav .card-media .eta {
+  display: inline-block; position: absolute; z-index: 1; top: auto; bottom: .75rem; max-width: none; width: auto;
+  background: #fff; color: #0d2b36; border-radius: .75rem; padding: .25rem .75rem; font-size: .8rem; font-weight: 800; letter-spacing: 0; text-transform: none;
+}
+html body .has-nav .card-media .badge { left: .75rem; right: auto; }
+html body .has-nav .card-media .badge.open { color: #1f6a45; }
+html body .has-nav .card-media .eta { right: .75rem; left: auto; }
+html body .has-nav .merchant-card .card-content { padding: .75rem 1rem 1rem; gap: .2rem; min-height: 0; }
+html body .has-nav .merchant-card .card-title { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; font-size: 1.125rem; }
+html body .has-nav .merchant-card .card-title .rating { flex: none; display: inline-flex; align-items: center; gap: .2rem; }
+html body .has-nav .merchant-card .rating small { color: #fff; opacity: .85; }
+
+/* =====================  PREMIUM: deep sea teal + orange-red accent  ===================== */
+html body { --royal-deep: #062f36; --royal-mid: #0b5560; --soft-ink: #cdeceb; --cream-line: #d5e7e7; }
+
+/* Header: deep teal gradient, gold line, gold avatar, gold location pin. */
+html body .has-nav .topbar { background: linear-gradient(180deg, #062f36, #0b5560); border-bottom: 2px solid var(--gold); }
+html body .has-nav .topbar .location svg, html body .has-nav .topbar .location small { color: var(--soft-ink); }
+html body .account-button { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+html body .bell-button, html body .cart-button, html body .phone-cart { color: var(--soft-ink); }
+html body .cart-button b, html body .phone-cart b { background: var(--gold); color: var(--on-gold); }
+
+/* Search band on home. */
+html body .has-nav .home-search { background: linear-gradient(180deg, #0b5560, #0b5560); border-bottom: 2px solid var(--gold); }
+html body .has-nav .home-search::before { background: #fff; border: 1px solid var(--soft-ink); }
+html body .has-nav .home-search .primary { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+
+/* Buttons: gold with deep teal text. */
+html body .primary, html body .cart-bar .primary, html body .live-go, html body .ticket .chip.on, html body .ops button.ops-primary, html body .has-nav .dish-buy .add {
+  background: var(--gold); color: var(--on-gold); border-color: var(--gold); box-shadow: 0 6px 16px rgb(11 138 141 / .3); font-weight: 800;
+}
+html body .primary:hover:not(:disabled) { background: var(--gold-deep); border-color: var(--gold-deep); }
+html body .add, html body .has-nav .product-side > .add { color: var(--gold-text); border: 1.5px solid var(--gold); background: #fff; font-weight: 800; }
+html body .has-nav .product-side > .add:hover:not(:disabled) { background: var(--gold); color: var(--on-gold); }
+html body .stepper { background: var(--gold); color: var(--on-gold); }
+html body .stepper button { color: var(--on-gold); }
+
+/* Offer pills, tags, eta chips. */
+html body .has-nav .slide-text > span { background: var(--gold); color: var(--on-gold); box-shadow: 0 8px 18px rgb(11 138 141 / .35); }
+html body .has-nav .card-media .eta { background: #fff; color: var(--royal-deep); }
+html body .has-nav .section-head h2::after, html body .splash-mark::after { background: var(--gold); }
+html body .has-nav .cuisines [aria-pressed="true"] span { outline-color: var(--gold); }
+html body .has-nav .cuisines [aria-pressed="true"] { color: var(--gold-text); }
+
+/* Slider hero and category circles get a gold ring. */
+html body .has-nav .slides { border: 1px solid var(--gold); box-shadow: 0 14px 30px rgb(6 47 54 / .28); }
+html body .has-nav .cuisines span { border: 2px solid var(--gold); }
+
+/* Cream cards with a fine gold edge, deep teal rating block with gold text. */
+html body .has-nav .merchant-card, html body .product-card, html body .ticket, html body .cart-item, html body .cart-store, html body .panel, html body .track {
+  background: #fff; border: 1px solid var(--cream-line); box-shadow: var(--soft-shadow);
+}
+html body .rating, html body .rate, html body .has-nav .merchant-card .rating { background: #1f8f4e; color: #fff; }
+html body .has-nav .merchant-card .rating small { color: #fff; }
+html body .has-nav .card-media .badge.open { color: #1f6a45; }
+
+/* Filter chips and tabs: deep teal when chosen. */
+html body .chip[aria-pressed="true"], html body .chip-filter[aria-pressed="true"], html body .category[aria-pressed="true"], html body .seg .on, html body .chip.on:not(.ticket .chip) {
+  background: var(--royal-mid); color: #fff; border-color: var(--gold);
+}
+
+/* Bottom bar: deep teal with a gold edge, gold active tab. */
+@media (max-width: 767px) {
+  html body .bottom-nav { background: #062f36; border: 1px solid var(--gold); }
+  html body .bottom-nav a, html body .bottom-nav button { color: var(--soft-ink); }
+  html body .bottom-nav [aria-current="page"] { background: var(--gold); color: var(--on-gold); }
+}
+
+/* Store page: gold line under the photo. */
+html body .has-nav .store-head { border-bottom: 3px solid var(--gold); }
+
+/* Headings in deep teal. */
+html body h1, html body h2, html body h3 { color: var(--text); }
+
+/* ---- Cleaner: no photo or border lines in the header and search; one calm deep-teal block ---- */
+html body .has-nav .topbar { background: transparent; border-bottom: 0; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+html body .topbar:has(+ #content .home-search) { border-radius: 0; }
+html body .has-nav .home-search { background: #0b5560; border: 0; border-bottom: 0; box-shadow: none; }
+html body .has-nav .home-search::before { background: #fff; border: 0; box-shadow: 0 6px 18px rgb(0 0 0 / .14); }
+html body .has-nav .store-head { border-bottom: 0; }
+html body .has-nav .slides { border: 0; }
+html body .has-nav .cuisines span { border: 0; box-shadow: 0 4px 12px rgb(6 47 54 / .14); }
+html body .has-nav .merchant-card, html body .product-card, html body .ticket, html body .cart-item, html body .cart-store, html body .panel, html body .track { border: 0; }
+@media (max-width: 767px) { html body .bottom-nav { border: 0; box-shadow: 0 10px 28px rgb(6 47 54 / .3); } }
+
+/* ---- Landing page (Welcome): full photo, deep teal fade, gold button, no frosted box ---- */
+html body .welcome::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(11 138 141 / .10) 20%, rgb(8 90 98 / .72) 62%, #07424a 100%); pointer-events: none; }
+html body .welcome-card { z-index: 2; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border: 0; text-align: left; padding: 1.5rem 1.5rem 1.25rem; margin: 0 0 max(1rem, env(safe-area-inset-bottom)); }
+html body .welcome-card .eyebrow { color: var(--soft-ink); letter-spacing: .18em; text-transform: uppercase; }
+html body .welcome-card h1 { color: #fff; font-size: 2.25rem; letter-spacing: -.02em; }
+html body .welcome-tag { color: rgb(255 255 255 / .88); font-size: 1rem; margin-bottom: 1rem; }
+html body .welcome-card .secondary { background: transparent; color: #fff; border: 1.5px solid rgb(255 255 255 / .55); border-radius: 1rem; }
+html body .welcome-card .text-button { color: var(--soft-ink); justify-self: start; }
+@media (min-width: 801px) { html body .welcome-card { width: 28rem; margin-inline: auto; } }
+
+/* Search: a plain white pill on the page, no band and no border. */
+html body .has-nav .home-search { background: transparent; border-radius: 0; padding-top: .75rem; padding-bottom: .5rem; }
+html body .has-nav .home-search::before { inset: .75rem var(--gutter, 1.25rem) .5rem; border-radius: 99px; box-shadow: 0 6px 20px rgb(6 47 54 / .14); }
+html body .has-nav .home-search > .icon { color: var(--brand); }
+html body .topbar:has(+ #content .home-search) { border-radius: 0; }
+
+/* ---- Partner menu: compact rows (photo left, details right); columns on wider screens ---- */
+html body .ops-products { display: grid; gap: .75rem; grid-template-columns: 1fr; }
+html body .ops-products .ops-card { display: grid; grid-template-columns: 5.5rem 1fr; grid-template-areas: "img head" "img tags" "img sw" "edit edit"; column-gap: .9rem; row-gap: .25rem; align-items: center; padding: .85rem; border: 0; border-radius: 1.25rem; box-shadow: var(--soft-shadow); }
+html body .ops-products .ops-dish { grid-area: img; width: 5.5rem; height: 5.5rem; border-radius: 1rem; object-fit: cover; }
+html body .ops-products .ops-row { grid-area: head; margin: 0; }
+html body .ops-products .ops-row h3 { font-size: 1rem; margin: 0; }
+html body .ops-products .ops-tags { grid-area: tags; margin: 0; }
+html body .ops-products .ops-switch { grid-area: sw; justify-self: start; }
+html body .ops-products .ops-edit { grid-area: edit; }
+@media (min-width: 700px) { html body .ops-products { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { html body .ops-products { grid-template-columns: repeat(3, 1fr); } }
+
+
+/* ---- D1 "Sea Breeze": a sunlit sea photo crowns every customer screen and fades into the pale ground ---- */
+html body .has-nav { background: linear-gradient(180deg, rgb(11 138 141 / .25) 0, rgb(244 250 251 / 0) 120px, #f4fafb 300px), url(/photos/slide-coast.webp) top / 100% 300px no-repeat, #f4fafb; }
+html body .has-nav .topbar, html body .has-nav .topbar * { color: #fff; }
+html body .has-nav .topbar .account-button { background: rgb(255 255 255 / .85); color: var(--text); border-color: transparent; }
+html body .has-nav .topbar .bell-button, html body .has-nav .topbar .cart-button, html body .has-nav .topbar .phone-cart { background: rgb(255 255 255 / .85); border-radius: 50%; color: var(--text); }
+html body .has-nav .topbar .bell-button *, html body .has-nav .topbar .cart-button *, html body .has-nav .topbar .account-button * { color: var(--text); }
+html body .has-nav .topbar .location, html body .has-nav .topbar .location * { text-shadow: 0 1px 6px rgb(6 47 54 / .45); }
+html body .has-nav .home-search::before { background: #fff; }
+/* Coral only for food tags; lime for fresh and grocery. */
+html body .badge.open { background: #e6f5d3; color: #3f6e17; }
+html body .has-nav .merchant-card .card-media .badge.open { background: #e6f5d3; color: #3f6e17; }
+html body .tag, html body .cuisine-tag { background: #ffe3de; color: #d44a37; }
+html body .rating, html body .rate, html body .has-nav .merchant-card .rating { background: #0b8a8d; color: #fff; }
+html body .has-nav .section-head h2::after, html body .splash-mark::after { background: var(--gold); }
+html body .primary, html body .cart-bar .primary, html body .live-go, html body .ticket .chip.on, html body .ops button.ops-primary, html body .has-nav .dish-buy .add { box-shadow: 0 8px 18px rgb(11 138 141 / .3); }
+@media (max-width: 767px) { html body .bottom-nav { background: #fff; box-shadow: 0 -6px 24px rgb(11 79 108 / .1); } html body .bottom-nav a, html body .bottom-nav button { color: #5b7683; } html body .bottom-nav [aria-current="page"] { background: transparent; color: var(--gold); } }
+html body .has-nav .cuisines span { box-shadow: 0 4px 14px rgb(11 79 108 / .16); }
+
+/* ---- Fixes: stepper after Add keeps teal with white text; no overlapping text; default font sizes ---- */
+html body .has-nav .product-side > .stepper, html body .stepper, html body .has-nav .dish-buy .stepper { background: var(--gold); color: #fff; }
+html body .stepper button, html body .stepper span, html body .stepper b, html body .has-nav .product-side > .stepper * { color: #fff; background: transparent; }
+html body .has-nav .product-side > .add { background: #fff; color: var(--gold-text); }
+html body .has-nav .topbar .location { min-width: 0; overflow: hidden; }
+html body .has-nav .topbar .location span, html body .has-nav .topbar .location b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body .has-nav .merchant-card .card-title b { min-width: 0; overflow-wrap: anywhere; }
+html body .has-nav .product-body h3 { overflow-wrap: anywhere; }
+
+/* ---- Sea Breeze for partner and rider portals, cart and tracking ---- */
+html body .ops { background: linear-gradient(180deg, rgb(11 138 141 / .25) 0, rgb(244 250 251 / 0) 100px, #f4fafb 240px), url(/photos/slide-coast.webp) top / 100% 240px no-repeat, #f4fafb; }
+html body .ops-kicker { color: #fff; letter-spacing: .15em; text-shadow: 0 1px 6px rgb(6 47 54 / .4); }
+html body .ops-head h1 { color: #fff; text-shadow: 0 1px 8px rgb(6 47 54 / .45); }
+html body .ops-card, html body .ops-stat, html body .ops-order { background: #fff; border: 0; border-radius: 1.25rem; box-shadow: var(--soft-shadow); }
+html body .ops-primary, html body button.ops-primary { background: var(--gold); color: #fff; border-color: var(--gold); }
+html body .ops-bad, html body .ops-link.ops-bad { color: #d44a37; }
+html body .ops-tag.ops-good { background: #e6f5d3; color: #3f6e17; }
+html body .ops-count.ops-hot { background: #ff6b57; color: #fff; }
+/* Cart and tracking */
+html body .cart-store, html body .cart-item, html body .track { background: #fff; border: 0; border-radius: 1.25rem; box-shadow: var(--soft-shadow); }
+html body .track .progress i, html body .track .step.done::before { background: var(--gold); }
+html body .cart-bar { background: var(--gold); color: #fff; border-radius: 1rem; box-shadow: 0 10px 24px rgb(11 138 141 / .35); }
+html body .cart-bar * { color: #fff; }
+
+/* Inner pages: a shorter sea crown so titles never sit on the photo; cart icon visible. */
+html body .has-nav:not(:has(.home-search)) { background: linear-gradient(180deg, rgb(11 138 141 / .25) 0, rgb(244 250 251 / 0) 60px, #f4fafb 120px), url(/photos/slide-coast.webp) top / 100% 120px no-repeat, #f4fafb; }
+html body .has-nav:not(:has(.home-search)) .store-head { margin-top: 0; }
+html body .has-nav .topbar .cart-button svg, html body .has-nav .topbar .bell-button svg, html body .has-nav .topbar .phone-cart svg { color: var(--text); stroke: var(--text); }
+
+/* Portal top bar: readable white links on the teal bar. */
+html body .topbar > button:not(.account-button):not(.bell-button):not(.cart-button), html body .topbar .text-button, html body .topbar > .bell { color: #fff; }
+html body .topbar .bell svg, html body .topbar > button svg { stroke: #fff; }
+html body .topbar .top-actions .ghost, html body .topbar .top-actions button { color: #fff; }
+html body .topbar .top-actions .bell-button svg, html body .topbar .top-actions svg { stroke: #fff; color: #fff; }

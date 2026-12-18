@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### "Sea Breeze" look: sea-photo top, sea teal actions, cool white ground (not live yet)
+- Chosen from three Subframe home designs (project OORILO app redesign, canvas "OORILO new theme"). Home, landing, sign in, cart, tracking, partner, rider and admin overview were designed there; the app uses the same colours, photo crown and cards (layouts of cart, tracking and sign in were not rebuilt one for one).
+- Sea photo crowns every customer screen and fades into the page; buttons and ratings are sea teal; coral for food tags. The stepper after Add stays teal with white numbers. Admin top bar wraps on phones (it overlapped before).
+- Overlap check run at 5 sizes on customer, partner, rider and admin: no text overlaps left except normal fixed bars.
+- (Earlier in this entry, the orange-red colours were replaced by teal.)
+- Colours: deep sea teal header, light page, white cards, orange-red actions (Order, Add, Place order, Track, Search). Gold was tried and dropped at the owner's request.
+- Header is one plain deep-teal block with no photo and no border lines. Search is a plain white pill with a soft shadow, no band and no border.
+- Home store cards: photo with an "Open now" chip and the time on it, name and a green rating block below. Store page: name and details on the photo.
+- Landing (Welcome) page: full photo with a deep-teal fade, white heading and an orange-red button, no frosted box. Not checked on screen (it only shows in the phone app).
+- Partner menu: compact rows (photo left, details right); 2 columns on tablets, 3 on desktop.
+- Admin: deep teal side menu, orange-red buttons, soft white cards.
+- Built from the Subframe designs; colours now come from `theme.ts` (used while the owner has not picked another brand colour) and `tokens.css`.
+- Not yet rebuilt to match the designs: cart layout, tracking sheet, My orders progress bars, sign-in sheet, partner and rider headers and cards, admin overview cards. Checked on a phone: home only.
+
 ### Premium food-app look from the Subframe design (not live yet)
 - Designed 9 screens in Subframe (customer home, store menu, cart, tracking, My orders, sign in; partner orders; rider job; admin overview) and brought the look into the app with one new stylesheet per app: `apps/web/src/subframe.css` and a block at the end of `apps/admin/src/App.css`.
 - All headings now use the bold rounded sans (Plus Jakarta Sans) instead of the serif. Main buttons (Order, Add, Place order, Track, admin primary) are bright orange-red. Cards are bigger and softer. Rating is a green block. Filter chips are pills with a teal selected state. Bottom bar floats with a teal active tab. Header has a rounded bottom.

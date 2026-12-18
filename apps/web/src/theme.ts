@@ -84,6 +84,12 @@ function stylesheet(c: Config) {
   const night = isDark()
   const base = withAccent(c.colors)
   const colors = night ? nightColors(base) : base
+  // Premium look (deep sea teal and orange-red) while the owner has not picked another brand colour or accent.
+  const royal = !look.accent && c.colors.brand.toLowerCase() === defaults.colors.brand
+  const royalVars = !royal ? {} : night
+    ? { gold: '#2cc4c4', 'gold-deep': '#0fa3a3', 'gold-text': '#5fdada', 'on-gold': '#062f36', hot: '#ff8a76' }
+    : { brand: '#0b8a8d', bg: '#f4fafb', surface: '#ffffff', text: '#0e2a35', secondary: '#0b8a8d', sky: '#dff1f2', border: '#dcebef',
+        gold: '#0b8a8d', 'gold-deep': '#087174', 'gold-text': '#087174', 'on-gold': '#ffffff', hot: '#ff6b57' }
   const vars = {
     brand: colors.brand, 'brand-contrast': colors.brandContrast, bg: colors.bg, surface: colors.surface, text: colors.text,
     muted: readable(mix(colors.text, colors.bg, 0.4), colors),
@@ -95,6 +101,7 @@ function stylesheet(c: Config) {
     'font-body': family(c.fontBody), 'font-display': family(c.fontDisplay),
     'font-scale': c.fontScale * look.scale,
     motion: look.calm ? 0 : { full: 1, reduced: 0.5, off: 0 }[c.motion],
+    ...royalVars,
   }
   // :root:root outranks the defaults in tokens.css whichever stylesheet loads last.
   return `:root:root{color-scheme:${luminance(colors.bg) < 0.18 ? 'dark' : 'light'};${Object.entries(vars).map(([k, v]) => `--${k}:${v}`).join(';')}}
