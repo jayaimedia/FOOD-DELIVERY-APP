@@ -8,6 +8,16 @@ const configRoutes: FastifyPluginAsync = async (fastify: any) => {
     return readBrand((error) => fastify.log.error(error, 'brand.json is unreadable; serving defaults'));
   });
 
+  // Offers with a photo, for the home banner. Only what a customer may see: no limits, uses or amounts given.
+  fastify.get('/offers', async (_request: any, reply: any) => {
+    reply.header('Cache-Control', 'public, max-age=60');
+    const coupons = await fastify.prisma.coupon.findMany({
+      where: { isActive: true, imageKey: { not: null }, OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+      orderBy: { createdAt: 'desc' }, take: 5,
+    });
+    return coupons.map((c: any) => ({ code: c.code, percent: c.percent, value: c.value, maxDiscount: c.maxDiscount, minSubtotal: c.minSubtotal, imageKey: c.imageKey }));
+  });
+
   fastify.put('/admin/config', {
     preHandler: [fastify.requireAdmin],
     bodyLimit: 400 * 1024, // room for a 200 KB logo in base64

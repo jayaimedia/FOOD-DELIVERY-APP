@@ -14,3 +14,6 @@ export async function discountFor(db: any, code: string, userId: string, subtota
   const off = coupon.percent ? Math.min(subtotal * coupon.value / 100, coupon.maxDiscount ?? Infinity) : coupon.value;
   return Math.round(Math.min(off, subtotal) * 100) / 100;
 }
+
+/** The saved banner photos an offer can show (files in apps/web/public/photos/banners). */
+export const OFFER_PHOTOS = ['offer-fruit', 'offer-vegetables', 'offer-thali', 'offer-snacks', 'banner-coast', 'banner-fresh-fish'] as const;

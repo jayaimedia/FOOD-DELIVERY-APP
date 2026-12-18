@@ -25,4 +25,17 @@ describe('offer codes', () => {
     ok(await call('PATCH', `/orders/${first.id}/status`, c.token, { status: 'CANCELLED' }));
     expect(ok(await place(), 201).total).toBe(160);
   });
+
+  it('shows an offer with a saved photo on the public list, and only then', async () => {
+    const admin = await adminToken();
+    const mark = Date.now().toString(36).toUpperCase();
+    const [withPhoto, without] = [`PIC${mark}`.slice(0, 20), `NOPIC${mark}`.slice(0, 20)];
+    ok(await call('POST', '/admin/coupons', admin, { code: withPhoto, percent: true, value: 10, imageKey: 'offer-fruit' }), 201);
+    ok(await call('POST', '/admin/coupons', admin, { code: without, percent: true, value: 10 }), 201);
+    expect((await call('POST', '/admin/coupons', admin, { code: `BAD${mark}`.slice(0, 20), percent: true, value: 10, imageKey: '../secret' })).s).toBe(400);
+    const list = ok(await call('GET', '/offers', undefined));
+    const mine = list.find(o => o.code === withPhoto);
+    expect(mine).toEqual({ code: withPhoto, percent: true, value: 10, maxDiscount: null, minSubtotal: 0, imageKey: 'offer-fruit' });
+    expect(list.some(o => o.code === without)).toBe(false);
+  });
 });

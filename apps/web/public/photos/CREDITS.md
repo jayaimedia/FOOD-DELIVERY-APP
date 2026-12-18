@@ -45,3 +45,15 @@ Cropped square, 400 px, WebP; otherwise unchanged.
 | (same batch) | | | | |
 | cuisines/north-indian.webp | Butter Naan With Paneer Butter Masala.jpg | K.Sreeram Wiki | https://commons.wikimedia.org/wiki/File:Butter_Naan_With_Paneer_Butter_Masala.jpg | CC0 |
 | cuisines/indian.webp | Paneer Butter Masala (2026).jpg | Gpkp | https://commons.wikimedia.org/wiki/File:Paneer_Butter_Masala_(2026).jpg | CC BY-SA 4.0 |
+
+## Banner and offer photos (18 December 2026)
+Resized to 1600 px wide, WebP; otherwise unchanged. Not yet shown anywhere in the app.
+
+| File | Original title | Photographer | Source page | Licence |
+|---|---|---|---|---|
+| banners/offer-fruit.webp | Ambalappara.jpg | Abhilashs0839 | https://commons.wikimedia.org/wiki/File:Ambalappara.jpg | CC BY-SA 4.0 |
+| banners/offer-vegetables.webp | Gudalur fruit stand, India.jpg | Prof. Mohamed Shareef from Mysore | https://commons.wikimedia.org/wiki/File:Gudalur_fruit_stand,_India.jpg | CC BY-SA 2.0 |
+| banners/offer-thali.webp | "All in one Variety foods".jpg | Thamizhpparithi Maari | https://commons.wikimedia.org/wiki/File:%22All_in_one_Variety_foods%22.jpg | CC BY-SA 4.0 |
+| banners/offer-snacks.webp | Assorted bhujiyas.JPG | Jit.roy.chowdhury | https://commons.wikimedia.org/wiki/File:Assorted_bhujiyas.JPG | CC BY-SA 4.0 |
+| banners/banner-coast.webp | Coconut Palms on the Beach (5800249336).jpg | Mike Prince from Bangalore, India | https://commons.wikimedia.org/wiki/File:Coconut_Palms_on_the_Beach_(5800249336).jpg | CC BY 2.0 |
+| banners/banner-fresh-fish.webp | Etroplus suratensis for sele, Fort Kochi,Kerala 2026-09-07.jpg | Galib Tufan | https://commons.wikimedia.org/wiki/File:Etroplus_suratensis_for_sele,_Fort_Kochi,Kerala_2026-09-07.jpg | CC BY-SA 4.0 |

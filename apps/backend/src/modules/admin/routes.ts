@@ -1,5 +1,6 @@
 import { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
+import { OFFER_PHOTOS } from '../coupons/discount.js';
 
 const userSelect = {
   id: true, email: true, phone: true, firstName: true, lastName: true, role: true, status: true, createdAt: true,
@@ -142,6 +143,7 @@ const adminRoutes: FastifyPluginAsync = async (fastify: any) => {
     minSubtotal: z.number().min(0).max(100000).default(0),
     totalUses: z.number().int().positive().optional(),
     expiresOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(d => !Number.isNaN(Date.parse(d))).optional(),
+    imageKey: z.enum(OFFER_PHOTOS).optional(),
   }).refine(c => !c.percent || c.value <= 90, { message: 'a percentage can be at most 90', path: ['value'] })), async (request: any, reply: any) => {
     const { expiresOn, ...coupon } = request.body;
     if (await fastify.prisma.coupon.findUnique({ where: { code: coupon.code } })) {

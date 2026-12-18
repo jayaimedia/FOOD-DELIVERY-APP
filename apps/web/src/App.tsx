@@ -101,6 +101,9 @@ function App() {
   const [menuFlags, setMenuFlags] = useState<string[]>([])
   const [verifyOpen, setVerifyOpen] = useState(false)
   const [cuisine, setCuisine] = useState('')
+  // Offer codes with a picture, from the admin: shown as home banner slides.
+  const [offers, setOffers] = useState<{ code: string; percent: boolean; value: number; minSubtotal: number; imageKey: string }[]>([])
+  useEffect(() => { api<typeof offers>('/offers').then(setOffers).catch(() => setOffers([])) }, [])
   const [dish, setDish] = useState<Product | null>(null)
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
   const [passwordFirst, setPasswordFirst] = useState(false)
@@ -383,8 +386,11 @@ function App() {
         </form>
         {!searched && <Slider slides={[
           { kicker: brand.appName, title: t(brand.tagline), action: t('Order food'), art: 'biryani', photo: '/photos/slide-food.webp', onClick: () => { setKind('Food'); setCuisine('') } },
+          ...offers.map(o => ({ kicker: t('Offer'), title: `${o.percent ? t('{value}% off', { value: o.value }) : t('{value} off', { value: money(o.value) })} · ${o.code}`, action: t('Order now'), art: 'grocery basket', photo: `/photos/banners/${o.imageKey}.webp`, onClick: () => { setKind('All'); setCuisine('') } })),
           { kicker: t('Groceries'), title: t('Daily needs from shops in your town'), action: t('Shop groceries'), art: 'grocery basket', photo: '/photos/slide-grocery.webp', onClick: () => { setKind('Grocery'); setCuisine('') } },
           { kicker: t('Work with us'), title: t('Bring {name} to your town', { name: brand.appName }), action: t('Franchise enquiry'), art: 'juice', photo: '/photos/slide-coast.webp', onClick: () => { location.hash = 'franchise' } },
+          { kicker: t('Fresh today'), title: t('Fresh fish and seafood from the coast'), action: t('See seafood'), art: 'fish', photo: '/photos/banners/banner-fresh-fish.webp', onClick: () => { setKind('All'); setCuisine('Seafood') } },
+          { kicker: t('Groceries'), title: t('Fruit and vegetables from the market'), action: t('Shop groceries'), art: 'grocery basket', photo: '/photos/banners/offer-fruit.webp', onClick: () => { setKind('Grocery'); setCuisine('') } },
         ]} />}
         <div className="segmented kinds" role="group" aria-label={t('Show')}>
           <i style={{ transform: `translateX(${KINDS.indexOf(kind) * 100}%)` }} />

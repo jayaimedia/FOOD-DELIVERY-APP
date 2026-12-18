@@ -499,5 +499,6 @@ model Coupon {
   totalUses   Int?
   expiresAt   DateTime?
   isActive    Boolean   @default(true)
+  imageKey    String?   // one of the saved banner photos (see OFFER_PHOTOS); shown on the home banner
   createdAt   DateTime  @default(now())
 }
