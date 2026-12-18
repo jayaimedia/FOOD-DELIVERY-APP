@@ -1,6 +1,9 @@
 # Changelog
 
 ## Unreleased
+- Phone top bar changed (not live yet): the floating bottom bar is gone. The top now has My orders and the
+  menu (three lines) on the left, the logo, and Cart with its count on the right. The delivery place sits on
+  its own line under the logo. Profile and Sign in are in the menu.
 
 ## 2026-12-17 (fourteenth release, live)
 - Home shows the sliding pictures again, in sea colours. The large seaside picture, its "Explore" tab and side

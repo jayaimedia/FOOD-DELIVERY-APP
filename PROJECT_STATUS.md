@@ -50,8 +50,9 @@ Contact phone, email and address, social and app-store links (`apps/web/src/Info
 text, real store photos, and the first real stores and riders (the live site has no stores).
 
 ## Demo site
-`demo.oorilo.in` runs beside production (`infrastructure/docker-compose.demo.yml`), data rebuilt on every start.
-Waiting for the owner: A record `demo`, then `infrastructure/demo-up.sh` on the server (asks for the password).
+Live at https://demo.oorilo.in (started 17 Dec), beside production with its own data: `infrastructure/docker-compose.demo.yml`,
+rebuilt with sample data on every start. Start, restart or update: `infrastructure/demo-up.sh` on the server; add
+`password` to change the demo password, which the owner keeps.
 
 ## Fourth release (17 Dec, live, `588c487`)
 Notifications with ring tone, Payouts report, site check, backup download. Not tried on a real phone; iPhone

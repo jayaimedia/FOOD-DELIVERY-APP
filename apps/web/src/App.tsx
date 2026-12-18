@@ -246,7 +246,6 @@ function App() {
 
   const screen: View = (view === 'merchant' && !merchant) || (view === 'order' && !order) || (view === 'track' && !trackId) || ((view === 'orders' || view === 'track' || view === 'profile') && !auth) ? 'home'
     : view === 'checkout' && !count ? 'cart' : view
-  const tab = screen === 'cart' || screen === 'checkout' ? 'cart' : screen === 'orders' || screen === 'track' || screen === 'order' ? 'orders' : screen === 'profile' ? 'account' : 'home'
   const ofKind = merchants.filter(store => kind === 'All' || kindOf(store) === kind)
   const cuisines = [...new Set(ofKind.flatMap(store => store.cuisineTypes || []))].filter(name => name !== 'Grocery').sort()
   const picked = cuisines.includes(cuisine) ? cuisine : ''
@@ -263,6 +262,7 @@ function App() {
   return <LazyMotion features={domAnimation} strict><MotionConfig reducedMotion="user"><div className={`app has-nav${cartBar ? ' has-bar' : ''}`}>
     <a className="skip" href="#content">Skip to content</a>
     <header className="topbar">
+      <button type="button" className="menu-button orders-button" onClick={openOrders} aria-label="My orders"><Icon name="receipt" /></button>
       <button type="button" className="menu-button" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Icon name="menu" /></button>
       <button className="brand" onClick={goHome} aria-label={`${brand.appName} home`}>{brandMark}</button>
       <button type="button" className="location" onClick={() => setPlaceOpen(true)} aria-label={`Delivering to ${place?.name || brand.city}. Change location`}><Icon name="pin" /><span><small>Delivering to</small>{place?.name || brand.city}</span></button>
@@ -272,6 +272,7 @@ function App() {
         <button className="ghost" onClick={openProfile}>{auth ? 'Profile' : 'Sign in'}</button>
         <button className="cart-button" onClick={openCart}><Icon name="bag" />Cart <b key={count}>{count}</b></button>
       </nav>
+      <button type="button" className="menu-button phone-cart" onClick={openCart} aria-label={count > 0 ? `Cart, ${count} items` : 'Cart'}><Icon name="bag" />{count > 0 && <b key={count}>{count}</b>}</button>
     </header>
 
     <div id="content" className="content">
@@ -396,13 +397,6 @@ function App() {
         </button>
       </m.div>}
     </AnimatePresence>
-
-    <nav className="bottom-nav" aria-label="Main">
-      <button aria-current={tab === 'home' ? 'page' : undefined} onClick={() => go('home')}><Icon name="home" />Home</button>
-      <button aria-current={tab === 'cart' ? 'page' : undefined} onClick={openCart}><Icon name="bag" />Cart{count > 0 && <b key={count}>{count}</b>}</button>
-      <button aria-current={tab === 'orders' ? 'page' : undefined} onClick={openOrders}><Icon name="receipt" />Orders</button>
-      <button aria-current={tab === 'account' ? 'page' : undefined} onClick={openProfile}><Icon name="user" />{auth ? 'Account' : 'Sign in'}</button>
-    </nav>
 
     <div className="toast-region" aria-live="polite">
       {toast && <div key={toast.text} className={toast.bad ? 'toast bad' : 'toast'} role={toast.bad ? 'alert' : undefined}>

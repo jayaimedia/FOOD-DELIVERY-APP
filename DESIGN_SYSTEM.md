@@ -28,7 +28,7 @@ No black surfaces. The admin's Appearance page can still override colours, fonts
 - `--radius` 16, `--radius-sm` 12, `--radius-lg` 24 (cards, sheets, banners), `--radius-pill`.
 - Spacing 4 · 8 · 12 · 16 · 24 · 32 · 48. Screen margin `--gutter` 20, card padding `--card-pad` 16 or more.
 - `--shadow` is none. `--shadow-lift` only for things floating above content.
-- `--glass` with `--blur`: floating bottom navigation, header and sticky checkout bar only.
+- `--glass` with `--blur`: header and sticky checkout bar only.
 - Thumb targets at least `--touch` 48.
 
 ## Pictures and offers

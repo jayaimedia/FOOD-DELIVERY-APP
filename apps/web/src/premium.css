@@ -351,3 +351,24 @@ footer.site-footer span:first-child { color: inherit; font-weight: 400; }
 /* the question on its own line, so all five stars stay together */
 .has-nav .ticket .rate { flex-wrap: wrap; gap: var(--space-1); }
 .has-nav .ticket .rate > span { flex-basis: 100%; }
+
+/* ---------- top bar on phones: orders + menu + logo + cart, place below; no bottom bar ---------- */
+.phone-cart, .orders-button { display: none; }
+.phone-cart { position: relative; margin-left: 0; margin-right: -.5rem; }
+.phone-cart b { position: absolute; top: 2px; right: 0; min-width: 1.25rem; padding: 0 .3rem; border-radius: 1rem; background: var(--brand); color: var(--brand-contrast); font-size: .75rem; line-height: 1.25rem; animation: pop var(--dur) var(--ease); }
+@media (max-width: 800px) {
+  .has-nav .topbar { height: auto; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; padding-top: .25rem; padding-bottom: .25rem; }
+  .has-nav .topbar .orders-button, .has-nav .topbar .phone-cart { display: grid; }
+  .has-nav .topbar .orders-button { margin-left: -.5rem; }
+  .has-nav .topbar .menu-button:not(.orders-button):not(.phone-cart) { margin-left: 0; }
+  .has-nav .topbar .brand { margin-right: auto; }
+  .has-nav .topbar .location { order: 10; flex: 1 0 100%; margin-left: 0; padding: .125rem .25rem .375rem; }
+  .has-nav .topbar .location span { flex-direction: row; align-items: baseline; gap: .4rem; }
+  .has-nav .content { padding-bottom: 1rem; }
+  .has-bar .content { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+  .has-nav .cart-bar { bottom: calc(.75rem + env(safe-area-inset-bottom)); }
+  .has-nav .toast-region { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+  .has-bar .toast-region { bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+  .has-nav footer.site-footer { padding-bottom: 1.5rem; }
+  .has-bar footer.site-footer { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+}
