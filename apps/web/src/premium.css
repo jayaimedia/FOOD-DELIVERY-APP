@@ -479,3 +479,26 @@ footer.site-footer span:first-child { color: inherit; font-weight: 400; }
 .has-nav .page.slim > .panel h3 { font-family: var(--font-display); font-size: var(--fs-section); }
 .has-nav .page.info h1 { color: var(--brand); }
 .has-nav .page.info .panel { border-top: 4px solid var(--secondary); }
+
+/* Breadcrumbs */
+.crumbs { text-align: left; max-width: var(--page, 1180px); margin: 0 auto; padding: .75rem 1rem 0; }
+.crumbs ol { display: flex; flex-wrap: nowrap; align-items: center; gap: .15rem; margin: 0; padding: 0; overflow: hidden; list-style: none; font-size: var(--fs-small, .875rem); }
+.crumbs li { display: flex; align-items: center; flex: none; min-width: 0; color: var(--muted); }
+.crumbs li + li::before { content: '/'; margin-inline: .5rem; opacity: .6; }
+.crumbs li:last-child { flex: 1 1 auto; }
+.crumbs li:last-child span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: color-mix(in srgb, var(--muted) 70%, transparent); }
+.crumbs button { min-height: 2rem; padding: 0 .1rem; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.crumbs button:hover { color: var(--brand); text-decoration: underline; }
+.crumbs button:focus-visible { outline: 3px solid var(--sky, var(--brand)); outline-offset: 2px; border-radius: .25rem; }
+@media (max-width: 480px) { .crumbs ol { font-size: .8125rem; } .crumbs li:not(:first-child):not(:last-child) { display: none; } .crumbs li:nth-child(2)::before { content: '/ … /'; } }
+
+/* Search box: one rounded focus ring on the whole box, never a square box around the text field. */
+.home-search input:focus, .home-search input:focus-visible, .search input:focus, .search input:focus-visible { outline: none; box-shadow: none; }
+.home-search:focus-within { outline: 3px solid var(--accent-ink, var(--brand)); outline-offset: 2px; border-radius: 1.25rem; }
+.has-nav .home-search:focus-within { border-radius: var(--radius-pill, 99px); }
+
+/* Detect location button */
+.primary.detect { display: flex; align-items: center; justify-content: center; gap: .75rem; text-align: left; }
+.primary.detect .icon, .primary.detect svg { flex: none; }
+.primary.detect span { display: grid; }
+.primary.detect small { font-weight: 400; opacity: .85; }

@@ -3,3 +3,4 @@
 export const MAP_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
 export const MAP_CREDIT = '© OpenStreetMap contributors'
 export const PLACE_SEARCH = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=in&q='
+export const PLACE_NAME = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&addressdetails=1'

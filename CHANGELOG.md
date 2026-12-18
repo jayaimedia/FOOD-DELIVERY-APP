@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+
+### Breadcrumbs, GPS detect, search box (19 December)
+- **Breadcrumbs** on every customer screen (Home / your town / store, Cart / Checkout, My orders / Order tracking). Each earlier step is tappable. On phones the middle steps fold into "...".
+- **Detect current location:** the location sheet's first button now reads "Detect current location, Using GPS". It reads the phone's GPS and names the area through OpenStreetMap (for example "Patel Nagar, Bapatla") instead of "My current location". A blocked-permission message explains what to do. On a first visit the sheet opens by itself, once.
+- **Search box:** the square box inside the field on focus is gone; one rounded ring surrounds the whole field.
 - Nothing yet.
 
 ## 2026-12-18 (nineteenth release, live, `d29309c`)

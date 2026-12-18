@@ -13,6 +13,7 @@ import { stopAlerts } from './Notify'
 import { Slider, SideMenu, Rail } from './Premium'
 import { VoiceButton } from './Voice'
 import { Suggestions, useSuggestions, type Item } from './Suggest'
+import { Crumbs, type Crumb } from './Crumbs'
 import { Welcome } from './Welcome'
 import { Tour, useTour } from './Tour'
 import { CUSTOMER_TOUR, PARTNER_TOUR, RIDER_TOUR } from './tours'
@@ -83,6 +84,11 @@ function App() {
   const [place, setPlace] = useState<Place | null>(savedPlace.get)
   const [placeOpen, setPlaceOpen] = useState(false)
   const suggestions = useSuggestions(search, place, searchFocus)
+  // First visit: offer to detect the location (or search for it) before showing stores.
+  useEffect(() => {
+    if (place || welcome || info || localStorage.getItem('oorilo-asked-place')) return
+    localStorage.setItem('oorilo-asked-place', '1'); setPlaceOpen(true)
+  }, [welcome]) // eslint-disable-line react-hooks/exhaustive-deps
   const [vegOnly, setVegOnly] = useState(false)
   const [verifyOpen, setVerifyOpen] = useState(false)
   const [cuisine, setCuisine] = useState('')
@@ -277,6 +283,16 @@ function App() {
 
   const screen: View = (view === 'merchant' && !merchant) || (view === 'order' && !order) || (view === 'track' && !trackId) || ((view === 'orders' || view === 'track' || view === 'profile') && !auth) ? 'home'
     : view === 'checkout' && !count ? 'cart' : view
+  const placeCrumb: Crumb = { label: place?.name || brand.city, onClick: () => setPlaceOpen(true) }
+  const crumbs: Crumb[] = [{ label: 'Home', onClick: screen === 'home' ? undefined : goHome }, ...(
+    screen === 'home' ? [placeCrumb, { label: searched ? `Results for “${searched}”` : kind === 'Grocery' ? 'Grocery stores' : kind === 'Food' ? 'Places to eat' : 'Stores' }]
+    : screen === 'merchant' ? [placeCrumb, { label: merchant?.name || 'Store' }]
+    : screen === 'cart' ? [{ label: 'Cart' }]
+    : screen === 'checkout' ? [{ label: 'Cart', onClick: () => go('cart') }, { label: 'Checkout' }]
+    : screen === 'orders' ? [{ label: 'My orders' }]
+    : screen === 'track' ? [{ label: 'My orders', onClick: () => go('orders') }, { label: 'Order tracking' }]
+    : screen === 'profile' ? [{ label: 'My account' }]
+    : screen === 'order' ? [{ label: 'Order placed' }] : [])]
   const ofKind = merchants.filter(store => kind === 'All' || kindOf(store) === kind)
   const cuisines = [...new Set(ofKind.flatMap(store => store.cuisineTypes || []))].filter(name => name !== 'Grocery').sort()
   const picked = cuisines.includes(cuisine) ? cuisine : ''
@@ -310,6 +326,7 @@ function App() {
     </header>
 
     <div id="content" className="content">
+      <Crumbs items={crumbs} />
       {auth?.user.status === 'PENDING_VERIFICATION' && <div className="page slim-top"><div className="notice">Verify your account to order. <button className="text-button" onClick={() => setVerifyOpen(true)}>Enter code</button></div></div>}
 
       {screen === 'home' && <main className="page">

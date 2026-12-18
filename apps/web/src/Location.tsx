@@ -1,4 +1,4 @@
-import { PLACE_SEARCH } from './maps'
+import { PLACE_SEARCH, PLACE_NAME } from './maps'
 import { useEffect, useState } from 'react'
 import { Sheet, Icon } from './Customer'
 import { api, send } from './api'
@@ -14,6 +14,26 @@ export const savedPlace = {
     } catch { return null }
   },
   set(place: Place | null) { place ? localStorage.setItem(KEY, JSON.stringify(place)) : localStorage.removeItem(KEY) },
+}
+
+/** Reads the phone's GPS, then asks OpenStreetMap what the spot is called (one request, only when the person asks). */
+export async function detectPlace(): Promise<Place> {
+  const here = await new Promise<GeolocationPosition>((resolve, reject) => {
+    if (!navigator.geolocation) return reject(new Error('unsupported'))
+    navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 })
+  })
+  const { latitude, longitude } = here.coords
+  let name = 'My current location'
+  try {
+    const response = await fetch(`${PLACE_NAME}&lat=${latitude}&lon=${longitude}`)
+    if (response.ok) {
+      const a = (await response.json()).address ?? {}
+      const area = a.suburb || a.neighbourhood || a.quarter || a.village || a.hamlet || a.city_district
+      const town = a.city || a.town || a.village || a.county
+      name = [area, town].filter((v, i, all) => v && all.indexOf(v) === i).join(', ') || name
+    }
+  } catch { /* keep the plain name */ }
+  return { name, latitude, longitude }
 }
 
 type Town = { name: string; latitude: number; longitude: number }
@@ -50,12 +70,14 @@ export function LocationSheet({ current, onPick: choose, onClose }: { current: P
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
 
-  const locate = () => {
+  const locate = async () => {
     setBusy('gps'); setError('')
-    navigator.geolocation.getCurrentPosition(
-      p => onPick({ name: 'My current location', latitude: p.coords.latitude, longitude: p.coords.longitude }),
-      () => { setBusy(''); setError('Could not get your location. Search for your area instead.') },
-      { timeout: 15000 })
+    try { onPick(await detectPlace()) }
+    catch (e) {
+      setBusy('')
+      const denied = (e as GeolocationPositionError)?.code === 1
+      setError(denied ? 'Location is blocked. Allow it in your browser or phone settings, or search for your area below.' : 'Could not get your location. Search for your area instead.')
+    }
   }
 
   // Searches only when asked, never while typing: the free map service requires that.
@@ -73,7 +95,7 @@ export function LocationSheet({ current, onPick: choose, onClose }: { current: P
   }
 
   return <Sheet title="Where should we deliver?" onClose={onClose}>
-    <button type="button" className="primary full" onClick={locate} disabled={!!busy}>{busy === 'gps' ? 'Finding you…' : 'Use my current location'}</button>
+    <button type="button" className="primary full detect" onClick={locate} disabled={!!busy}><Icon name="pin" /><span>{busy === 'gps' ? 'Finding you…' : 'Detect current location'}<small>Using GPS</small></span></button>
     <form className="area-search" role="search" onSubmit={search}>
       <input type="search" name="area" value={typed} onChange={e => { setTyped(e.target.value); setSoon('') }} placeholder="Area, street or town" aria-label="Search for an area" enterKeyHint="search" />
       <button type="submit" className="secondary" disabled={!!busy}>{busy === 'search' ? 'Searching…' : 'Search'}</button>
