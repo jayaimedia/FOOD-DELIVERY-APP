@@ -24,16 +24,21 @@ export default function PhoneSignIn({ config, onToken }: { config: PhoneConfig; 
       const app = getApps()[0] || initializeApp(config)
       const auth = getAuth(app)
       auth.languageCode = document.documentElement.lang || 'en'
+      // Firebase refuses to draw its robot check twice in one element, so every try gets a new one.
       verifier.current?.clear()
-      const robot = new RecaptchaVerifier(auth, box.current!, { size: 'invisible' })
+      box.current!.replaceChildren()
+      const spot = document.createElement('div')
+      box.current!.append(spot)
+      const robot = new RecaptchaVerifier(auth, spot, { size: 'invisible' })
       verifier.current = robot
       setSent(await signInWithPhoneNumber(auth, `+91${local}`, robot))
     } catch (e) {
       verifier.current?.clear(); verifier.current = null
       const code = (e as { code?: string }).code || ''
+      if (code) console.error('Phone sign-in could not send the code:', code, e)
       setError(code === 'auth/too-many-requests' ? t('Too many tries. Please wait a while and try again.')
         : code === 'auth/invalid-phone-number' ? t('Enter a 10-digit mobile number')
-        : code ? t('We could not send the code. Please try again in a moment.') : errorText(e))
+        : code ? `${t('We could not send the code. Please try again in a moment.')} (${code})` : errorText(e))
     } finally { setBusy(false) }
   }
 
