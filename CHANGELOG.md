@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### Partner, rider and admin screens in Telugu and Hindi (not live yet)
+### Partner, rider and admin screens in Telugu and Hindi (live, commit 68f0d04)
 - The partner and rider screens (in the main app) and the admin app are now translated like the customer app: menus, orders, forms, buttons, warnings, payouts, offers, appearance, live map and the quick tours. The partner and rider screens follow the language chosen in Settings. The admin app has a language box in its top bar (same saved choice, same browser).
 - Not translated: names and addresses that people type in (stores, dishes, customers), the poster texts (the admin writes those), the long policy and help pages, and server error messages (the admin sees those in English).
 - Fixed on the way: the admin "Quick tour" button had white text on a white button, so it looked empty. It now matches the Sign out button.
@@ -15,7 +15,7 @@
 - **Dark mode:** menu choice Auto (follows the phone), Light or Dark, saved on the device. Night colours are made from the teal brand colour. Checked on home, store, location sheet and search suggestions at 390 px; checkout, tracking, partner, rider and admin in dark are not checked.
 - **Filter chips:** small chips above the store list (Open now, Rating 4.0+, Under 30 min, Free delivery, Top rated, Fastest) and above a store's dishes (Veg, Under ₹100, Under ₹200, Spicy, Rating 4.0+), with Clear filters. They filter the stores or dishes already loaded.
 
-### More cuisine photos (not live yet)
+### More cuisine photos (live, commit 68f0d04)
 - Photos for Andhra, Bakery, Beverages, Chinese, Indian and North Indian too (free licence from Wikimedia Commons: CC0,
   CC BY or CC BY-SA), so all eight home circles show real photos. Credits are on `/photo-credits.html`.
 
