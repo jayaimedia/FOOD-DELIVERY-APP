@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### "Sea Breeze" look: sea-photo top, sea teal actions, cool white ground (not live yet)
+### "Sea Breeze" look: sea-photo top, sea teal actions, cool white ground (live 19 Dec)
 - Chosen from three Subframe home designs (project OORILO app redesign, canvas "OORILO new theme"). Home, landing, sign in, cart, tracking, partner, rider and admin overview were designed there; the app uses the same colours, photo crown and cards (layouts of cart, tracking and sign in were not rebuilt one for one).
 - Sea photo crowns every customer screen and fades into the page; buttons and ratings are sea teal; coral for food tags. The stepper after Add stays teal with white numbers. Admin top bar wraps on phones (it overlapped before).
 - Overlap check run at 5 sizes on customer, partner, rider and admin: no text overlaps left except normal fixed bars.
@@ -16,7 +16,7 @@
 - Built from the Subframe designs; colours now come from `theme.ts` (used while the owner has not picked another brand colour) and `tokens.css`.
 - Not yet rebuilt to match the designs: cart layout, tracking sheet, My orders progress bars, sign-in sheet, partner and rider headers and cards, admin overview cards. Checked on a phone: home only.
 
-### Premium food-app look from the Subframe design (not live yet)
+### Premium food-app look from the Subframe design (live 19 Dec)
 - Designed 9 screens in Subframe (customer home, store menu, cart, tracking, My orders, sign in; partner orders; rider job; admin overview) and brought the look into the app with one new stylesheet per app: `apps/web/src/subframe.css` and a block at the end of `apps/admin/src/App.css`.
 - All headings now use the bold rounded sans (Plus Jakarta Sans) instead of the serif. Main buttons (Order, Add, Place order, Track, admin primary) are bright orange-red. Cards are bigger and softer. Rating is a green block. Filter chips are pills with a teal selected state. Bottom bar floats with a teal active tab. Header has a rounded bottom.
 - Store page: the name, rating, time and delivery fee sit on the photo, with the heart at the top right.
@@ -24,23 +24,23 @@
 - Checked locally on a 390 px phone (home, store). Partner, rider and admin were only checked through the shared styles, not on screen after this change.
 - Backend tests: 6 fail with "Merchant is not available" (not caused by this change; only CSS and one import changed). Not yet looked into.
 
-### My orders tabs, soft profile cards, notification cards (not live yet)
+### My orders tabs, soft profile cards, notification cards (live 19 Dec)
 - My orders: title "My orders", with Active and Past tabs (Active first when there are orders on the way, otherwise Past). Order cards are soft cards without the coloured left edge. Same buttons as before (Track, Cancel, Order again, Details, rating).
 - Profile, tracking steps and other single-column pages: cards have no coloured top edge.
 - Notifications: each one is a card with a letter badge, title, text and time. The Notify panel and "also alert me when the app is closed" are unchanged.
 - New Telugu and Hindi text for Active, Past, "No orders on the way", "No past orders" (needs a native check).
 - Checked at phone width in the local preview: My orders and the profile. Not seen: the notification cards (the demo customer has none), Past tab, dark theme, desktop width.
 
-### "On the way" pill and photo admin side menu (not live yet)
+### "On the way" pill and photo admin side menu (live 19 Dec)
 - Order tracking: once the order is picked up or on the way, a green pill with the current step ("On the way") sits next to the expected time, as on the design canvas.
 - Admin: the side menu is deep teal with the coastal photo behind it, light items and a soft highlight on the chosen one (in `apps/admin/src/App.css`; it uses `/photos/welcome.webp`, and the teal shows alone if the photo is missing).
 - Checked on a desktop width in the local preview: the admin side menu. Not seen: the pill (the demo customer has no order on its way), a phone width and the admin on a phone, dark theme.
 
-### Sign in and create account have the photo top (not live yet)
+### Sign in and create account have the photo top (live 19 Dec)
 - The sign-in sheet (email code, phone code, password and create account) now has the coastal photo on top under a teal wash, with the title in white over it, as on the design canvas. Only the look changed; every sign-in step works as before.
 - Checked at phone width in the local preview (email-code sheet). Not seen: the password and create-account forms, the phone-code form, a desktop width, dark theme.
 
-### Dish detail look and no breadcrumbs (not live yet)
+### Dish detail look and no breadcrumbs (live 19 Dec)
 - The dish popup has a big photo on top, rounded content below and an orange-red Add button.
 - The "OORILO" name in the top bar shows fully (the "LO" was hard to see on teal).
 - The "Home / Bapatla / Stores" breadcrumb line is removed from all pages.
