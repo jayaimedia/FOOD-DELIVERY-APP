@@ -269,7 +269,7 @@ function App() {
       {auth && <Bell />}
       <nav className="top-actions" aria-label="Account">
         {auth && <button className="ghost" onClick={openOrders}>My orders</button>}
-        <button className="ghost" onClick={openProfile}>{auth ? 'Profile' : 'Sign in'}</button>
+        {auth && <button className="ghost" onClick={openProfile}>Profile</button>}
         <button className="cart-button" onClick={openCart}><Icon name="bag" />Cart <b key={count}>{count}</b></button>
       </nav>
       <button type="button" className="menu-button phone-cart" onClick={openCart} aria-label={count > 0 ? `Cart, ${count} items` : 'Cart'}><Icon name="bag" />{count > 0 && <b key={count}>{count}</b>}</button>

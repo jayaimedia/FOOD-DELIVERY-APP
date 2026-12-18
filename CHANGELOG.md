@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2026-12-18 (sixteenth release, live)
+- The "Sign in" button at the top right is removed for visitors who are not signed in. They sign
+  in from the menu, or when they add to cart. Signed-in users still see My orders and Profile.
+
 ## 2026-12-18 (fifteenth release, live)
 - Phone top bar changed: the floating bottom bar is gone. The top now has My orders and the
   menu (three lines) on the left, the logo, and Cart with its count on the right. The delivery place sits on
