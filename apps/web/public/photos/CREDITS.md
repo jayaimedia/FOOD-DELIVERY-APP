@@ -31,3 +31,17 @@ Cropped square, 400 px, WebP; otherwise unchanged.
 | cuisines/seafood.webp | Rohu Fish Fry-Nellore-Andhra Pradesh-DED 014.jpg | Evangelin5 | https://commons.wikimedia.org/wiki/File:Rohu_Fish_Fry-Nellore-Andhra_Pradesh-DED_014.jpg | CC BY-SA 4.0 |
 | cuisines/south-indian.webp | Idli Sambar-Noida-UP-SP004.jpg | Sutapa Pal | https://commons.wikimedia.org/wiki/File:Idli_Sambar-Noida-UP-SP004.jpg | CC BY-SA 4.0 |
 | cuisines/tiffin.webp | Idli sambar.2.jpg | Simranjeet Sidhu | https://commons.wikimedia.org/wiki/File:Idli_sambar.2.jpg | CC BY-SA 4.0 |
+
+## More cuisine circles (18 December 2026)
+Cropped square, 400 px, WebP; otherwise unchanged.
+
+| File | Original title | Photographer | Source page | Licence |
+|---|---|---|---|---|
+| cuisines/chinese.webp | Hakka Noodles.JPG | Aparna Balasubramanian | https://commons.wikimedia.org/wiki/File:Hakka_Noodles.JPG | CC BY-SA 4.0 |
+| cuisines/beverages.webp | Enjoying fresh oranges and juice on a sunny morning.jpg | Shixart1985 | https://commons.wikimedia.org/wiki/File:Enjoying_fresh_oranges_and_juice_on_a_sunny_morning.jpg | CC BY 2.0 |
+| cuisines/bakery.webp | HK KTD 觀塘 Kwun Tong District 物華街 Mut Wah Street shop 大班西餅 Taipan Bread and Cakes Bakery June 2022 Px3 05.jpg | DAROCUMM PPM 8 | https://commons.wikimedia.org/wiki/File:HK_KTD_%E8%A7%80%E5%A1%98_Kwun_Tong_District_%E7%89%A9%E8%8F%AF%E8%A1%97_Mut_Wah_Street_shop_%E5%A4%A7%E7%8F%AD%E8%A5%BF%E9%A4%85_Taipan_Bread_and_Cakes_Bakery_June_2022_Px3_05.jpg | CC BY-SA 4.0 |
+| cuisines/andhra.webp | BrownRice ChickenMeal-Home-AndhraPradesh-002.jpg | M N Swarna | https://commons.wikimedia.org/wiki/File:BrownRice_ChickenMeal-Home-AndhraPradesh-002.jpg | CC BY-SA 4.0 |
+
+| (same batch) | | | | |
+| cuisines/north-indian.webp | Butter Naan With Paneer Butter Masala.jpg | K.Sreeram Wiki | https://commons.wikimedia.org/wiki/File:Butter_Naan_With_Paneer_Butter_Masala.jpg | CC0 |
+| cuisines/indian.webp | Paneer Butter Masala (2026).jpg | Gpkp | https://commons.wikimedia.org/wiki/File:Paneer_Butter_Masala_(2026).jpg | CC BY-SA 4.0 |
