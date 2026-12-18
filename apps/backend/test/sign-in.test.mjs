@@ -94,3 +94,43 @@ describe('signing in with an email code', () => {
     ok(await call('POST', '/auth/login', null, { email: squat, password: PASSWORD }), 401);
   });
 });
+
+describe('signing in with a Firebase phone code', () => {
+  const firebaseToken = async (phone, claims = {}) => new SignJWT({ phone_number: phone, auth_time: Math.floor(Date.now() / 1000), firebase: { sign_in_provider: 'phone' }, ...claims })
+    .setProtectedHeader({ alg: 'RS256', kid: 'test' }).setIssuer('https://securetoken.google.com/test-project').setAudience(claims.aud || 'test-project').setSubject('uid').setIssuedAt().setExpirationTime('5m')
+    .sign(await importJWK(inject('googleKey'), 'RS256'));
+  const number = () => `7${String(Date.now()).slice(-9)}`;
+
+  it('offers the web settings, and creates a customer once for a right token', async () => {
+    expect(ok(await call('GET', '/auth/options')).phoneCode.projectId).toBe('test-project');
+    const local = number();
+    const first = ok(await call('POST', '/auth/phone', null, { idToken: await firebaseToken(`+91${local}`), firstName: 'Sita' }));
+    expect(first.user.role).toBe('CUSTOMER');
+    expect(first.user.phone).toBe(local);
+    expect(first.user.firstName).toBe('Sita');
+    expect(first.isNew).toBe(true);
+    const second = ok(await call('POST', '/auth/phone', null, { idToken: await firebaseToken(`+91${local}`) }));
+    expect(second.user.id).toBe(first.user.id);
+    expect(second.isNew).toBe(false);
+    ok(await call('POST', '/auth/login', null, { email: local, password: '!' }), 401);
+  });
+
+  it('refuses forged, stale, misdirected and non-Indian tokens, and staff accounts', async () => {
+    ok(await call('POST', '/auth/phone', null, { idToken: 'not-a-token' }), 401);
+    ok(await call('POST', '/auth/phone', null, { idToken: await firebaseToken(`+91${number()}`, { aud: 'other-project' }) }), 401);
+    ok(await call('POST', '/auth/phone', null, { idToken: await firebaseToken(`+91${number()}`, { auth_time: Math.floor(Date.now() / 1000) - 3600 }) }), 401);
+    ok(await call('POST', '/auth/phone', null, { idToken: await firebaseToken(`+91${number()}`, { firebase: { sign_in_provider: 'password' } }) }), 401);
+    ok(await call('POST', '/auth/phone', null, { idToken: await firebaseToken('+14155550100') }), 401);
+    const staffPhone = number();
+    ok(await call('POST', '/auth/register', null, { email: `fb-staff-${Date.now()}@example.test`, phone: staffPhone, password: PASSWORD, firstName: 'S', lastName: 'T', role: 'MERCHANT' }), 201);
+    ok(await call('POST', '/auth/phone', null, { idToken: await firebaseToken(`+91${staffPhone}`) }), 403);
+  });
+
+  it('cancels a password set before the number was proven', async () => {
+    const local = number();
+    const email = `fb-squat-${Date.now()}@example.test`;
+    ok(await call('POST', '/auth/register', null, { email, phone: local, password: PASSWORD, firstName: 'S', lastName: 'Q' }), 201);
+    ok(await call('POST', '/auth/phone', null, { idToken: await firebaseToken(`+91${local}`) }));
+    ok(await call('POST', '/auth/login', null, { email, password: PASSWORD }), 401);
+  });
+});

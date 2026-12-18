@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Sign in with a mobile number and an SMS code from Firebase (built and tested, not live yet)
+- Customers can enter their mobile number, get a 6-digit SMS from Firebase (Google sends and checks it, so we need no SMS provider or DLT) and sign in. New customers are created from the number; an existing account with that number signs in. Store, rider and admin accounts stay on passwords. A password set on a number before it was proven is cancelled, as with email codes.
+- Our server holds no Firebase private key: it only checks Firebase's signed proof (`/auth/phone`). It must be fresh (10 minutes), from the phone method, for this Firebase project and an Indian number.
+- The button stays off until `FIREBASE_PROJECT_ID`, `FIREBASE_WEB_API_KEY` and `FIREBASE_APP_ID` are set on the server (none is secret). Not shown inside the Android app.
+- New texts in Telugu and Hindi. The site security rules (`Caddyfile`) now allow Firebase and Google's robot check.
+- New customers get a stand-in email `<number>@phone.oorilo.invalid` until they add a real one.
+- Tests: 88 backend tests pass (6 new for this), web build passes.
+
 ### Email sign-in code is now ON in production (18 Dec 2026)
 - Brevo SMTP (smtp-relay.brevo.com, port 587) is set in the server's private `infrastructure/.env.production` (not in the repository); the API was restarted. `/api/v1/auth/options` now shows `emailCode: true`.
 - A real test code was sent to the owner's email and arrived; sign-in used it. Sender is a Gmail address, so spam folders may catch codes at first. Free plan limit: 300 emails a day.

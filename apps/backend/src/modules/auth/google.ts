@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { AuthService } from './service.js';
 import { phoneForms } from './phone.js';
 import { emailCodesOn } from './emailcode.js';
+import { phoneSignInConfig } from './firebasephone.js';
 
 const file = () => resolve(join(dirname((process.env.DATABASE_URL || 'file:./dev.db').replace(/^file:/, '').split('?')[0]), 'google.json'));
 
@@ -41,7 +42,7 @@ const googleRoutes: FastifyPluginAsync = async (fastify: any) => {
   const auth = new AuthService(fastify);
   const db = () => fastify.prisma;
 
-  fastify.get('/auth/options', async () => ({ google: googleClientId() || null, emailCode: emailCodesOn() }));
+  fastify.get('/auth/options', async () => ({ google: googleClientId() || null, emailCode: emailCodesOn(), phoneCode: phoneSignInConfig() }));
 
   fastify.post('/auth/google', {
     config: { rateLimit: { max: 10, timeWindow: '1 minute' } },

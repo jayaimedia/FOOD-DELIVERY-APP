@@ -1,4 +1,5 @@
 import GoogleButton from './GoogleButton'
+import PhoneSignIn, { type PhoneConfig } from './PhoneSignIn'
 import { t } from './i18n'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LocationSheet, savedPlace, type Place } from './Location'
@@ -23,7 +24,7 @@ import { Tour, useTour } from './Tour'
 import { CUSTOMER_TOUR, PARTNER_TOUR, RIDER_TOUR } from './tours'
 import { Logo } from './Logo'
 import { Photos } from './Photos'
-import { api, session, money, errorText, type Auth } from './api'
+import { api, session, money, errorText, nativePlugins, type Auth } from './api'
 import { useBrand } from './theme'
 import { Checkout, MyOrders, TrackOrder, Sheet, Thumb, Empty, Skeleton, Icon, Stars } from './Customer'
 import Partner from './Partner'
@@ -634,7 +635,13 @@ function AuthSheet({ mode, appName, onClose, onModeChange, onSuccess }: { mode: 
   const [codeOn, setCodeOn] = useState(false)
   const [usePassword, setUsePassword] = useState(false)
   const [codeFor, setCodeFor] = useState('')
-  useEffect(() => { api<{ emailCode?: boolean }>('/auth/options').then(o => setCodeOn(!!o.emailCode)).catch(() => {}) }, [])
+  // Sign-in by an SMS code from Firebase: the first choice when the server has it on (not in the Android app).
+  const [phoneCfg, setPhoneCfg] = useState<PhoneConfig | null>(null)
+  const [via, setVia] = useState<'phone' | 'email'>('phone')
+  useEffect(() => { api<{ emailCode?: boolean; phoneCode?: PhoneConfig | null }>('/auth/options').then(o => { setCodeOn(!!o.emailCode); if (o.phoneCode && !nativePlugins()) setPhoneCfg(o.phoneCode) }).catch(() => {}) }, [])
+  const phoneToken = async (idToken: string, firstName?: string) => {
+    onSuccess(await api<Auth>('/auth/phone', { method: 'POST', body: JSON.stringify({ idToken, firstName }) }))
+  }
   const askCode = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setBusy(true); setError('')
     const email = String(new FormData(event.currentTarget).get('email') || '').trim().toLowerCase()
@@ -683,9 +690,11 @@ function AuthSheet({ mode, appName, onClose, onModeChange, onSuccess }: { mode: 
       <button className="primary full" type="submit" disabled={busy}>{busy ? t('Please wait…') : t('Continue')}</button>
     </form>
   </Sheet>
-  if (codeOn && !usePassword) return <Sheet eyebrow={t('Welcome to {name}', { name: appName })} title={t('Sign in or create account')} onClose={onClose}>
+  const showPhone = !!phoneCfg && (via === 'phone' || !codeOn)
+  if ((codeOn || phoneCfg) && !usePassword) return <Sheet eyebrow={t('Welcome to {name}', { name: appName })} title={t('Sign in or create account')} onClose={onClose}>
     {error && <div className="form-error" role="alert">{error}</div>}
-    {!codeFor
+    {showPhone && <PhoneSignIn config={phoneCfg!} onToken={phoneToken} />}
+    {!showPhone && (!codeFor
       ? <form className="checkout-form" onSubmit={askCode}>
           <label>{t('Email')}<input name="email" type="email" autoComplete="email" required /></label>
           <p className="muted">{t('We will email you a 6-digit code. No password needed.')}</p>
@@ -697,8 +706,9 @@ function AuthSheet({ mode, appName, onClose, onModeChange, onSuccess }: { mode: 
           <label>{t('Your name (if you are new here)')}<input name="firstName" autoComplete="given-name" /></label>
           <button className="primary full" type="submit" disabled={busy}>{busy ? t('Please wait…') : t('Continue')}</button>
           <button type="button" className="text-button" onClick={() => { setCodeFor(''); setError('') }}>{t('Use a different email')}</button>
-        </form>}
+        </form>)}
     <GoogleButton onCredential={google} />
+    {phoneCfg && codeOn && <button className="text-button" onClick={() => { setError(''); setVia(showPhone ? 'email' : 'phone') }}>{showPhone ? t('Use an email code instead') : t('Use my mobile number instead')}</button>}
     <button className="text-button" onClick={() => { setError(''); setUsePassword(true) }}>{t('Use a password instead')}</button>
   </Sheet>
   return <Sheet eyebrow={t('Welcome to {name}', { name: appName })} title={mode === 'login' ? t('Sign in') : t('Create your account')} onClose={onClose}>
@@ -716,7 +726,7 @@ function AuthSheet({ mode, appName, onClose, onModeChange, onSuccess }: { mode: 
       <button className="primary full" type="submit" disabled={busy}>{busy ? t('Please wait…') : mode === 'login' ? t('Sign in') : t('Create account')}</button>
     </form>
     <GoogleButton onCredential={google} />
-    {codeOn && <button className="text-button" onClick={() => { setError(''); setUsePassword(false) }}>{t('Sign in with an email code instead')}</button>}
+    {(codeOn || phoneCfg) && <button className="text-button" onClick={() => { setError(''); setUsePassword(false) }}>{phoneCfg ? t('Sign in with a code instead') : t('Sign in with an email code instead')}</button>}
     <button className="text-button" onClick={() => { setError(''); onModeChange(mode === 'login' ? 'register' : 'login') }}>{mode === 'login' ? t('New here? Create an account') : t('Already have an account? Sign in')}</button>
   </Sheet>
 }

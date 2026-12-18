@@ -37,6 +37,11 @@ export default async function setup({ provide }) {
     HOST: '127.0.0.1',
     NODE_ENV: 'test',
     GOOGLE_TEST_JWKS: JSON.stringify({ keys: [{ ...(await exportJWK(pair.publicKey)), kid: 'test', alg: 'RS256' }] }),
+    // Firebase phone sign-in is tested with the same stand-in key. The project and key values here are made up.
+    FIREBASE_TEST_JWKS: JSON.stringify({ keys: [{ ...(await exportJWK(pair.publicKey)), kid: 'test', alg: 'RS256' }] }),
+    FIREBASE_PROJECT_ID: 'test-project',
+    FIREBASE_WEB_API_KEY: 'test-web-key',
+    FIREBASE_APP_ID: 'test-app-id',
     JWT_SECRET: 'test-only-secret-not-used-anywhere-else-000',
     JWT_ACCESS_TOKEN_EXPIRY: '15m',
     LOG_LEVEL: 'info',

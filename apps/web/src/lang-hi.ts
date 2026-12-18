@@ -793,4 +793,12 @@ export const hi: Record<string, string> = {
   "{who} is on the way to {store}": "{who} {store} की ओर जा रहे हैं",
   "…apps.googleusercontent.com": "…apps.googleusercontent.com",
   "← Back to the list": "← सूची पर वापस",
+  "Mobile number": "मोबाइल नंबर",
+  "We will text you a 6-digit code. No password needed.": "हम आपको 6 अंकों का कोड SMS करेंगे। पासवर्ड की ज़रूरत नहीं।",
+  "Use a different number": "दूसरा नंबर इस्तेमाल करें",
+  "Too many tries. Please wait a while and try again.": "बहुत ज़्यादा कोशिशें हो गईं। कुछ देर रुककर फिर कोशिश करें।",
+  "We could not send the code. Please try again in a moment.": "कोड नहीं भेज सके। थोड़ी देर में फिर कोशिश करें।",
+  "Use an email code instead": "इसके बजाय ईमेल कोड इस्तेमाल करें",
+  "Use my mobile number instead": "इसके बजाय मेरा मोबाइल नंबर इस्तेमाल करें",
+  "Sign in with a code instead": "इसके बजाय कोड से साइन इन करें",
 }

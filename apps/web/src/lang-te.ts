@@ -793,4 +793,12 @@ export const te: Record<string, string> = {
   "{who} is on the way to {store}": "{who} {store} వైపు వెళ్తున్నారు",
   "…apps.googleusercontent.com": "…apps.googleusercontent.com",
   "← Back to the list": "← జాబితాకు వెనక్కి",
+  "Mobile number": "మొబైల్ నంబర్",
+  "We will text you a 6-digit code. No password needed.": "మేము మీకు 6 అంకెల కోడ్‌ను SMS చేస్తాము. పాస్‌వర్డ్ అవసరం లేదు.",
+  "Use a different number": "వేరే నంబర్ వాడండి",
+  "Too many tries. Please wait a while and try again.": "చాలాసార్లు ప్రయత్నించారు. కొంతసేపు ఆగి మళ్లీ ప్రయత్నించండి.",
+  "We could not send the code. Please try again in a moment.": "కోడ్ పంపలేకపోయాం. కొద్దిసేపట్లో మళ్లీ ప్రయత్నించండి.",
+  "Use an email code instead": "బదులుగా ఈమెయిల్ కోడ్ వాడండి",
+  "Use my mobile number instead": "బదులుగా నా మొబైల్ నంబర్ వాడండి",
+  "Sign in with a code instead": "బదులుగా కోడ్‌తో సైన్ ఇన్ చేయండి",
 }
