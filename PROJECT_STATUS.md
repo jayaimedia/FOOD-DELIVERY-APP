@@ -35,7 +35,7 @@ and sign-in screen opens first in the phone app. All four portals update live th
 | Item | Note |
 |---|---|
 | Real pilot data and a test on real phones | No real stores or riders yet |
-| No codes are sent | Admin activates every account by hand until SMS (MSG91) or email is connected |
+| Email sign-in code is built, not live | Needs a free SMTP account (for example Brevo) added to the server settings. Until then no codes are sent and the admin activates password accounts by hand. SMS codes are paid (DLT) and not planned |
 | Password reset is off | Needs code delivery and a per-account attempt limit |
 | No online payments | Cash only |
 | Rider location | Website: only while the screen is on. Android app: also with the screen off (not tried on a phone) |

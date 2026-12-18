@@ -11,6 +11,12 @@ services:
       ADMIN_URL: https://admin.${DOMAIN}
       TRUST_PROXY: "true"
       RATE_LIMIT_MAX: "300"
+      # Email sign-in codes. Off while SMTP_HOST is empty.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
     volumes:
       - data:/data
   proxy:

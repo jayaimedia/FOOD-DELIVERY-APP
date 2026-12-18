@@ -55,3 +55,42 @@ describe('signing in with Google', () => {
     ok(await call('PUT', '/admin/google', admin, { clientId: '' }));
   });
 });
+
+describe('signing in with an email code', () => {
+  const email = `code-${Date.now()}@example.test`;
+  const last = async e => (await call('GET', `/auth/code/_last?email=${encodeURIComponent(e)}`)).b.code;
+
+  it('creates a customer from a right code, and the code works once', async () => {
+    expect(ok(await call('GET', '/auth/options')).emailCode).toBe(true);
+    ok(await call('POST', '/auth/code/request', null, { email }));
+    const code = await last(email);
+    expect(code).toMatch(/^\d{6}$/);
+    const wrong = code === '000000' ? '111111' : '000000';
+    ok(await call('POST', '/auth/code/verify', null, { email, code: wrong }), 400);
+    const first = ok(await call('POST', '/auth/code/verify', null, { email, code, firstName: 'Ravi' }));
+    expect(first.user.role).toBe('CUSTOMER');
+    expect(first.user.firstName).toBe('Ravi');
+    expect(first.isNew).toBe(true);
+    ok(await call('POST', '/auth/code/verify', null, { email, code }), 400);
+  });
+
+  it('locks a code after five wrong tries and limits how often one can be asked for', async () => {
+    const e = `lock-${Date.now()}@example.test`;
+    ok(await call('POST', '/auth/code/request', null, { email: e }));
+    const code = await last(e);
+    const wrong = code === '000000' ? '111111' : '000000';
+    for (let i = 0; i < 5; i++) ok(await call('POST', '/auth/code/verify', null, { email: e, code: wrong }), 400);
+    ok(await call('POST', '/auth/code/verify', null, { email: e, code }), 400);
+    ok(await call('POST', '/auth/code/request', null, { email: e }), 429);
+  });
+
+  it('keeps store, rider and admin accounts on passwords, and cancels an unproven password', async () => {
+    ok(await call('POST', '/auth/code/request', null, { email: 'admin@quickcart.local' }));
+    ok(await call('POST', '/auth/code/verify', null, { email: 'admin@quickcart.local', code: await last('admin@quickcart.local') }), 403);
+    const squat = `squat-${Date.now()}@example.test`;
+    ok(await call('POST', '/auth/register', null, { email: squat, phone: `9${String(Date.now()).slice(-9)}`, password: PASSWORD, firstName: 'S', lastName: 'Q' }), 201);
+    ok(await call('POST', '/auth/code/request', null, { email: squat }));
+    ok(await call('POST', '/auth/code/verify', null, { email: squat, code: await last(squat) }));
+    ok(await call('POST', '/auth/login', null, { email: squat, password: PASSWORD }), 401);
+  });
+});

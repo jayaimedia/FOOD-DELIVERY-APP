@@ -630,6 +630,27 @@ function AuthSheet({ mode, appName, onClose, onModeChange, onSuccess }: { mode: 
       const auth = await api<Auth & { user: { phone?: string | null } }>('/auth/google', { method: 'POST', body: JSON.stringify({ credential }) })
       if (auth.user.phone) onSuccess(auth); else setNeedsPhone(auth)
     } catch (e) { setError(errorText(e)) }
+  // Free sign-in with a code sent by email: the main way in when the server has it switched on.
+  const [codeOn, setCodeOn] = useState(false)
+  const [usePassword, setUsePassword] = useState(false)
+  const [codeFor, setCodeFor] = useState('')
+  useEffect(() => { api<{ emailCode?: boolean }>('/auth/options').then(o => setCodeOn(!!o.emailCode)).catch(() => {}) }, [])
+  const askCode = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault(); setBusy(true); setError('')
+    const email = String(new FormData(event.currentTarget).get('email') || '').trim().toLowerCase()
+    try { await api('/auth/code/request', { method: 'POST', body: JSON.stringify({ email }) }); setCodeFor(email) }
+    catch (e) { setError(errorText(e)) }
+    finally { setBusy(false) }
+  }
+  const sendCode = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault(); setBusy(true); setError('')
+    const form = new FormData(event.currentTarget)
+    try {
+      const auth = await api<Auth & { user: { phone?: string | null } }>('/auth/code/verify', { method: 'POST', body: JSON.stringify({ email: codeFor, code: form.get('code'), firstName: String(form.get('firstName') || '').trim() || undefined }) })
+      if (auth.user.phone) onSuccess(auth); else setNeedsPhone(auth)
+    } catch (e) { setError(errorText(e)) }
+    finally { setBusy(false) }
+  }
   }
   const savePhone = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault(); setBusy(true); setError('')
@@ -662,6 +683,24 @@ function AuthSheet({ mode, appName, onClose, onModeChange, onSuccess }: { mode: 
       {mode === 'register' && <>
         <label>{t('I am a')}<select name="role"><option value="CUSTOMER">{t('Customer')}</option><option value="MERCHANT">{t('Restaurant or grocery partner')}</option><option value="DRIVER">{t('Delivery rider')}</option></select></label>
         <label>{t('First name')}<input name="firstName" autoComplete="given-name" required /></label>
+  if (codeOn && !usePassword) return <Sheet eyebrow={t('Welcome to {name}', { name: appName })} title={t('Sign in or create account')} onClose={onClose}>
+    {error && <div className="form-error" role="alert">{error}</div>}
+    {!codeFor
+      ? <form className="checkout-form" onSubmit={askCode}>
+          <label>{t('Email')}<input name="email" type="email" autoComplete="email" required /></label>
+          <p className="muted">{t('We will email you a 6-digit code. No password needed.')}</p>
+          <button className="primary full" type="submit" disabled={busy}>{busy ? t('Please wait…') : t('Send me a code')}</button>
+        </form>
+      : <form className="checkout-form" onSubmit={sendCode}>
+          <p className="notice" role="status">{t('We sent a code to {email}. It works for 10 minutes.', { email: codeFor })}</p>
+          <label>{t('Code')}<input className="code-input" name="code" inputMode="numeric" autoComplete="one-time-code" required minLength={6} maxLength={6} autoFocus /></label>
+          <label>{t('Your name (if you are new here)')}<input name="firstName" autoComplete="given-name" /></label>
+          <button className="primary full" type="submit" disabled={busy}>{busy ? t('Please wait…') : t('Continue')}</button>
+          <button type="button" className="text-button" onClick={() => { setCodeFor(''); setError('') }}>{t('Use a different email')}</button>
+        </form>}
+    <GoogleButton onCredential={google} />
+    <button className="text-button" onClick={() => { setError(''); setUsePassword(true) }}>{t('Use a password instead')}</button>
+  </Sheet>
         <label>{t('Last name')}<input name="lastName" autoComplete="family-name" required /></label>
         <label>{t('Phone')}<input name="phone" type="tel" autoComplete="tel" required /></label>
       </>}
@@ -677,6 +716,7 @@ function AuthSheet({ mode, appName, onClose, onModeChange, onSuccess }: { mode: 
 
 function VerifySheet({ onClose, onSuccess }: { onClose: () => void; onSuccess: () => void }) {
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null)
+    {codeOn && <button className="text-button" onClick={() => { setError(''); setUsePassword(false) }}>{t('Sign in with an email code instead')}</button>}
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const token = new FormData(event.currentTarget).get('code')
