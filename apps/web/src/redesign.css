@@ -325,3 +325,7 @@ html { scroll-behavior: smooth; }
   .has-nav .page.slim:has(.live-map) > .tracking > :not(.live-map) { margin-inline: 1rem; }
   .has-nav .page.slim:has(.live-map) > .tracking > .tracking-status { margin-top: calc(var(--top) + 1rem); margin-left: 4.25rem; }
 }
+
+/* canvas match: orange-red action buttons in partner and rider screens, photo behind the quick tour */
+.ops button.ops-primary { background: var(--hot); box-shadow: 0 10px 22px rgb(214 60 20 / .32); font-weight: 800; }
+.tour::backdrop { background: linear-gradient(170deg, rgb(8 64 72 / .92), rgb(14 110 120 / .66)), url('/photos/welcome.webp') center / cover; }

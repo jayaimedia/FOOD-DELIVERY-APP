@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Match the design canvas (not live yet)
+- Partner and rider action buttons (Accept, Mark ready, Accept job and so on) are now orange-red.
+- The quick tour has the welcome photo behind it.
+- Not built: the dish detail page, photo sign-in top, orange "On the way" pill and photo admin side menu shown on the canvas. The canvas Track and Admin boards were set back to match the app.
+
 ### Trending-app patterns: category tiles, sticky search, Add on photo, menu sections, cart sheet, map tracking (live 19 Dec 2026)
 - Category tiles on home are a grid of rounded photo squares (Blinkit/Zepto style), the chosen one outlined in the accent colour.
 - Search stays under the top bar while scrolling; its hint rotates (biryani, dosa, milk, fruits, coffee) until the customer taps or types.

@@ -35,6 +35,8 @@ and sign-in screen opens first in the phone app. All four portals update live th
 ## Open
 | Item | Note |
 |---|---|
+| Orange-red partner/rider buttons and photo behind the quick tour | Built, not live yet (needs a front-end deploy) |
+| Design canvas items not built | Dish detail page, photo sign-in top, orange "On the way" pill |
 | Offer pictures, five home slides, banner photos | Live. The migration `20261218100000_offer_photo` (one empty column on `Coupon`) is applied on the server; checked 19 Dec 2026. |
 | Real pilot data and a test on real phones | No real stores or riders yet |
 | Email sign-in code works but has limits | Live since 18 Dec 2026 through a free Brevo account (300 emails a day). A real code was sent and arrived. The sender is a Gmail address, so codes may land in spam; a sender on oorilo.in with DKIM is better later. The server has the mail settings in its private `.env.production`. SMS codes are paid (DLT) and not planned |
