@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Favourites and recent searches (not live yet)
+- **Favourites:** a heart on every store card and on the store page. Saved stores appear in a "Your favourites" row at the top of the home page. Saved on this phone or browser only (up to 50), so they do not follow the customer to another device yet.
+- **Recent searches:** tapping the empty search box lists the last 6 searches (typed, spoken, or a store, dish or cuisine picked), each removable, with Clear. Also kept on the device only.
+
+### Real photos (not live yet)
+- Free-licence photos from Wikimedia Commons (owner approved): a Machilipatnam dawn beach on the phone welcome
+  screen, and biryani, a vegetable stall and Bay of Bengal waves on the three home slides (the drawn art hides when a
+  photo shows). Credits are on `/photo-credits.html` (linked in the footer) and in `apps/web/public/photos/CREDITS.md`.
+  A mango photo is saved but not used yet.
+
 ### Breadcrumbs, GPS detect, search box (19 December)
 - **Breadcrumbs** on every customer screen (Home / your town / store, Cart / Checkout, My orders / Order tracking). Each earlier step is tappable. On phones the middle steps fold into "...".
 - **Detect current location:** the location sheet's first button now reads "Detect current location, Using GPS". It reads the phone's GPS and names the area through OpenStreetMap (for example "Patel Nagar, Bapatla") instead of "My current location". A blocked-permission message explains what to do. On a first visit the sheet opens by itself, once.

@@ -14,6 +14,7 @@ import { Slider, SideMenu, Rail } from './Premium'
 import { VoiceButton } from './Voice'
 import { Suggestions, useSuggestions, type Item } from './Suggest'
 import { Crumbs, type Crumb } from './Crumbs'
+import { recentSearches, useFavourites } from './Saved'
 import { Welcome } from './Welcome'
 import { Tour, useTour } from './Tour'
 import { CUSTOMER_TOUR, PARTNER_TOUR, RIDER_TOUR } from './tours'
@@ -84,6 +85,7 @@ function App() {
   const [place, setPlace] = useState<Place | null>(savedPlace.get)
   const [placeOpen, setPlaceOpen] = useState(false)
   const suggestions = useSuggestions(search, place, searchFocus)
+  const fav = useFavourites()
   // First visit: offer to detect the location (or search for it) before showing stores.
   useEffect(() => {
     if (place || welcome || info || localStorage.getItem('oorilo-asked-place')) return
@@ -165,9 +167,9 @@ function App() {
   }
   const pickSuggestion = (item: Item) => {
     setSearchFocus(false); setSuggestAt(-1)
-    if (item.kind === 'store' || item.kind === 'dish') { setSearch(''); openMerchant(item.store as Merchant) }
-    else if (item.kind === 'cuisine') { setSearch(''); setKind('All'); setCuisine(item.name); loadMerchants() }
-    else { setSearch(item.text); loadMerchants(item.text) }
+    if (item.kind === 'store' || item.kind === 'dish') { recentSearches.add(item.kind === 'dish' ? item.name : item.store.name); setSearch(''); openMerchant(item.store as Merchant) }
+    else if (item.kind === 'cuisine') { recentSearches.add(item.name); setSearch(''); setKind('All'); setCuisine(item.name); loadMerchants() }
+    else { recentSearches.add(item.text); setSearch(item.text); loadMerchants(item.text) }
   }
   const selectCategory = (categoryId: string) => {
     if (!merchant) return
@@ -331,7 +333,7 @@ function App() {
 
       {screen === 'home' && <main className="page">
         <h1 className="visually-hidden">{brand.tagline}</h1>
-        <form className="search home-search" role="search" onSubmit={e => { e.preventDefault(); setSearchFocus(false); loadMerchants(search.trim()) }}>
+        <form className="search home-search" role="search" onSubmit={e => { e.preventDefault(); setSearchFocus(false); recentSearches.add(search); loadMerchants(search.trim()) }}>
           <Icon name="search" />
           <input type="search" value={search} role="combobox" aria-expanded={suggestions.length > 0} aria-controls="suggest-list" aria-autocomplete="list" aria-activedescendant={suggestAt >= 0 ? `suggest-list-${suggestAt}` : undefined}
             onChange={e => { setSearch(e.target.value); setSuggestAt(-1); if (!e.target.value && searched) loadMerchants() }} autoComplete="off"
@@ -342,14 +344,14 @@ function App() {
               else if (e.key === 'Enter' && suggestAt >= 0 && suggestions[suggestAt]) { e.preventDefault(); pickSuggestion(suggestions[suggestAt]) }
             }}
             placeholder="Search stores, dishes or cuisines" aria-label="Search stores, dishes or cuisines" enterKeyHint="search" />
-          <VoiceButton onHeard={text => { setSearch(text); loadMerchants(text) }} />
+          <VoiceButton onHeard={text => { recentSearches.add(text); setSearch(text); loadMerchants(text) }} />
           <button className="primary" type="submit">Search</button>
           <Suggestions id="suggest-list" items={suggestions} active={suggestAt} onHover={setSuggestAt} onPick={pickSuggestion} />
         </form>
         {!searched && <Slider slides={[
-          { kicker: brand.appName, title: brand.tagline, action: 'Order food', art: 'biryani', onClick: () => { setKind('Food'); setCuisine('') } },
-          { kicker: 'Groceries', title: 'Daily needs from shops in your town', action: 'Shop groceries', art: 'grocery basket', onClick: () => { setKind('Grocery'); setCuisine('') } },
-          { kicker: 'Work with us', title: `Bring ${brand.appName} to your town`, action: 'Franchise enquiry', art: 'juice', onClick: () => { location.hash = 'franchise' } },
+          { kicker: brand.appName, title: brand.tagline, action: 'Order food', art: 'biryani', photo: '/photos/slide-food.webp', onClick: () => { setKind('Food'); setCuisine('') } },
+          { kicker: 'Groceries', title: 'Daily needs from shops in your town', action: 'Shop groceries', art: 'grocery basket', photo: '/photos/slide-grocery.webp', onClick: () => { setKind('Grocery'); setCuisine('') } },
+          { kicker: 'Work with us', title: `Bring ${brand.appName} to your town`, action: 'Franchise enquiry', art: 'juice', photo: '/photos/slide-coast.webp', onClick: () => { location.hash = 'franchise' } },
         ]} />}
         <div className="segmented kinds" role="group" aria-label="Show">
           <i style={{ transform: `translateX(${KINDS.indexOf(kind) * 100}%)` }} />
@@ -372,6 +374,10 @@ function App() {
             </button>)}
           </Rail>
         </>}
+        {!searched && kind === 'All' && !loading && merchants.some(m => fav.has(m.id)) && <section aria-label="Your favourites">
+          <div className="section-head"><h2>Your favourites</h2></div>
+          <div className="merchant-grid">{merchants.filter(m => fav.has(m.id)).map((item, i) => <MerchantCard key={item.id} index={i} merchant={item} onClick={() => openMerchant(item)} saved onSave={() => fav.toggle(item.id)} />)}</div>
+        </section>}
         <div className="section-head">
           <h2>{searched ? `Results for “${searched}”` : place && kind === 'All' ? 'Stores near you' : kind === 'Grocery' ? 'Grocery stores' : kind === 'Food' ? 'Places to eat' : 'All stores'}</h2>
           {!loading && !homeError && <span className="muted" role="status">{shown.length} {shown.length === 1 ? 'place' : 'places'}</span>}
@@ -381,7 +387,7 @@ function App() {
           : !shown.length && !searched && kind === 'All' && place ? <Empty title="No stores near you yet" text="Try another area."><button className="secondary" onClick={() => setPlaceOpen(true)}>Change location</button></Empty>
           : !shown.length && !searched && kind === 'All' ? <Empty title="No stores yet" text="Stores are joining soon. Please check back." />
           : !shown.length ? <Empty title="Nothing matches yet" text={searched ? 'Try another name, or clear the search.' : 'No stores in this group yet.'}><button className="secondary" onClick={() => { setSearch(''); setKind('All'); setCuisine(''); loadMerchants() }}>Show all stores</button></Empty>
-          : <div className="merchant-grid">{shown.map((item, i) => <MerchantCard key={item.id} index={i} merchant={item} onClick={() => openMerchant(item)} />)}</div>}
+          : <div className="merchant-grid">{shown.map((item, i) => <MerchantCard key={item.id} index={i} merchant={item} onClick={() => openMerchant(item)} saved={fav.has(item.id)} onSave={() => fav.toggle(item.id)} />)}</div>}
         <LoadMore show={!loading && !homeError && moreStores} onClick={() => loadMerchants(searched, savedPlace.get(), storePages + 1)} />
       </main>}
 
@@ -392,6 +398,7 @@ function App() {
           <div className="store-info">
             <p className={merchant.isOpen === false ? 'badge closed' : 'badge open'}>{merchant.isOpen === false ? 'Closed now' : 'Open now'}</p>
             <h1>{merchant.name}</h1>
+            <HeartButton saved={fav.has(merchant.id)} name={merchant.name} onClick={() => fav.toggle(merchant.id)} />
             {merchant.description && <p>{merchant.description}</p>}
             <p className="meta"><Stars rating={merchant.rating} count={merchant.reviewCount} /><span><Icon name="clock" />{merchant.estimatedPrepTime || 30} min</span><span>{fee(merchant.deliveryFee)}</span>{!!merchant.minOrderAmount && <span>Min. {money(merchant.minOrderAmount)}</span>}</p>
           </div>
@@ -500,9 +507,9 @@ function App() {
   </div></MotionConfig></LazyMotion>
 }
 
-function MerchantCard({ merchant, index, onClick }: { merchant: Merchant; index: number; onClick: () => void }) {
+function MerchantCard({ merchant, index, onClick, saved, onSave }: { merchant: Merchant; index: number; onClick: () => void; saved: boolean; onSave: () => void }) {
   const closed = merchant.isOpen === false
-  return <button className={closed ? 'merchant-card is-closed' : 'merchant-card'} style={{ '--i': Math.min(index, 8) } as React.CSSProperties} onClick={onClick}>
+  return <div className="merchant-wrap"><button className={closed ? 'merchant-card is-closed' : 'merchant-card'} style={{ '--i': Math.min(index, 8) } as React.CSSProperties} onClick={onClick}>
     <span className="card-media">
       <Thumb className="card-image" src={merchant.coverImageUrl || merchant.imageUrl} name={`${merchant.name} ${merchant.cuisineTypes?.join(' ') || ''}`} />
       <span className={closed ? 'badge closed' : 'badge open'}>{closed ? 'Closed' : 'Open now'}{closed && merchant.opensAt && merchant.closesAt ? ` · hours ${merchant.opensAt}–${merchant.closesAt}` : ''}</span>
@@ -513,7 +520,11 @@ function MerchantCard({ merchant, index, onClick }: { merchant: Merchant; index:
       <span className="muted">{merchant.cuisineTypes?.join(' · ') || 'Local store'}</span>
       <span className="muted">{merchant.distance !== undefined && `${merchant.distance.toFixed(1)} km · `}{fee(merchant.deliveryFee)}{merchant.minOrderAmount ? ` · Min. ${money(merchant.minOrderAmount)}` : ''}</span>
     </span>
-  </button>
+  </button><HeartButton saved={saved} name={merchant.name} onClick={onSave} /></div>
+}
+
+function HeartButton({ saved, name, onClick }: { saved: boolean; name: string; onClick: () => void }) {
+  return <button type="button" className={saved ? 'heart on' : 'heart'} aria-pressed={saved} aria-label={saved ? `Remove ${name} from favourites` : `Save ${name} to favourites`} onClick={onClick}><Icon name="heart" /></button>
 }
 
 function Stepper({ name, quantity, busy, onChange }: { name: string; quantity: number; busy: boolean; onChange: (quantity: number) => void }) {

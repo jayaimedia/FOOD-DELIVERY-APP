@@ -14,3 +14,4 @@
 @media (prefers-reduced-motion: reduce) { .welcome *, .welcome { animation: none !important; } }
 @media (min-width: 801px) { .welcome-card { width: 26rem; margin-inline: auto; } }
 .welcome-card .text-button { justify-self: center; min-height: 44px; }
+.welcome-photo ~ .welcome-wave { display: none; }

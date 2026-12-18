@@ -502,3 +502,22 @@ footer.site-footer span:first-child { color: inherit; font-weight: 400; }
 .primary.detect .icon, .primary.detect svg { flex: none; }
 .primary.detect span { display: grid; }
 .primary.detect small { font-weight: 400; opacity: .85; }
+
+/* Favourites and recent searches */
+.merchant-wrap { position: relative; display: flex; min-width: 0; }
+.merchant-wrap > .merchant-card { flex: 1; min-width: 0; }
+.heart { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .92); color: var(--brand); box-shadow: 0 2px 8px rgb(10 40 50 / .2); cursor: pointer; }
+.heart .icon { width: 1.35rem; height: 1.35rem; fill: none; stroke: currentColor; stroke-width: 2; }
+.heart.on .icon { fill: #d6455d; stroke: #d6455d; }
+.heart:focus-visible { outline: 3px solid var(--accent-ink, var(--brand)); outline-offset: 2px; }
+.merchant-wrap > .heart { position: absolute; top: .5rem; right: .5rem; z-index: 2; }
+.store-info .heart { margin-block: .25rem; }
+.suggest-head { display: flex; align-items: center; justify-content: space-between; padding: .4rem .65rem .2rem; color: var(--muted); font-size: .8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.suggest-head button, .suggest-x { min-width: 2.75rem; min-height: 2.75rem; border: 0; background: none; color: var(--brand); font: inherit; cursor: pointer; }
+.suggest-head button { text-transform: none; letter-spacing: 0; font-weight: 600; }
+.suggest-x { margin-left: auto; font-size: 1.4rem; color: var(--muted); }
+.suggest-row.recent .suggest-main { flex: 1; }
+/* With a real photo the drawn art steps aside and the text sits on a deeper teal wash so it stays readable. */
+.slide:has(.slide-photo) .slide-art { display: none; }
+.slide:has(.slide-photo)::before { background: linear-gradient(90deg, color-mix(in srgb, var(--brand) 94%, transparent), color-mix(in srgb, var(--brand) 70%, transparent) 55%, color-mix(in srgb, var(--brand) 28%, transparent)); }
+.slide:has(.slide-photo) .slide-text { max-width: 78%; text-shadow: 0 1px 12px rgb(5 40 46 / .45); }

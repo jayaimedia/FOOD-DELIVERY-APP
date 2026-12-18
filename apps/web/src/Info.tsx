@@ -124,7 +124,7 @@ export function Footer() {
   const link = (id: InfoPage) => <a key={id} href={`#${id}`}>{INFO_PAGES[id]}</a>
   return <footer className="site-footer">
     <div className="foot-brand"><b>{appName}</b><span>{tagline}</span></div>
-    <nav aria-label="Learn more"><h2>Learn more</h2>{(['privacy', 'security', 'terms', 'refunds', 'delete-account'] as const).map(link)}</nav>
+    <nav aria-label="Learn more"><h2>Learn more</h2>{(['privacy', 'security', 'terms', 'refunds', 'delete-account'] as const).map(link)}<a href="/photo-credits.html">Photo credits</a></nav>
     <nav aria-label="Help"><h2>Help</h2>{(['help', 'fraud', 'contact', 'franchise'] as const).map(link)}</nav>
     <div>
       <h2>{social.length ? 'Social links' : 'On your phone'}</h2>
