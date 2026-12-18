@@ -1,4 +1,5 @@
 import { FoodArt } from './art'
+import { t, locale } from './i18n'
 import { useCallback, useEffect, useRef, useState, type ReactNode, lazy, Suspense, useMemo } from 'react'
 import type { Pin } from './LiveMap'
 import { api, send, money, label, errorText } from './api'
@@ -30,6 +31,7 @@ const PATHS: Record<string, string> = {
   pin: 'M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 12a2 2 0 100-4 2 2 0 000 4z',
   back: 'M15 5l-7 7 7 7',
   close: 'M6 6l12 12M18 6L6 18',
+  settings: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12c0-.4 0-.8-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 00-2-1.2L14 3h-4l-.4 2.6a7 7 0 00-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9a7 7 0 002 1.2L10 21h4l.4-2.6a7 7 0 002-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z',
   heart: 'M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z',
   clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
   star: 'M12 4l2.4 5 5.6.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.6-.8z',
@@ -59,7 +61,7 @@ export function Empty({ title, text, icon = 'search', children }: { title: strin
 }
 
 export function Skeleton({ kind, count }: { kind: 'card' | 'product' | 'row'; count: number }) {
-  return <div className={`skeleton-${kind}s`} role="status" aria-label="Loading">
+  return <div className={`skeleton-${kind}s`} role="status" aria-label={t('Loading')}>
     {Array.from({ length: count }, (_, i) => <div key={i} className={`skeleton sk-${kind}`} />)}
   </div>
 }
@@ -84,7 +86,7 @@ export function Sheet({ title, eyebrow, className, onClose, children }: { title:
     onClose={() => { if (!ref.current?.open) onClose() }}
     onClick={e => { if (e.target === ref.current) leave() }}>
     <div className="sheet-body">
-      <button type="button" className="icon-button sheet-close" onClick={leave} aria-label="Close"><Icon name="close" /></button>
+      <button type="button" className="icon-button sheet-close" onClick={leave} aria-label={t('Close')}><Icon name="close" /></button>
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}
       <h2>{title}</h2>
       {children}
@@ -108,9 +110,9 @@ export function slotsFor(opensAt?: string, closesAt?: string, now = new Date()) 
     const times: { value: string; text: string }[] = []
     for (let m = 0; m < 1440; m += 30) {
       const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, m)
-      if (at.getTime() >= earliest && inside(m)) times.push({ value: at.toISOString(), text: at.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) })
+      if (at.getTime() >= earliest && inside(m)) times.push({ value: at.toISOString(), text: at.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' }) })
     }
-    if (times.length) days.push({ label: d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : day.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' }), times })
+    if (times.length) days.push({ label: d === 0 ? t('Today') : d === 1 ? t('Tomorrow') : day.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'short' }), times })
   }
   return days
 }
@@ -151,7 +153,7 @@ export function Checkout({ onPlaced, subtotal, deliveryFee, minOrder, items, sto
     setLocating(true)
     navigator.geolocation.getCurrentPosition(
       p => { setSpot({ latitude: p.coords.latitude, longitude: p.coords.longitude }); setError(''); setLocating(false) },
-      () => { setError('Allow location access so we can check you are within delivery range'); setLocating(false) })
+      () => { setError(t('Allow location access so we can check you are within delivery range')); setLocating(false) })
   }
 
   const saveAddress = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -182,29 +184,28 @@ export function Checkout({ onPlaced, subtotal, deliveryFee, minOrder, items, sto
 
   return <div className="split">
     <section>
-      <h1>Checkout</h1>
-      <div className="segmented" role="group" aria-label="How do you want your order">
-        {[['DELIVERY', 'Deliver to me'], ['PICKUP', 'I’ll pick it up']].map(([value, text]) =>
+      <h1>{t('Checkout')}</h1>
+      <div className="segmented" role="group" aria-label={t('How do you want your order')}>
+        {[['DELIVERY', t('Deliver to me')], ['PICKUP', 'I’ll pick it up']].map(([value, text]) =>
           <button key={value} type="button" aria-pressed={type === value} onClick={() => setType(value)}>{text}</button>)}
       </div>
 
       <div className="panel">
-        <h3>{type === 'DELIVERY' ? 'Delivery time' : 'Pickup time'}</h3>
-        <label className="when">When do you want it?
-          <select value={when} onChange={e => setWhen(e.target.value)}>
-            {openNow && <option value="">As soon as possible</option>}
+        <h3>{type === 'DELIVERY' ? t('Delivery time') : t('Pickup time')}</h3>
+        <label className="when">{t('When do you want it?')}<select value={when} onChange={e => setWhen(e.target.value)}>
+            {openNow && <option value="">{t('As soon as possible')}</option>}
             {slots.map(day => <optgroup key={day.label} label={day.label}>{day.times.map(t => <option key={t.value} value={t.value}>{`${day.label}, ${t.text}`}</option>)}</optgroup>)}
           </select>
         </label>
-        {!openNow && <small className="muted">The store is closed right now. Pick a time when it is open.</small>}
-        {!openNow && !slots.length && <div className="notice">No times are open in the next 3 days.</div>}
+        {!openNow && <small className="muted">{t('The store is closed right now. Pick a time when it is open.')}</small>}
+        {!openNow && !slots.length && <div className="notice">{t('No times are open in the next 3 days.')}</div>}
       </div>
 
       {type === 'DELIVERY' && <div className="panel">
-        <h3>Delivery address</h3>
+        <h3>{t('Delivery address')}</h3>
         {!addresses ? <Skeleton kind="row" count={2} /> : !adding ? <>
           <fieldset className="choices">
-            <legend className="visually-hidden">Deliver to</legend>
+            <legend className="visually-hidden">{t('Deliver to')}</legend>
             {addresses.map(a => <label className="choice" key={a.id}>
               <input type="radio" name="address" checked={addressId === a.id} onChange={() => setAddressId(a.id)} />
               <span><b>{a.street}</b><small>{a.city} {a.postalCode}</small></span>
@@ -212,15 +213,15 @@ export function Checkout({ onPlaced, subtotal, deliveryFee, minOrder, items, sto
           </fieldset>
           <button type="button" className="text-button" onClick={() => setAdding(true)}>+ Add another address</button>
         </> : <form className="checkout-form" onSubmit={saveAddress}>
-          <label>Street and house number<input name="street" required minLength={3} autoComplete="street-address" /></label>
-          <label>Town or city<input name="city" required defaultValue="Bapatla" /></label>
-          <label>State<input name="state" required defaultValue="Andhra Pradesh" /></label>
-          <label>PIN code<input name="postalCode" required pattern="\d{6}" inputMode="numeric" autoComplete="postal-code" /></label>
+          <label>{t('Street and house number')}<input name="street" required minLength={3} autoComplete="street-address" /></label>
+          <label>{t('Town or city')}<input name="city" required defaultValue="Bapatla" /></label>
+          <label>{t('State')}<input name="state" required defaultValue="Andhra Pradesh" /></label>
+          <label>{t('PIN code')}<input name="postalCode" required pattern="\d{6}" inputMode="numeric" autoComplete="postal-code" /></label>
           <button type="button" className={spot ? 'secondary done' : 'secondary'} onClick={locate} disabled={locating}>
-            <Icon name={spot ? 'check' : 'pin'} />{locating ? 'Finding you…' : spot ? 'Location captured' : 'Use my current location'}
+            <Icon name={spot ? 'check' : 'pin'} />{locating ? t('Finding you…') : spot ? t('Location captured') : t('Use my current location')}
           </button>
-          <button className="primary full" type="submit">Save address</button>
-          {addresses.length > 0 && <button type="button" className="text-button" onClick={() => setAdding(false)}>Use a saved address</button>}
+          <button className="primary full" type="submit">{t('Save address')}</button>
+          {addresses.length > 0 && <button type="button" className="text-button" onClick={() => setAdding(false)}>{t('Use a saved address')}</button>}
         </form>}
       </div>}
     </section>
@@ -229,26 +230,26 @@ export function Checkout({ onPlaced, subtotal, deliveryFee, minOrder, items, sto
       <h3>{storeName}</h3>
       {items.map(i => <div className="line" key={i.id}><span>{i.quantity} × {i.product.name}</span><span>{money(i.product.price * i.quantity)}</span></div>)}
       <hr />
-      <div className="line"><span>Subtotal</span><span>{money(subtotal)}</span></div>
-      <div className="line"><span>Delivery fee</span><span>{money(fee)}</span></div>
-      <div className="line"><span>Platform fee (5%)</span><span>{money(percent)}</span></div>
-      <div className="line"><span>Tax (5%)</span><span>{money(percent)}</span></div>
+      <div className="line"><span>{t('Subtotal')}</span><span>{money(subtotal)}</span></div>
+      <div className="line"><span>{t('Delivery fee')}</span><span>{money(fee)}</span></div>
+      <div className="line"><span>{t('Platform fee (5%)')}</span><span>{money(percent)}</span></div>
+      <div className="line"><span>{t('Tax (5%)')}</span><span>{money(percent)}</span></div>
       {discount > 0 && <div className="line"><span>Code {offer!.code}</span><span>− {money(discount)}</span></div>}
       <div className="coupon">
-        <input value={code} onChange={e => setCode(e.target.value.toUpperCase())} maxLength={20} placeholder="Offer code" aria-label="Offer code" />
-        <button type="button" className="secondary" onClick={applyCode} disabled={code.trim().length < 3}>Apply</button>
+        <input value={code} onChange={e => setCode(e.target.value.toUpperCase())} maxLength={20} placeholder={t('Offer code')} aria-label={t('Offer code')} />
+        <button type="button" className="secondary" onClick={applyCode} disabled={code.trim().length < 3}>{t('Apply')}</button>
       </div>
       {codeProblem && <div className="form-error" role="alert">{codeProblem}</div>}
-      <div className="line grand"><span>{payBy === 'UPI' ? 'To pay by UPI' : 'To pay in cash'}</span><span>{money(total)}</span></div>
-      {upiOn && <div className="segmented" role="group" aria-label="How will you pay">
-        {[['CASH', 'Cash'], ['UPI', 'UPI on delivery']].map(([value, text]) => <button key={value} type="button" aria-pressed={payBy === value} onClick={() => setPayBy(value)}>{value === 'UPI' && type === 'PICKUP' ? 'UPI at the store' : text}</button>)}
+      <div className="line grand"><span>{payBy === 'UPI' ? t('To pay by UPI') : t('To pay in cash')}</span><span>{money(total)}</span></div>
+      {upiOn && <div className="segmented" role="group" aria-label={t('How will you pay')}>
+        {[['CASH', t('Cash')], ['UPI', t('UPI on delivery')]].map(([value, text]) => <button key={value} type="button" aria-pressed={payBy === value} onClick={() => setPayBy(value)}>{value === 'UPI' && type === 'PICKUP' ? t('UPI at the store') : text}</button>)}
       </div>}
       <form className="checkout-form" onSubmit={place}>
-        <label>Order notes (optional)<textarea name="notes" placeholder="Anything the store should know?" /></label>
+        <label>{t('Order notes (optional)')}<textarea name="notes" placeholder={t('Anything the store should know?')} /></label>
         {short > 0 && <div className="notice">Add {money(short)} more to reach the {money(minOrder)} minimum order.</div>}
         {error && <div className="form-error" role="alert">{error}</div>}
         <button className="primary full" type="submit" disabled={busy || short > 0 || (!openNow && !when) || (type === 'DELIVERY' && (!addressId || adding))}>
-          {busy ? 'Placing order…' : when ? `Schedule order · ${money(total)}` : `Place order · ${money(total)}`}
+          {busy ? t('Placing order…') : when ? t('Schedule order · {amount}', { amount: money(total) }) : t('Place order · {amount}', { amount: money(total) })}
         </button>
       </form>
     </aside>
@@ -266,8 +267,8 @@ const PICKUP_STEPS = [
 ]
 const CANCELLABLE = ['PENDING', 'CONFIRMED']
 const FINISHED = ['DELIVERED', 'CANCELLED', 'REFUNDED']
-const day = (value: string) => new Date(value).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
-const time = (value: string) => new Date(value).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
+const day = (value: string) => new Date(value).toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+const time = (value: string) => new Date(value).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })
 
 // The map library loads only when an order is being tracked.
 const LiveMap = lazy(() => import('./LiveMap'))
@@ -281,8 +282,8 @@ function km(a: Spot, b: Spot) {
   const h = Math.sin(rad(b.latitude - a.latitude) / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(rad(b.longitude - a.longitude) / 2) ** 2
   return 12742 * Math.asin(Math.sqrt(h))
 }
-const far = (d: number | null) => d == null ? '' : d < 1 ? `${Math.max(10, Math.round(d * 100) * 10)} m` : `${d.toFixed(1)} km`
-const ago = (iso: string) => { const s = Math.max(0, Math.round((Date.now() - +new Date(iso)) / 1000)); return s < 60 ? `${s} s ago` : `${Math.round(s / 60)} min ago` }
+const far = (d: number | null) => d == null ? '' : d < 1 ? t('{n} m', { n: Math.max(10, Math.round(d * 100) * 10) }) : t('{n} km', { n: d.toFixed(1) })
+const ago = (iso: string) => { const s = Math.max(0, Math.round((Date.now() - +new Date(iso)) / 1000)); return s < 60 ? t('{n} s ago', { n: s }) : t('{n} min ago', { n: Math.round(s / 60) }) }
 
 /** The map for a delivery: store, you and the rider, with real straight-line distances and a plain status line. */
 function TrackingMap({ order }: { order: OrderDetail }) {
@@ -293,7 +294,7 @@ function TrackingMap({ order }: { order: OrderDetail }) {
   const pins = useMemo(() => {
     const list: Pin[] = []
     const add = (id: Pin['id'], label: string, at: Spot) => { if (has(at)) list.push({ id, label, latitude: at.latitude, longitude: at.longitude }) }
-    add('store', 'Store', merchant); add('home', 'You', home); add('rider', 'Rider', rider)
+    add('store', t('Store'), merchant); add('home', 'You', home); add('rider', 'Rider', rider)
     return list
   }, [merchant.latitude, merchant.longitude, home?.latitude, home?.longitude, rider?.latitude, rider?.longitude])
   const line = useMemo<[number, number][] | undefined>(() => {
@@ -305,24 +306,24 @@ function TrackingMap({ order }: { order: OrderDetail }) {
   const storeToYou = km(merchant, home)
   const riderToTarget = rider ? km(rider, target) : null
   const name = order.driver?.firstName
-  const status = order.status === 'PENDING' ? `Waiting for ${merchant.name} to accept your order`
-    : order.status === 'CONFIRMED' || order.status === 'PREPARING' ? `${merchant.name} is preparing your order`
-    : order.status === 'READY_FOR_PICKUP' ? 'Your order is packed. Waiting for a rider to accept'
-    : order.status === 'DRIVER_ASSIGNED' ? (rider ? `${name || 'Your rider'} is on the way to ${merchant.name}` : `${name || 'A rider'} accepted and will head to ${merchant.name}`)
-    : rider ? `${name || 'Your rider'} is on the way to you` : 'Waiting for the rider’s position…'
+  const status = order.status === 'PENDING' ? t('Waiting for {name} to accept your order', { name: merchant.name })
+    : order.status === 'CONFIRMED' || order.status === 'PREPARING' ? t('{name} is preparing your order', { name: merchant.name })
+    : order.status === 'READY_FOR_PICKUP' ? t('Your order is packed. Waiting for a rider to accept')
+    : order.status === 'DRIVER_ASSIGNED' ? (rider ? t('{who} is on the way to {store}', { who: name || t('Your rider'), store: merchant.name }) : t('{who} accepted and will head to {store}', { who: name || t('A rider'), store: merchant.name }))
+    : rider ? t('{who} is on the way to you', { who: name || t('Your rider') }) : t('Waiting for the rider’s position…')
   const fresh = rider ? Date.now() - +new Date(rider.createdAt) < 120000 : false
   const from = rider && has(rider) ? rider : merchant
   const directions = has(from) && has(target) ? `https://www.google.com/maps/dir/?api=1&origin=${from.latitude},${from.longitude}&destination=${target.latitude},${target.longitude}` : ''
-  return <section className="tracking" aria-label="Live map">
+  return <section className="tracking" aria-label={t('Live map')}>
     <p className="tracking-status" role="status"><b>{status}</b></p>
     <Suspense fallback={<div className="live-map" />}><LiveMap pins={pins} line={line} /></Suspense>
     <ul className="tracking-facts">
-      {storeToYou != null && <li><span>Store to your address</span><b>{far(storeToYou)}</b></li>}
-      {riderToTarget != null && <li><span>{toStore ? 'Rider to store' : 'Rider to you'}</span><b>{far(riderToTarget)}</b></li>}
-      {rider && <li><span>Rider location</span><b className={fresh ? '' : 'late'}>{fresh ? `updated ${ago(rider.createdAt)}` : `last seen ${ago(rider.createdAt)}`}</b></li>}
+      {storeToYou != null && <li><span>{t('Store to your address')}</span><b>{far(storeToYou)}</b></li>}
+      {riderToTarget != null && <li><span>{toStore ? t('Rider to store') : t('Rider to you')}</span><b>{far(riderToTarget)}</b></li>}
+      {rider && <li><span>{t('Rider location')}</span><b className={fresh ? '' : 'late'}>{fresh ? t('updated {when}', { when: ago(rider.createdAt) }) : t('last seen {when}', { when: ago(rider.createdAt) })}</b></li>}
     </ul>
-    <p className="muted small">Distances are in a straight line, not by road. The dashed line shows the direction only.</p>
-    {directions && <a className="secondary full" href={directions} target="_blank" rel="noreferrer">Open route in Maps</a>}
+    <p className="muted small">{t('Distances are in a straight line, not by road. The dashed line shows the direction only.')}</p>
+    {directions && <a className="secondary full" href={directions} target="_blank" rel="noreferrer">{t('Open route in Maps')}</a>}
   </section>
 }
 
@@ -332,8 +333,8 @@ export function TrackOrder({ id, onBack }: { id: string; onBack: () => void }) {
   const { error, act } = usePolling(load)
 
   if (!order) return <main className="page slim">
-    <button className="back" onClick={onBack}><Icon name="back" />Your orders</button>
-    {error ? <Empty icon="alert" title="Could not load this order" text={error} /> : <Skeleton kind="row" count={5} />}
+    <button className="back" onClick={onBack}><Icon name="back" />{t('Your orders')}</button>
+    {error ? <Empty icon="alert" title={t('Could not load this order')} text={error} /> : <Skeleton kind="row" count={5} />}
   </main>
 
   const steps = order.deliveryType === 'PICKUP' ? PICKUP_STEPS : DELIVERY_STEPS
@@ -343,14 +344,14 @@ export function TrackOrder({ id, onBack }: { id: string; onBack: () => void }) {
   const vehicle = order.driver?.driverProfile
 
   return <main className="page slim">
-    <button className="back" onClick={onBack}><Icon name="back" />Your orders</button>
+    <button className="back" onClick={onBack}><Icon name="back" />{t('Your orders')}</button>
     <p className="eyebrow">Order #{order.orderNumber.slice(-6)} · {order.merchant.name}</p>
-    <h1 aria-live="polite">{stopped ? `Order ${label(order.status)}` : steps[at]?.[1] || label(order.status)}</h1>
-    {!FINISHED.includes(order.status) && order.scheduledFor && <p className="muted">Scheduled for {day(order.scheduledFor)}</p>}
-    {!FINISHED.includes(order.status) && !order.scheduledFor && order.estimatedDeliveryTime && <p className="muted">Expected around {time(order.estimatedDeliveryTime)}</p>}
+    <h1 aria-live="polite">{stopped ? t('Order {status}', { status: label(order.status) }) : steps[at]?.[1] || label(order.status)}</h1>
+    {!FINISHED.includes(order.status) && order.scheduledFor && <p className="muted">{t('Scheduled for {when}', { when: day(order.scheduledFor) })}</p>}
+    {!FINISHED.includes(order.status) && !order.scheduledFor && order.estimatedDeliveryTime && <p className="muted">{t('Expected around {when}', { when: time(order.estimatedDeliveryTime) })}</p>}
     {error && <div className="form-error" role="alert">{error}</div>}
 
-    {!stopped && <div className="progress" role="progressbar" aria-label="Order progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={at + 1}>
+    {!stopped && <div className="progress" role="progressbar" aria-label={t('Order progress')} aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={at + 1}>
       <i style={{ transform: `scaleX(${(at + 1) / steps.length})` }} />
     </div>}
 
@@ -365,24 +366,24 @@ export function TrackOrder({ id, onBack }: { id: string; onBack: () => void }) {
 
     {order.driver && !FINISHED.includes(order.status) && <div className="panel person">
       <Thumb className="avatar" name={order.driver.firstName} />
-      <span><b>{order.driver.firstName} is your rider</b>{vehicle?.vehicleNumber && <small>{vehicle.vehicleType && label(vehicle.vehicleType)} {vehicle.vehicleNumber}</small>}</span>
-      {order.driver.phone && <a className="secondary" href={`tel:${order.driver.phone}`}>Call</a>}
+      <span><b>{t('{name} is your rider', { name: order.driver.firstName })}</b>{vehicle?.vehicleNumber && <small>{vehicle.vehicleType && label(vehicle.vehicleType)} {vehicle.vehicleNumber}</small>}</span>
+      {order.driver.phone && <a className="secondary" href={`tel:${order.driver.phone}`}>{t('Call')}</a>}
     </div>}
 
     <div className="panel">
       {order.items.map(i => <div className="line" key={i.id}><span>{i.quantity} × {i.name}</span>{i.price !== undefined && <span>{money(i.price * i.quantity)}</span>}</div>)}
       <hr />
       <div className="line grand"><span>Total · {order.paymentMethod === 'UPI' ? 'UPI' : 'cash'}</span><span>{money(order.total)}</span></div>
-      {order.merchant.phone && <a className="text-button" href={`tel:${order.merchant.phone}`}>Call the store</a>}
-      {CANCELLABLE.includes(order.status) && <button className="text-button" onClick={() => act(() => send('POST', `/orders/${order.id}/cancel`, { reason: 'Cancelled by customer' }))}>Cancel order</button>}
+      {order.merchant.phone && <a className="text-button" href={`tel:${order.merchant.phone}`}>{t('Call the store')}</a>}
+      {CANCELLABLE.includes(order.status) && <button className="text-button" onClick={() => act(() => send('POST', `/orders/${order.id}/cancel`, { reason: t('Cancelled by customer') }))}>{t('Cancel order')}</button>}
     </div>
   </main>
 }
 
 /** Stars with the number of ratings; "New" until somebody has rated. */
 export function Stars({ rating, count }: { rating?: number; count?: number }) {
-  return count ? <span className="rating" aria-label={`Rated ${rating!.toFixed(1)} out of 5 by ${count}`}><Icon name="star" />{rating!.toFixed(1)} <small>({count})</small></span>
-    : <span className="rating new"><Icon name="star" />New</span>
+  return count ? <span className="rating" aria-label={t('Rated {r} out of 5 by {count}', { r: rating!.toFixed(1), count })}><Icon name="star" />{rating!.toFixed(1)} <small>({count})</small></span>
+    : <span className="rating new"><Icon name="star" />{t('New')}</span>
 }
 
 function RateOrder({ order, onRated }: { order: Order & { review?: { rating: number } | null }; onRated: () => void }) {
@@ -394,9 +395,9 @@ function RateOrder({ order, onRated }: { order: Order & { review?: { rating: num
     try { await send('POST', `/orders/${order.id}/rate`, { rating }); setMine(rating); onRated() }
     catch (e) { setProblem(errorText(e)) } finally { setBusy(false) }
   }
-  return <div className="rate" role="group" aria-label={mine ? `You rated this ${mine} out of 5` : 'Rate this order'}>
-    <span>{mine ? 'Your rating' : 'Rate this order'}</span>
-    {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" className={n <= mine ? 'on' : ''} disabled={busy || !!mine} aria-label={`${n} star${n > 1 ? 's' : ''}`} onClick={() => rate(n)}><Icon name="star" /></button>)}
+  return <div className="rate" role="group" aria-label={mine ? t('You rated this {n} out of 5', { n: mine }) : t('Rate this order')}>
+    <span>{mine ? t('Your rating') : t('Rate this order')}</span>
+    {[1, 2, 3, 4, 5].map(n => <button key={n} type="button" className={n <= mine ? 'on' : ''} disabled={busy || !!mine} aria-label={t('{n} star(s)', { n })} onClick={() => rate(n)}><Icon name="star" /></button>)}
     {problem && <small role="alert">{problem}</small>}
   </div>
 }
@@ -432,26 +433,26 @@ export function MyOrders({ onBack, onTrack, onReordered }: { onBack: () => void;
   }, [count])
   const { error, act } = usePolling(load)
   return <main className="page narrow">
-    <button className="back" onClick={onBack}><Icon name="back" />Keep browsing</button>
-    <h1>Your orders</h1>
+    <button className="back" onClick={onBack}><Icon name="back" />{t('Keep browsing')}</button>
+    <h1>{t('Your orders')}</h1>
     {(error || problem) && <div className="form-error" role="alert">{problem || error}</div>}
-    {again && <Sheet title="Replace your cart?" onClose={() => setAgain(null)}>
-      <p>Your cart already has items. Ordering again from <b>{again.merchant.name}</b> will clear it first.</p>
-      <button className="primary full" disabled={adding} onClick={() => reorder(again, true)}>Clear cart and add</button>
-      <button className="secondary full" onClick={() => setAgain(null)}>Keep my cart</button>
+    {again && <Sheet title={t('Replace your cart?')} onClose={() => setAgain(null)}>
+      <p>{t('Your cart already has items. Ordering again from {store} will clear it first.', { store: again.merchant.name })}</p>
+      <button className="primary full" disabled={adding} onClick={() => reorder(again, true)}>{t('Clear cart and add')}</button>
+      <button className="secondary full" onClick={() => setAgain(null)}>{t('Keep my cart')}</button>
     </Sheet>}
     {!orders ? !error && <Skeleton kind="row" count={4} /> : !orders.length
-      ? <Empty icon="receipt" title="No orders yet" text="Your orders will show up here."><button className="primary" onClick={onBack}>Browse stores</button></Empty>
+      ? <Empty icon="receipt" title={t('No orders yet')} text={t('Your orders will show up here.')}><button className="primary" onClick={onBack}>{t('Browse stores')}</button></Empty>
       : orders.map(o => <article className="ticket" key={o.id}>
         <header><b>{o.merchant.name}</b><span className="status">{label(o.status)}</span></header>
-        {o.scheduledFor && !FINISHED.includes(o.status) && <p className="muted">Scheduled for {day(o.scheduledFor)}</p>}
+        {o.scheduledFor && !FINISHED.includes(o.status) && <p className="muted">{t('Scheduled for {when}', { when: day(o.scheduledFor) })}</p>}
         <p>{o.items.map(i => `${i.quantity} × ${i.name}`).join(', ')}</p>
         {o.status === 'DELIVERED' && <RateOrder order={o} onRated={() => act(async () => {})} />}
         <div className="row"><span>{money(o.total)} · {label(o.deliveryType)} · #{o.orderNumber.slice(-6)}</span>
           <span>
-            {CANCELLABLE.includes(o.status) && <button className="chip" onClick={() => act(() => send('POST', `/orders/${o.id}/cancel`, { reason: 'Cancelled by customer' }))}>Cancel</button>}
-            {FINISHED.includes(o.status) && <button className="chip on" disabled={adding} onClick={() => reorder(o)}>Order again</button>}
-            <button className={FINISHED.includes(o.status) ? 'chip' : 'chip on'} onClick={() => onTrack(o.id)}>{FINISHED.includes(o.status) ? 'Details' : 'Track'}</button>
+            {CANCELLABLE.includes(o.status) && <button className="chip" onClick={() => act(() => send('POST', `/orders/${o.id}/cancel`, { reason: t('Cancelled by customer') }))}>{t('Cancel')}</button>}
+            {FINISHED.includes(o.status) && <button className="chip on" disabled={adding} onClick={() => reorder(o)}>{t('Order again')}</button>}
+            <button className={FINISHED.includes(o.status) ? 'chip' : 'chip on'} onClick={() => onTrack(o.id)}>{FINISHED.includes(o.status) ? t('Details') : 'Track'}</button>
           </span></div>
       </article>)}
     <LoadMore show={more} onClick={() => setCount(count + 1)} />

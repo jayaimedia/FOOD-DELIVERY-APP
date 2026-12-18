@@ -1,5 +1,6 @@
 // "Turn on order alerts": asks the browser for permission and tells the server about this device.
 import { useEffect, useState } from 'react'
+import { t } from './i18n'
 import { api, send, errorText } from './api'
 
 const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
@@ -40,7 +41,7 @@ export default function Notify() {
     } catch (error) { setProblem(errorText(error)) }
   }
   return <div className="notify">
-    <button type="button" className="ghost" onClick={turnOn}>Also alert me when the app is closed</button>
+    <button type="button" className="ghost" onClick={turnOn}>{t('Also alert me when the app is closed')}</button>
     {problem && <p className="alert" role="alert">{problem}</p>}
   </div>
 }

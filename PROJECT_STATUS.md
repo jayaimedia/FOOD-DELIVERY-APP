@@ -27,7 +27,7 @@ Not tried on a real phone. No photography yet.
 
 ## Features
 Sign-up, admin activation, store approval, menus, cart, cash orders (delivery and pickup), rider jobs,
-location picker with GPS detect (names the area) and area search, breadcrumbs, search suggestions (stores, dishes, cuisines), favourite stores and recent searches (kept on the device), nearby stores, live rider map, photo upload from the phone,
+location picker with GPS detect (names the area) and area search, breadcrumbs, search suggestions (stores, dishes, cuisines), favourite stores and recent searches (kept on the device), filter chips, Telugu and Hindi (customer app only; texts need native review), light/dark mode, a Settings sheet (accent colour, text size, reduce motion), nearby stores, live rider map, photo upload from the phone,
 veg-only filter, order again, automatic opening hours, theme settings in admin. A moving seaside welcome
 and sign-in screen opens first in the phone app. All four portals update live through a server stream. Admin has a Live map of active orders and riders, and the phone search has voice (both live). Orders can be booked for later (live; the small database migration ran on deploy).
 
@@ -41,7 +41,7 @@ and sign-in screen opens first in the phone app. All four portals update live th
 | Rider location | Website: only while the screen is on. Android app: also with the screen off (not tried on a phone) |
 | Free OpenStreetMap maps and search | Fine for a small pilot, not for heavy traffic |
 | Store opening hours | Automatic from the daily opening and closing times (India time); the switch closes early. Per-weekday hours are not editable |
-| Backups | Kept on the same server only |
+| Backups | Nightly on the server, integrity-checked with a hash, 14 days kept, plus settings files and `env.production`; use `/root/backup-oorilo.sh predeploy` before deploys. The owner's computer has one copy from 18 Dec (`pull-backup.ps1`, run by hand; not yet hash-checked). No cloud copy |
 | Rider-race test | Failed once, passed in four reruns; watch for it |
 | Play Store and App Store apps | Not in the stores. An Android test app (`apps/android-app`, built by GitHub Actions) opens the live site; not yet tried on a phone. No iPhone app |
 

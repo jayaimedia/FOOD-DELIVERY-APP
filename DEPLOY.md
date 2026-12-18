@@ -48,15 +48,21 @@ Back up, copy the new code, then run step 3 again.
 
 ### Nightly backup (installed on the server)
 
-`/root/backup-oorilo.sh` runs from `/etc/cron.d/oorilo-backup` at 20:30 UTC (2:00 am India time),
-keeps the newest 7 copies in `/root/backups/nightly`, and logs to `/var/log/oorilo-backup.log`.
-Uploaded photos are copied to `/root/backups/photos` in the same run; copies are never deleted.
-The copies are on the same server, so also download one now and then:
+`/root/backup-oorilo.sh` (the reviewed copy is `infrastructure/backup-oorilo.sh`) runs from `/etc/cron.d/oorilo-backup`
+at 20:30 UTC (2:00 am India time) and logs to `/var/log/oorilo-backup.log`. Each run:
+- writes a consistent copy of the database (`VACUUM INTO`), checks it with `PRAGMA integrity_check`, and only then keeps it;
+- saves it as `/root/backups/nightly/oorilo-DATE-TIME.db` with a `.sha256` file (check with `sha256sum -c`);
+- copies the settings files beside the database (`push.json`, `payment.json`, `google.json`, `brand.json`, `enquiries.json`,
+  whichever exist) and the server's `env.production` into `/root/backups/state/DATE-TIME-MODE/` (folder mode 700);
+- keeps nightly copies for 14 days and the state folders for 14 days; copies new uploaded photos to `/root/backups/photos`.
 
-    scp -i ~/.ssh/oorilo_deploy root@SERVER_IP:/root/backups/nightly/FILE.db .
+**Before a deploy run `/root/backup-oorilo.sh predeploy`.** Those copies go to `/root/backups/predeploy` (newest 10), so
+deploys never push out the nightly copies. Run with no word it is the nightly backup.
+
+The copies are on the same server, so also download one now and then (`pull-backup.ps1`, below).
 
 To restore, stop the API, copy the chosen file over `/data/oorilo.db` in the `api` container, remove any
-`/data/oorilo.db-wal` and `-shm` files, then start the API again. Take a fresh backup first.
+`/data/oorilo.db-journal`, `-wal` and `-shm` files, then start the API again. Take a fresh backup first.
 
 ## Demo site (demo.<domain>)
 Sample data only, in its own container with no volume; the live database is not used.

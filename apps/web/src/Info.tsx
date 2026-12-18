@@ -1,5 +1,6 @@
 // Contact, franchise and policy pages. Each has its own address (…/#privacy), so it can be shared or linked.
 import { useState } from 'react'
+import { t } from './i18n'
 import { send, errorText } from './api'
 import { useBrand } from './theme'
 import DeleteAccount from './DeleteAccount'
@@ -121,17 +122,17 @@ export function Footer() {
   const { appName, tagline } = useBrand()
   const social = Object.entries(SOCIAL).filter(([, url]) => url) as [keyof typeof SOCIAL, string][]
   const stores = Object.entries(STORES).filter(([, url]) => url)
-  const link = (id: InfoPage) => <a key={id} href={`#${id}`}>{INFO_PAGES[id]}</a>
+  const link = (id: InfoPage) => <a key={id} href={`#${id}`}>{t(INFO_PAGES[id])}</a>
   return <footer className="site-footer">
-    <div className="foot-brand"><b>{appName}</b><span>{tagline}</span></div>
-    <nav aria-label="Learn more"><h2>Learn more</h2>{(['privacy', 'security', 'terms', 'refunds', 'delete-account'] as const).map(link)}<a href="/photo-credits.html">Photo credits</a></nav>
-    <nav aria-label="Help"><h2>Help</h2>{(['help', 'fraud', 'contact', 'franchise'] as const).map(link)}</nav>
+    <div className="foot-brand"><b>{appName}</b><span>{t(tagline)}</span></div>
+    <nav aria-label={t('Learn more')}><h2>{t('Learn more')}</h2>{(['privacy', 'security', 'terms', 'refunds', 'delete-account'] as const).map(link)}<a href="/photo-credits.html">{t('Photo credits')}</a></nav>
+    <nav aria-label={t('Help')}><h2>{t('Help')}</h2>{(['help', 'fraud', 'contact', 'franchise'] as const).map(link)}</nav>
     <div>
-      <h2>{social.length ? 'Social links' : 'On your phone'}</h2>
+      <h2>{social.length ? t('Social links') : t('On your phone')}</h2>
       {social.length > 0 && <p className="social">{social.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noreferrer" aria-label={name}><svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[name]} /></svg></a>)}</p>}
-      {stores.length ? <p className="stores">{stores.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noreferrer"><small>Get it on</small>{name}</a>)}</p>
-        : <p>Order from your phone’s browser. Apps for the App Store and Google Play are not available yet.</p>}
+      {stores.length ? <p className="stores">{stores.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noreferrer"><small>{t('Get it on')}</small>{name}</a>)}</p>
+        : <p>{t('Order from your phone’s browser. Apps for the App Store and Google Play are not available yet.')}</p>}
     </div>
-    <p className="copy">By using {appName} you agree to our <a href="#terms">Terms of use</a>, <a href="#privacy">Privacy policy</a> and content rules. All trademarks belong to their respective owners.<br />© {new Date().getFullYear()} {appName}. All rights reserved.</p>
+    <p className="copy">{t('By using {name} you agree to our', { name: appName })} <a href="#terms">{t('Terms of use')}</a>, <a href="#privacy">{t('Privacy policy')}</a> {t('and content rules. All trademarks belong to their respective owners.')}<br />© {new Date().getFullYear()} {appName}. {t('All rights reserved.')}</p>
   </footer>
 }

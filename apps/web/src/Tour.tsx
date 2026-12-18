@@ -1,5 +1,6 @@
 // A short first-visit tour. It opens once per role on each device, can be skipped, and is reopened from the menu.
 import { useEffect, useRef, useState } from 'react'
+import { t } from './i18n'
 import './tour.css'
 
 export type TourStep = { title: string; text: string; icon: string }
@@ -25,15 +26,15 @@ export function Tour({ steps, onClose }: { steps: TourStep[]; onClose: () => voi
   const step = steps[at]
   const last = at === steps.length - 1
   return <dialog ref={ref} className="tour" aria-labelledby="tour-title" onCancel={e => { e.preventDefault(); onClose() }}>
-    <button type="button" className="tour-skip" onClick={onClose}>Skip</button>
+    <button type="button" className="tour-skip" onClick={onClose}>{t('Skip')}</button>
     <svg className="tour-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={step.icon} /></svg>
-    <p className="tour-count" aria-live="polite">Step {at + 1} of {steps.length}</p>
-    <h2 id="tour-title">{step.title}</h2>
-    <p>{step.text}</p>
+    <p className="tour-count" aria-live="polite">{t('Step {n} of {total}', { n: at + 1, total: steps.length })}</p>
+    <h2 id="tour-title">{t(step.title)}</h2>
+    <p>{t(step.text)}</p>
     <div className="tour-dots" aria-hidden="true">{steps.map((s, i) => <i key={s.title} className={i === at ? 'on' : ''} />)}</div>
     <div className="tour-actions">
-      <button type="button" className="tour-back" disabled={at === 0} onClick={() => setAt(at - 1)}>Back</button>
-      <button type="button" className="tour-next" autoFocus onClick={() => last ? onClose() : setAt(at + 1)}>{last ? 'Got it' : 'Next'}</button>
+      <button type="button" className="tour-back" disabled={at === 0} onClick={() => setAt(at - 1)}>{t('Back')}</button>
+      <button type="button" className="tour-next" autoFocus onClick={() => last ? onClose() : setAt(at + 1)}>{last ? t('Got it') : t('Next')}</button>
     </div>
   </dialog>
 }

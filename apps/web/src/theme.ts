@@ -43,17 +43,58 @@ function readable(colour: string, { text, bg, surface }: Config['colors']) {
   return text
 }
 
+export type Mode = 'auto' | 'light' | 'dark'
+const MODE_KEY = 'oorilo-mode'
+const readMode = (): Mode => { try { const m = localStorage.getItem(MODE_KEY); return m === 'light' || m === 'dark' ? m : 'auto' } catch { return 'auto' } }
+let mode: Mode = readMode()
+const dark = window.matchMedia?.('(prefers-color-scheme: dark)')
+const isDark = () => mode === 'dark' || (mode === 'auto' && !!dark?.matches)
+
+export type Look = { accent: string; scale: number; calm: boolean }
+export const ACCENTS = [
+  { name: 'Sea teal', hex: '' }, { name: 'Ocean blue', hex: '#1f5fa8' }, { name: 'Coral', hex: '#b9452f' },
+  { name: 'Violet', hex: '#6a45b8' }, { name: 'Leaf green', hex: '#2c7250' }, { name: 'Plum', hex: '#9a2f6b' },
+]
+export const SIZES = [{ name: 'Small', scale: 0.9 }, { name: 'Normal', scale: 1 }, { name: 'Large', scale: 1.15 }, { name: 'Extra large', scale: 1.3 }]
+const LOOK_KEY = 'oorilo-look'
+const LOOK_DEFAULT: Look = { accent: '', scale: 1, calm: false }
+const readLook = (): Look => {
+  try {
+    const v = JSON.parse(localStorage.getItem(LOOK_KEY) || 'null')
+    return {
+      accent: typeof v?.accent === 'string' && ACCENTS.some(a => a.hex === v.accent) ? v.accent : '',
+      scale: typeof v?.scale === 'number' && SIZES.some(z => z.scale === v.scale) ? v.scale : 1,
+      calm: v?.calm === true,
+    }
+  } catch { return LOOK_DEFAULT }
+}
+let look: Look = readLook()
+/** The chosen accent replaces the brand colour; the page tint follows it. */
+function withAccent(c: Config['colors']): Config['colors'] {
+  if (!look.accent) return c
+  return { ...c, brand: look.accent, brandContrast: contrast(look.accent, '#ffffff') >= 4.5 ? '#ffffff' : '#04181c', bg: mix(look.accent, '#ffffff', 0.94) }
+}
+
+/** Night colours made from the brand: a deep teal page, a slightly lighter card, soft light text. */
+function nightColors(c: Config['colors']): Config['colors'] {
+  return { brand: mix(c.brand, '#ffffff', 0.38), brandContrast: '#04181c', bg: mix(c.brand, '#000000', 0.8), surface: mix(c.brand, '#000000', 0.7), text: '#e4f1f2' }
+}
+
 function stylesheet(c: Config) {
-  const { colors } = c
+  const night = isDark()
+  const base = withAccent(c.colors)
+  const colors = night ? nightColors(base) : base
   const vars = {
     brand: colors.brand, 'brand-contrast': colors.brandContrast, bg: colors.bg, surface: colors.surface, text: colors.text,
     muted: readable(mix(colors.text, colors.bg, 0.4), colors),
+    ...(look.accent && !night ? { sky: mix(look.accent, '#ffffff', 0.8), secondary: look.accent } : {}),
+    ...(night ? { sky: mix(colors.surface, colors.brand, 0.25), secondary: mix(colors.brand, '#ffffff', 0.15) } : {}),
     border: mix(colors.surface, colors.text, 0.13),
     success: readable('#2c7250', colors), warning: readable('#8a5810', colors), danger: readable('#a92f45', colors),
     radius: `${c.radius}px`,
     'font-body': family(c.fontBody), 'font-display': family(c.fontDisplay),
-    'font-scale': c.fontScale,
-    motion: { full: 1, reduced: 0.5, off: 0 }[c.motion],
+    'font-scale': c.fontScale * look.scale,
+    motion: look.calm ? 0 : { full: 1, reduced: 0.5, off: 0 }[c.motion],
   }
   // :root:root outranks the defaults in tokens.css whichever stylesheet loads last.
   return `:root:root{color-scheme:${luminance(colors.bg) < 0.18 ? 'dark' : 'light'};${Object.entries(vars).map(([k, v]) => `--${k}:${v}`).join(';')}}
@@ -105,7 +146,7 @@ function apply(c: Config) {
   document.title = c.appName
   const themeColour = element('brand-theme-colour', 'meta')
   themeColour.name = 'theme-color'
-  themeColour.content = c.colors.brand
+  themeColour.content = isDark() ? nightColors(withAccent(c.colors)).bg : withAccent(c.colors).brand
 
   // Without a logo, the icon is the first letter of the name on the brand colour.
   const icon = c.logoDataUrl ?? `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="${c.colors.brand}"/><path d="M39 10c-10.5 0-18 7.6-18 17.5C21 39 32 48 39 55c7-7 18-16 18-27.500C57 17.600 49.5 10 39 10z" fill="#fff"/><circle cx="39" cy="28" r="9" fill="#ff9b45"/><path d="M7 22h10M4 31h13M9 40h11" stroke="#75c5ff" stroke-width="4.5" stroke-linecap="round"/></svg>`)}`
@@ -136,6 +177,26 @@ async function refresh() {
     update(next)
   } catch { /* offline: keep the cached look */ }
 }
+
+export function setLook(next: Partial<Look>) {
+  look = { ...look, ...next }
+  try { localStorage.setItem(LOOK_KEY, JSON.stringify(look)) } catch { /* still apply */ }
+  apply(current)
+  listeners.forEach(listener => listener())
+}
+export const useLook = () => useSyncExternalStore(subscribeMode, () => look)
+
+export function setMode(next: Mode) {
+  mode = next
+  try { localStorage.setItem(MODE_KEY, next) } catch { /* still apply */ }
+  apply(current)
+  listeners.forEach(listener => listener())
+}
+dark?.addEventListener?.('change', () => { if (mode === 'auto') { apply(current); listeners.forEach(listener => listener()) } })
+
+const subscribeMode = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener) } }
+export const useMode = () => useSyncExternalStore(subscribeMode, () => mode)
+export const darkNow = isDark
 
 /** Call once before the first render. Applies the cached look at once, then keeps it current. */
 export function startBrand() {

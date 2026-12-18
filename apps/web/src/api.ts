@@ -1,3 +1,4 @@
+import { t } from './i18n'
 export type User = { firstName?: string; role: string; status?: string }
 export type Auth = { accessToken: string; refreshToken?: string; user: User }
 
@@ -27,7 +28,7 @@ function post(path: string, data: unknown, token?: string): Promise<{ status: nu
 export async function postInBackground(path: string, data: unknown) {
   let response = await post(path, data, session.get()?.accessToken)
   if (response.status === 401 && await refresh()) response = await post(path, data, session.get()?.accessToken)
-  if (response.status >= 300) throw new Error(response.data?.message || 'Something went wrong')
+  if (response.status >= 300) throw new Error(response.data?.message || t('Something went wrong'))
 }
 
 // Access tokens last 15 minutes. One shared refresh, because each refresh token works once.
@@ -63,4 +64,4 @@ export const send = <T,>(method: string, path: string, data?: unknown) =>
 
 export const money = (value = 0) => `₹${value.toLocaleString('en-IN')}`
 export const errorText = (error: unknown) => error instanceof Error ? error.message : 'Something went wrong'
-export const label = (status: string) => status.toLowerCase().replaceAll('_', ' ')
+export const label = (status: string) => t(status.toLowerCase().replaceAll('_', ' '))

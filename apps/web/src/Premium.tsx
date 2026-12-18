@@ -1,4 +1,5 @@
 // Home slider and slide-in menu. Slides only say things that are true of the app; no made-up offers.
+import { t } from './i18n'
 import { useRef, useState } from 'react'
 import './premium.css'
 import { FoodArt } from './art'
@@ -20,7 +21,7 @@ export function Slider({ slides }: { slides: Slide[] }) {
   const track = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState(0)
   const show = (index: number) => track.current?.scrollTo({ left: index * track.current.clientWidth, behavior: reduced() ? 'auto' : 'smooth' })
-  return <section className="slider" aria-roledescription="carousel" aria-label="Highlights">
+  return <section className="slider" aria-roledescription="carousel" aria-label={t('Highlights')}>
     <div className="slides" ref={track} onScroll={e => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
       {slides.map((slide, i) => <button key={slide.title} type="button" className={`slide s${i % 3}`} aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}: ${slide.title}`} onClick={slide.onClick}>
         {slide.photo ? <SlidePhoto src={slide.photo} /> : null}
@@ -30,7 +31,7 @@ export function Slider({ slides }: { slides: Slide[] }) {
     </div>
     <svg className="slide-wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24c120 22 240 22 360 0s240-22 360 0 240 22 360 0 240-22 360 0v24H0z" /></svg>
     <span className="slide-count" aria-hidden="true">{String(at + 1).padStart(2, '0')}<i>/{String(slides.length).padStart(2, '0')}</i></span>
-    <div className="dots">{slides.map((slide, i) => <button key={slide.title} type="button" aria-label={`Show slide ${i + 1}`} aria-current={i === at ? 'true' : undefined} onClick={() => show(i)}><i /></button>)}</div>
+    <div className="dots">{slides.map((slide, i) => <button key={slide.title} type="button" aria-label={t('Show slide {n}', { n: i + 1 })} aria-current={i === at ? 'true' : undefined} onClick={() => show(i)}><i /></button>)}</div>
   </section>
 }
 
@@ -49,9 +50,9 @@ export type MenuItem = { icon: string; label: string; onClick: () => void }
 /** The menu that slides in from the left. */
 export function SideMenu({ title, subtitle, items, onClose }: { title: string; subtitle: string; items: MenuItem[]; onClose: () => void }) {
   return <Sheet className="side" eyebrow={subtitle} title={title} onClose={onClose}>
-    <nav className="side-links" aria-label="Menu">
+    <nav className="side-links" aria-label={t('Menu')}>
       {items.map((item, i) => <button key={item.label} type="button" style={{ '--i': i } as React.CSSProperties} onClick={() => { onClose(); item.onClick() }}><Icon name={item.icon} />{item.label}</button>)}
     </nav>
-    <p className="side-small">{Object.entries(INFO_PAGES).map(([id, label]) => <a key={id} href={`#${id}`} onClick={onClose}>{label}</a>)}</p>
+    <p className="side-small">{Object.entries(INFO_PAGES).map(([id, label]) => <a key={id} href={`#${id}`} onClick={onClose}>{t(label)}</a>)}</p>
   </Sheet>
 }

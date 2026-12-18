@@ -1,5 +1,6 @@
 // Shows a UPI QR code for one order, for the customer to scan at handover.
 import { useState } from 'react'
+import { t } from './i18n'
 import QRCode from 'qrcode'
 import { api, errorText, money } from './api'
 
@@ -16,11 +17,11 @@ export default function UpiPay({ orderId }: { orderId: string }) {
     } catch (error) { setProblem(errorText(error)) }
   }
   return <div className="upi">
-    {!code ? <button type="button" className="ops-secondary" onClick={show}>Show UPI QR code</button> : <>
-      <img src={code.image} alt={`UPI QR code to pay ${money(Number(code.amount))} to ${code.payeeName}`} />
+    {!code ? <button type="button" className="ops-secondary" onClick={show}>{t('Show UPI QR code')}</button> : <>
+      <img src={code.image} alt={t('UPI QR code to pay {amount} to {name}', { amount: money(Number(code.amount)), name: code.payeeName })} />
       <p><b>{money(Number(code.amount))}</b> to {code.payeeName}<br /><small>{code.upiId}</small></p>
-      <p className="ops-muted">Check the money has arrived before handing over. A screen on the customer’s phone is not proof.</p>
-      <button type="button" className="ops-link" onClick={() => setCode(undefined)}>Hide code</button>
+      <p className="ops-muted">{t('Check the money has arrived before handing over. A screen on the customer’s phone is not proof.')}</p>
+      <button type="button" className="ops-link" onClick={() => setCode(undefined)}>{t('Hide code')}</button>
     </>}
     {problem && <p className="ops-error" role="alert">{problem}</p>}
   </div>

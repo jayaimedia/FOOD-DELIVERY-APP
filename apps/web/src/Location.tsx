@@ -1,4 +1,5 @@
 import { PLACE_SEARCH, PLACE_NAME } from './maps'
+import { t } from './i18n'
 import { useEffect, useState } from 'react'
 import { Sheet, Icon } from './Customer'
 import { api, send } from './api'
@@ -76,7 +77,7 @@ export function LocationSheet({ current, onPick: choose, onClose }: { current: P
     catch (e) {
       setBusy('')
       const denied = (e as GeolocationPositionError)?.code === 1
-      setError(denied ? 'Location is blocked. Allow it in your browser or phone settings, or search for your area below.' : 'Could not get your location. Search for your area instead.')
+      setError(denied ? t('Location is blocked. Allow it in your browser or phone settings, or search for your area below.') : t('Could not get your location. Search for your area instead.'))
     }
   }
 
@@ -94,19 +95,19 @@ export function LocationSheet({ current, onPick: choose, onClose }: { current: P
     finally { setBusy('') }
   }
 
-  return <Sheet title="Where should we deliver?" onClose={onClose}>
-    <button type="button" className="primary full detect" onClick={locate} disabled={!!busy}><Icon name="pin" /><span>{busy === 'gps' ? 'Finding you…' : 'Detect current location'}<small>Using GPS</small></span></button>
+  return <Sheet title={t('Where should we deliver?')} onClose={onClose}>
+    <button type="button" className="primary full detect" onClick={locate} disabled={!!busy}><Icon name="pin" /><span>{busy === 'gps' ? t('Finding you…') : 'Detect current location'}<small>{t('Using GPS')}</small></span></button>
     <form className="area-search" role="search" onSubmit={search}>
-      <input type="search" name="area" value={typed} onChange={e => { setTyped(e.target.value); setSoon('') }} placeholder="Area, street or town" aria-label="Search for an area" enterKeyHint="search" />
-      <button type="submit" className="secondary" disabled={!!busy}>{busy === 'search' ? 'Searching…' : 'Search'}</button>
+      <input type="search" name="area" value={typed} onChange={e => { setTyped(e.target.value); setSoon('') }} placeholder={t('Area, street or town')} aria-label={t('Search for an area')} enterKeyHint="search" />
+      <button type="submit" className="secondary" disabled={!!busy}>{busy === 'search' ? t('Searching…') : 'Search'}</button>
     </form>
-    {soon && <div className="soon" role="status"><Icon name="pin" /><div><b>Coming soon to {soon === 'My current location' ? 'your area' : soon}</b><p>We do not deliver there yet. We have let our team know you are waiting. For now, pick one of our towns.</p></div></div>}
-    {!!towns.length && <div className="towns"><p className="muted">{typed.trim() ? 'Our towns' : 'We deliver in'}</p>
+    {soon && <div className="soon" role="status"><Icon name="pin" /><div><b>{t('Coming soon to {place}', { place: soon === 'My current location' ? t('your area') : soon })}</b><p>{t('We do not deliver there yet. We have let our team know you are waiting. For now, pick one of our towns.')}</p></div></div>}
+    {!!towns.length && <div className="towns"><p className="muted">{typed.trim() ? t('Our towns') : t('We deliver in')}</p>
       <div className="town-list">{towns.map(town => <button type="button" className="chip" key={town.name} onClick={() => choose({ name: town.name, latitude: town.latitude, longitude: town.longitude })}>{town.name}</button>)}</div></div>}
     {error && <div className="form-error" role="alert">{error}</div>}
-    {results && !results.length && <p className="muted">No area found. Try a nearby town or landmark.</p>}
+    {results && !results.length && <p className="muted">{t('No area found. Try a nearby town or landmark.')}</p>}
     {results?.map(r => <button type="button" className="area-result" key={r.place_id} onClick={() => onPick({ name: short(r.display_name), latitude: Number(r.lat), longitude: Number(r.lon) })}>{r.display_name}</button>)}
-    {!!results?.length && <p className="muted">Search results © OpenStreetMap contributors</p>}
-    {current && <button type="button" className="text-button" onClick={() => onPick(null)}>Show all stores</button>}
+    {!!results?.length && <p className="muted">{t('Search results © OpenStreetMap contributors')}</p>}
+    {current && <button type="button" className="text-button" onClick={() => onPick(null)}>{t('Show all stores')}</button>}
   </Sheet>
 }

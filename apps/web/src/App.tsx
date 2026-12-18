@@ -1,4 +1,5 @@
 import GoogleButton from './GoogleButton'
+import { t } from './i18n'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LocationSheet, savedPlace, type Place } from './Location'
 import './App.css'
@@ -14,6 +15,8 @@ import { Slider, SideMenu, Rail } from './Premium'
 import { VoiceButton } from './Voice'
 import { Suggestions, useSuggestions, type Item } from './Suggest'
 import { Crumbs, type Crumb } from './Crumbs'
+import { Chips, type ChipItem } from './Chips'
+import { SettingsSheet } from './Settings'
 import { recentSearches, useFavourites } from './Saved'
 import { Welcome } from './Welcome'
 import { Tour, useTour } from './Tour'
@@ -46,7 +49,7 @@ const KINDS = ['All', 'Food', 'Grocery']
 const inApp = () => !!(window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()
   || /; wv\)/.test(navigator.userAgent) || matchMedia('(display-mode: standalone)').matches || new URLSearchParams(location.search).has('app')
 const kindOf = (m: Merchant) => m.cuisineTypes?.includes('Grocery') ? 'Grocery' : 'Food'
-const fee = (value?: number) => value ? `${money(value)} delivery` : 'Free delivery'
+const fee = (value?: number) => value ? t('{amount} delivery', { amount: money(value) }) : t('Free delivery')
 
 function App() {
   const brand = useBrand()
@@ -70,6 +73,7 @@ function App() {
   const [moreMenu, setMoreMenu] = useState(false)
   const [info, setInfo] = useState(infoFromHash)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   useEffect(() => {
     const changed = () => { setInfo(infoFromHash()); window.scrollTo(0, 0) }
     window.addEventListener('hashchange', changed)
@@ -92,6 +96,9 @@ function App() {
     localStorage.setItem('oorilo-asked-place', '1'); setPlaceOpen(true)
   }, [welcome]) // eslint-disable-line react-hooks/exhaustive-deps
   const [vegOnly, setVegOnly] = useState(false)
+  const [storeFlags, setStoreFlags] = useState<string[]>([])
+  const [storeSort, setStoreSort] = useState('')
+  const [menuFlags, setMenuFlags] = useState<string[]>([])
   const [verifyOpen, setVerifyOpen] = useState(false)
   const [cuisine, setCuisine] = useState('')
   const [dish, setDish] = useState<Product | null>(null)
@@ -162,7 +169,7 @@ function App() {
     finally { if (request === menuRequest.current) setMenuLoading(false) }
   }
   const openMerchant = (item: Merchant) => {
-    setMerchant(item); setProducts([]); go('merchant')
+    setMenuFlags([]); setMerchant(item); setProducts([]); go('merchant')
     loadMenu(item.id, '', true)
   }
   const pickSuggestion = (item: Item) => {
@@ -195,7 +202,7 @@ function App() {
 
   const post = async (product: Product) => {
     setCart(await api<Cart>('/cart', { method: 'POST', body: JSON.stringify({ productId: product.id, quantity: 1 }) }))
-    say(`${product.name} added to your cart`)
+    say(t('{name} added to your cart', { name: product.name }))
   }
   const cartStore = cart.items[0]?.product.merchant
   const addToCart = async (product: Product) => {
@@ -274,11 +281,11 @@ function App() {
     <Footer />
   </div>
   if (auth && role !== 'CUSTOMER') return <div className="app">
-    <header className="topbar"><span className="brand">{brandMark}<span className="role-tag">{role === 'MERCHANT' ? 'Partner' : role === 'DRIVER' ? 'Rider' : 'Admin'}</span></span><div className="top-actions"><Bell /><button className="ghost" onClick={tour.show}>Quick tour</button><button className="ghost" onClick={signOut}>Sign out</button></div></header>
+    <header className="topbar"><span className="brand">{brandMark}<span className="role-tag">{role === 'MERCHANT' ? 'Partner' : role === 'DRIVER' ? 'Rider' : 'Admin'}</span></span><div className="top-actions"><Bell /><button className="ghost" onClick={tour.show}>{t('Quick tour')}</button><button className="ghost" onClick={signOut}>{t('Sign out')}</button></div></header>
     {auth.user.status === 'PENDING_VERIFICATION'
-      ? <main className="page narrow"><h2>Verify your account to continue</h2><button className="primary" onClick={() => setVerifyOpen(true)}>Enter code</button></main>
-      : role === 'MERCHANT' ? <Partner /> : role === 'DRIVER' ? <Rider /> : <main className="page narrow"><h2>Opening the admin portal…</h2><p><a href="/admin/">Continue to admin</a></p></main>}
-    {role !== 'ADMIN' && <p className="account-links"><a href="#privacy">Privacy policy</a> · <a href="#delete-account">Delete my account</a></p>}
+      ? <main className="page narrow"><h2>{t('Verify your account to continue')}</h2><button className="primary" onClick={() => setVerifyOpen(true)}>{t('Enter code')}</button></main>
+      : role === 'MERCHANT' ? <Partner /> : role === 'DRIVER' ? <Rider /> : <main className="page narrow"><h2>Opening the admin portal…</h2><p><a href="/admin/">{t('Continue to admin')}</a></p></main>}
+    {role !== 'ADMIN' && <p className="account-links"><a href="#privacy">{t('Privacy policy')}</a> · <a href="#delete-account">{t('Delete my account')}</a></p>}
     {verifyOpen && <VerifySheet onClose={() => setVerifyOpen(false)} onSuccess={verified} />}
     {tour.open && <Tour steps={tourSteps} onClose={tour.close} />}
   </div>
@@ -286,20 +293,46 @@ function App() {
   const screen: View = (view === 'merchant' && !merchant) || (view === 'order' && !order) || (view === 'track' && !trackId) || ((view === 'orders' || view === 'track' || view === 'profile') && !auth) ? 'home'
     : view === 'checkout' && !count ? 'cart' : view
   const placeCrumb: Crumb = { label: place?.name || brand.city, onClick: () => setPlaceOpen(true) }
-  const crumbs: Crumb[] = [{ label: 'Home', onClick: screen === 'home' ? undefined : goHome }, ...(
-    screen === 'home' ? [placeCrumb, { label: searched ? `Results for “${searched}”` : kind === 'Grocery' ? 'Grocery stores' : kind === 'Food' ? 'Places to eat' : 'Stores' }]
-    : screen === 'merchant' ? [placeCrumb, { label: merchant?.name || 'Store' }]
-    : screen === 'cart' ? [{ label: 'Cart' }]
-    : screen === 'checkout' ? [{ label: 'Cart', onClick: () => go('cart') }, { label: 'Checkout' }]
-    : screen === 'orders' ? [{ label: 'My orders' }]
-    : screen === 'track' ? [{ label: 'My orders', onClick: () => go('orders') }, { label: 'Order tracking' }]
-    : screen === 'profile' ? [{ label: 'My account' }]
-    : screen === 'order' ? [{ label: 'Order placed' }] : [])]
+  const crumbs: Crumb[] = [{ label: t('Home'), onClick: screen === 'home' ? undefined : goHome }, ...(
+    screen === 'home' ? [placeCrumb, { label: searched ? t('Results for “{term}”', { term: searched }) : kind === 'Grocery' ? t('Grocery stores') : kind === 'Food' ? t('Places to eat') : t('Stores') }]
+    : screen === 'merchant' ? [placeCrumb, { label: merchant?.name || t('Store') }]
+    : screen === 'cart' ? [{ label: t('Cart') }]
+    : screen === 'checkout' ? [{ label: t('Cart'), onClick: () => go('cart') }, { label: t('Checkout') }]
+    : screen === 'orders' ? [{ label: t('My orders') }]
+    : screen === 'track' ? [{ label: t('My orders'), onClick: () => go('orders') }, { label: t('Order tracking') }]
+    : screen === 'profile' ? [{ label: t('My account') }]
+    : screen === 'order' ? [{ label: t('Order placed') }] : [])]
   const ofKind = merchants.filter(store => kind === 'All' || kindOf(store) === kind)
   const cuisines = [...new Set(ofKind.flatMap(store => store.cuisineTypes || []))].filter(name => name !== 'Grocery').sort()
   const picked = cuisines.includes(cuisine) ? cuisine : ''
-  const shown = picked ? ofKind.filter(store => store.cuisineTypes?.includes(picked)) : ofKind
-  const menu = vegOnly ? products.filter(p => p.isVegetarian) : products
+  const byCuisine = picked ? ofKind.filter(store => store.cuisineTypes?.includes(picked)) : ofKind
+  const storeTests: Record<string, (m: Merchant) => boolean> = {
+    open: m => m.isOpen !== false, rated: m => (m.rating ?? 0) >= 4, fast: m => (m.estimatedPrepTime ?? 30) <= 30, free: m => !m.deliveryFee,
+  }
+  const shown = byCuisine.filter(m => storeFlags.every(f => storeTests[f]?.(m) ?? true))
+    .sort((a, b) => storeSort === 'rating' ? (b.rating ?? 0) - (a.rating ?? 0) : storeSort === 'fast' ? (a.estimatedPrepTime ?? 30) - (b.estimatedPrepTime ?? 30) : 0)
+  const flip = (list: string[], set: (v: string[]) => void, key: string) => set(list.includes(key) ? list.filter(k => k !== key) : [...list, key])
+  const storeChips: ChipItem[] = [
+    { key: 'open', label: t('Open now'), on: storeFlags.includes('open'), toggle: () => flip(storeFlags, setStoreFlags, 'open') },
+    { key: 'rated', label: t('Rating 4.0+'), on: storeFlags.includes('rated'), toggle: () => flip(storeFlags, setStoreFlags, 'rated') },
+    { key: 'fast', label: t('Under 30 min'), on: storeFlags.includes('fast'), toggle: () => flip(storeFlags, setStoreFlags, 'fast') },
+    { key: 'free', label: t('Free delivery'), on: storeFlags.includes('free'), toggle: () => flip(storeFlags, setStoreFlags, 'free') },
+    { key: 'sort-rating', label: t('Top rated'), on: storeSort === 'rating', toggle: () => setStoreSort(storeSort === 'rating' ? '' : 'rating') },
+    { key: 'sort-fast', label: t('Fastest'), on: storeSort === 'fast', toggle: () => setStoreSort(storeSort === 'fast' ? '' : 'fast') },
+  ]
+  const storeFiltered = storeFlags.length > 0 || storeSort !== ''
+  const clearStoreFilters = () => { setStoreFlags([]); setStoreSort('') }
+  const menuTests: Record<string, (p: Product) => boolean> = {
+    under100: p => p.price <= 100, under200: p => p.price <= 200, spicy: p => !!p.isSpicy, rated: p => (p.rating ?? 0) >= 4,
+  }
+  const menu = products.filter(p => (!vegOnly || p.isVegetarian) && menuFlags.every(f => menuTests[f]?.(p) ?? true))
+  const menuChips: ChipItem[] = [
+    { key: 'veg', label: t('Veg'), on: vegOnly, toggle: () => setVegOnly(!vegOnly) },
+    { key: 'under100', label: t('Under ₹100'), on: menuFlags.includes('under100'), toggle: () => flip(menuFlags, setMenuFlags, 'under100') },
+    { key: 'under200', label: t('Under ₹200'), on: menuFlags.includes('under200'), toggle: () => flip(menuFlags, setMenuFlags, 'under200') },
+    { key: 'spicy', label: t('Spicy'), on: menuFlags.includes('spicy'), toggle: () => flip(menuFlags, setMenuFlags, 'spicy') },
+    { key: 'rated', label: t('Rating 4.0+'), on: menuFlags.includes('rated'), toggle: () => flip(menuFlags, setMenuFlags, 'rated') },
+  ]
   // Recommended: stores ordered from before, then ones with the same kind of food, then by rating and speed.
   const liked = new Set(merchants.filter(store => past.includes(store.id)).flatMap(store => store.cuisineTypes || []))
   const score = (store: Merchant) => (store.isOpen === false ? -100 : 0) + past.filter(id => id === store.id).length * 10
@@ -309,30 +342,30 @@ function App() {
   const elsewhere = screen === 'merchant' && merchant && cartStore && cartStore.id !== merchant.id
 
   return <LazyMotion features={domAnimation} strict><MotionConfig reducedMotion="user"><div className={`app has-nav${cartBar ? ' has-bar' : ''}`}>
-    <a className="skip" href="#content">Skip to content</a>
-    {welcome && !auth && <Welcome appName={brand.appName} tagline={brand.tagline}
+    <a className="skip" href="#content">{t('Skip to content')}</a>
+    {welcome && !auth && <Welcome appName={brand.appName} tagline={t(brand.tagline)}
       onSignIn={() => { setAuthMode('login'); setAuthOpen(true) }} onRegister={() => { setAuthMode('register'); setAuthOpen(true) }}
       onSkip={() => { sessionStorage.setItem('oorilo-welcome', '1'); setWelcome(false) }} />}
     <header className="topbar">
       <button className="brand" onClick={goHome} aria-label={`${brand.appName} home`}>{brandMark}</button>
-      <button type="button" className="location" onClick={() => setPlaceOpen(true)} aria-label={`Delivering to ${place?.name || brand.city}. Change location`}><Icon name="pin" /><span><small>Delivering to</small>{place?.name || brand.city}</span></button>
-      {auth ? <Bell /> : <div className="bell"><button type="button" className="ghost bell-button" aria-label="Notifications. Sign in to see them" onClick={openAuth}>
+      <button type="button" className="location" onClick={() => setPlaceOpen(true)} aria-label={t('Delivering to {place}. Change location', { place: place?.name || brand.city })}><Icon name="pin" /><span><small>{t('Delivering to')}</small>{place?.name || brand.city}</span></button>
+      {auth ? <Bell /> : <div className="bell"><button type="button" className="ghost bell-button" aria-label={t('Notifications. Sign in to see them')} onClick={openAuth}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4" /></svg></button></div>}
-      <nav className="top-actions" aria-label="Account">
-        <button className="cart-button" onClick={openCart}><Icon name="bag" />Cart <b key={count}>{count}</b></button>
+      <nav className="top-actions" aria-label={t('Account')}>
+        <button className="cart-button" onClick={openCart}><Icon name="bag" />{t('Cart')}<b key={count}>{count}</b></button>
       </nav>
-      <button type="button" className="menu-button phone-cart" onClick={openCart} aria-label={count > 0 ? `Cart, ${count} items` : 'Cart'}><Icon name="bag" />{count > 0 && <b key={count}>{count}</b>}</button>
-      <button type="button" className="account-button" onClick={() => setMenuOpen(true)} aria-haspopup="dialog" aria-label={auth ? `Account and menu for ${auth.user.firstName}` : 'Account and menu'}>
+      <button type="button" className="menu-button phone-cart" onClick={openCart} aria-label={count > 0 ? t('Cart, {count} items', { count }) : t('Cart')}><Icon name="bag" />{count > 0 && <b key={count}>{count}</b>}</button>
+      <button type="button" className="account-button" onClick={() => setMenuOpen(true)} aria-haspopup="dialog" aria-label={auth ? t('Account and menu for {name}', { name: auth.user.firstName ?? '' }) : t('Account and menu')}>
         {auth?.user.firstName ? <span>{auth.user.firstName.trim().charAt(0).toUpperCase()}</span> : <Icon name="user" />}
       </button>
     </header>
 
     <div id="content" className="content">
       <Crumbs items={crumbs} />
-      {auth?.user.status === 'PENDING_VERIFICATION' && <div className="page slim-top"><div className="notice">Verify your account to order. <button className="text-button" onClick={() => setVerifyOpen(true)}>Enter code</button></div></div>}
+      {auth?.user.status === 'PENDING_VERIFICATION' && <div className="page slim-top"><div className="notice">{t('Verify your account to order.')}<button className="text-button" onClick={() => setVerifyOpen(true)}>{t('Enter code')}</button></div></div>}
 
       {screen === 'home' && <main className="page">
-        <h1 className="visually-hidden">{brand.tagline}</h1>
+        <h1 className="visually-hidden">{t(brand.tagline)}</h1>
         <form className="search home-search" role="search" onSubmit={e => { e.preventDefault(); setSearchFocus(false); recentSearches.add(search); loadMerchants(search.trim()) }}>
           <Icon name="search" />
           <input type="search" value={search} role="combobox" aria-expanded={suggestions.length > 0} aria-controls="suggest-list" aria-autocomplete="list" aria-activedescendant={suggestAt >= 0 ? `suggest-list-${suggestAt}` : undefined}
@@ -343,80 +376,83 @@ function App() {
               else if (suggestions.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); setSuggestAt((suggestAt + (e.key === 'ArrowDown' ? 1 : -1) + suggestions.length) % suggestions.length) }
               else if (e.key === 'Enter' && suggestAt >= 0 && suggestions[suggestAt]) { e.preventDefault(); pickSuggestion(suggestions[suggestAt]) }
             }}
-            placeholder="Search stores, dishes or cuisines" aria-label="Search stores, dishes or cuisines" enterKeyHint="search" />
+            placeholder={t('Search stores, dishes or cuisines')} aria-label={t('Search stores, dishes or cuisines')} enterKeyHint="search" />
           <VoiceButton onHeard={text => { recentSearches.add(text); setSearch(text); loadMerchants(text) }} />
-          <button className="primary" type="submit">Search</button>
+          <button className="primary" type="submit">{t('Search')}</button>
           <Suggestions id="suggest-list" items={suggestions} active={suggestAt} onHover={setSuggestAt} onPick={pickSuggestion} />
         </form>
         {!searched && <Slider slides={[
-          { kicker: brand.appName, title: brand.tagline, action: 'Order food', art: 'biryani', photo: '/photos/slide-food.webp', onClick: () => { setKind('Food'); setCuisine('') } },
-          { kicker: 'Groceries', title: 'Daily needs from shops in your town', action: 'Shop groceries', art: 'grocery basket', photo: '/photos/slide-grocery.webp', onClick: () => { setKind('Grocery'); setCuisine('') } },
-          { kicker: 'Work with us', title: `Bring ${brand.appName} to your town`, action: 'Franchise enquiry', art: 'juice', photo: '/photos/slide-coast.webp', onClick: () => { location.hash = 'franchise' } },
+          { kicker: brand.appName, title: t(brand.tagline), action: t('Order food'), art: 'biryani', photo: '/photos/slide-food.webp', onClick: () => { setKind('Food'); setCuisine('') } },
+          { kicker: t('Groceries'), title: t('Daily needs from shops in your town'), action: t('Shop groceries'), art: 'grocery basket', photo: '/photos/slide-grocery.webp', onClick: () => { setKind('Grocery'); setCuisine('') } },
+          { kicker: t('Work with us'), title: t('Bring {name} to your town', { name: brand.appName }), action: t('Franchise enquiry'), art: 'juice', photo: '/photos/slide-coast.webp', onClick: () => { location.hash = 'franchise' } },
         ]} />}
-        <div className="segmented kinds" role="group" aria-label="Show">
+        <div className="segmented kinds" role="group" aria-label={t('Show')}>
           <i style={{ transform: `translateX(${KINDS.indexOf(kind) * 100}%)` }} />
-          {KINDS.map(k => <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>{k}</button>)}
+          {KINDS.map(k => <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)}>{t(k)}</button>)}
         </div>
         <Cuisines names={cuisines} value={picked} onChange={setCuisine} />
         {!searched && !loading && shown.length > 2 && <>
-          <div className="section-head"><h2>Recommended for you</h2></div>
-          <Rail label="Recommended for you">{recommended.map((item, i) =>
+          <div className="section-head"><h2>{t('Recommended for you')}</h2></div>
+          <Rail label={t('Recommended for you')}>{recommended.map((item, i) =>
             <button key={item.id} type="button" style={{ '--i': i } as React.CSSProperties} onClick={() => openMerchant(item)}>
               <Thumb className="rail-image" src={item.coverImageUrl || item.imageUrl} name={`${item.name} ${item.cuisineTypes?.join(' ') || ''}`} />
-              <span className="overlay"><b>{item.name}</b><small>{item.reviewCount ? `★ ${item.rating!.toFixed(1)} (${item.reviewCount}) · ` : ''}{past.includes(item.id) ? 'You ordered here before' : item.cuisineTypes?.some(c => liked.has(c)) ? 'Like your past orders' : item.cuisineTypes?.join(' · ') || 'Local store'}</small></span>
+              <span className="overlay"><b>{item.name}</b><small>{item.reviewCount ? `★ ${item.rating!.toFixed(1)} (${item.reviewCount}) · ` : ''}{past.includes(item.id) ? t('You ordered here before') : item.cuisineTypes?.some(c => liked.has(c)) ? t('Like your past orders') : item.cuisineTypes?.join(' · ') || t('Local store')}</small></span>
             </button>)}
           </Rail>
-          <div className="section-head"><h2>Quickest to you</h2></div>
-          <Rail label="Quickest stores">{[...shown].sort((a, b) => Number(a.isOpen === false) - Number(b.isOpen === false) || (a.estimatedPrepTime || 30) - (b.estimatedPrepTime || 30)).slice(0, 6).map((item, i) =>
+          <div className="section-head"><h2>{t('Quickest to you')}</h2></div>
+          <Rail label={t('Quickest stores')}>{[...shown].sort((a, b) => Number(a.isOpen === false) - Number(b.isOpen === false) || (a.estimatedPrepTime || 30) - (b.estimatedPrepTime || 30)).slice(0, 6).map((item, i) =>
             <button key={item.id} type="button" style={{ '--i': i } as React.CSSProperties} onClick={() => openMerchant(item)}>
               <Thumb className="rail-image" src={item.coverImageUrl || item.imageUrl} name={`${item.name} ${item.cuisineTypes?.join(' ') || ''}`} />
-              <span className="overlay"><b>{item.name}</b><small>{item.reviewCount ? `★ ${item.rating!.toFixed(1)} (${item.reviewCount}) · ` : ''}{item.isOpen === false ? 'Closed now' : `${item.estimatedPrepTime || 30} min`} · {fee(item.deliveryFee)}</small></span>
+              <span className="overlay"><b>{item.name}</b><small>{item.reviewCount ? `★ ${item.rating!.toFixed(1)} (${item.reviewCount}) · ` : ''}{item.isOpen === false ? t('Closed now') : t('{n} min', { n: item.estimatedPrepTime || 30 })} · {fee(item.deliveryFee)}</small></span>
             </button>)}
           </Rail>
         </>}
-        {!searched && kind === 'All' && !loading && merchants.some(m => fav.has(m.id)) && <section aria-label="Your favourites">
-          <div className="section-head"><h2>Your favourites</h2></div>
+        {!searched && kind === 'All' && !loading && merchants.some(m => fav.has(m.id)) && <section aria-label={t('Your favourites')}>
+          <div className="section-head"><h2>{t('Your favourites')}</h2></div>
           <div className="merchant-grid">{merchants.filter(m => fav.has(m.id)).map((item, i) => <MerchantCard key={item.id} index={i} merchant={item} onClick={() => openMerchant(item)} saved onSave={() => fav.toggle(item.id)} />)}</div>
         </section>}
+        <Chips label={t('Filters')} chips={storeChips} onClear={clearStoreFilters} />
         <div className="section-head">
-          <h2>{searched ? `Results for “${searched}”` : place && kind === 'All' ? 'Stores near you' : kind === 'Grocery' ? 'Grocery stores' : kind === 'Food' ? 'Places to eat' : 'All stores'}</h2>
-          {!loading && !homeError && <span className="muted" role="status">{shown.length} {shown.length === 1 ? 'place' : 'places'}</span>}
+          <h2>{searched ? t('Results for “{term}”', { term: searched }) : place && kind === 'All' ? t('Stores near you') : kind === 'Grocery' ? t('Grocery stores') : kind === 'Food' ? t('Places to eat') : t('All stores')}</h2>
+          {!loading && !homeError && <span className="muted" role="status">{shown.length === 1 ? t('1 place') : t('{n} places', { n: shown.length })}</span>}
         </div>
         {loading ? <Skeleton kind="card" count={6} />
-          : homeError ? <Empty icon="alert" title="Could not load stores" text={homeError}><button className="primary" onClick={() => loadMerchants(searched)}>Try again</button></Empty>
-          : !shown.length && !searched && kind === 'All' && place ? <Empty title="No stores near you yet" text="Try another area."><button className="secondary" onClick={() => setPlaceOpen(true)}>Change location</button></Empty>
-          : !shown.length && !searched && kind === 'All' ? <Empty title="No stores yet" text="Stores are joining soon. Please check back." />
-          : !shown.length ? <Empty title="Nothing matches yet" text={searched ? 'Try another name, or clear the search.' : 'No stores in this group yet.'}><button className="secondary" onClick={() => { setSearch(''); setKind('All'); setCuisine(''); loadMerchants() }}>Show all stores</button></Empty>
+          : homeError ? <Empty icon="alert" title={t('Could not load stores')} text={homeError}><button className="primary" onClick={() => loadMerchants(searched)}>{t('Try again')}</button></Empty>
+          : !shown.length && !searched && kind === 'All' && place ? <Empty title={t('No stores near you yet')} text={t('Try another area.')}><button className="secondary" onClick={() => setPlaceOpen(true)}>{t('Change location')}</button></Empty>
+          : !shown.length && !searched && kind === 'All' ? <Empty title={t('No stores yet')} text={t('Stores are joining soon. Please check back.')} />
+          : !shown.length && storeFiltered ? <Empty title={t('Nothing matches yet')} text={t('No stores match these filters.')}><button className="secondary" onClick={clearStoreFilters}>{t('Clear filters')}</button></Empty>
+          : !shown.length ? <Empty title={t('Nothing matches yet')} text={searched ? t('Try another name, or clear the search.') : t('No stores in this group yet.')}><button className="secondary" onClick={() => { setSearch(''); setKind('All'); setCuisine(''); loadMerchants() }}>{t('Show all stores')}</button></Empty>
           : <div className="merchant-grid">{shown.map((item, i) => <MerchantCard key={item.id} index={i} merchant={item} onClick={() => openMerchant(item)} saved={fav.has(item.id)} onSave={() => fav.toggle(item.id)} />)}</div>}
         <LoadMore show={!loading && !homeError && moreStores} onClick={() => loadMerchants(searched, savedPlace.get(), storePages + 1)} />
       </main>}
 
       {screen === 'merchant' && merchant && <main className="page">
-        <button className="back" onClick={() => go('home')}><Icon name="back" />All places</button>
+        <button className="back" onClick={() => go('home')}><Icon name="back" />{t('All places')}</button>
         <section className="store-head">
           <Thumb className="store-cover" src={merchant.coverImageUrl || merchant.imageUrl} name={`${merchant.name} ${merchant.cuisineTypes?.join(' ') || ''}`} />
           <div className="store-info">
-            <p className={merchant.isOpen === false ? 'badge closed' : 'badge open'}>{merchant.isOpen === false ? 'Closed now' : 'Open now'}</p>
+            <p className={merchant.isOpen === false ? 'badge closed' : 'badge open'}>{merchant.isOpen === false ? t('Closed now') : t('Open now')}</p>
             <h1>{merchant.name}</h1>
             <HeartButton saved={fav.has(merchant.id)} name={merchant.name} onClick={() => fav.toggle(merchant.id)} />
             {merchant.description && <p>{merchant.description}</p>}
-            <p className="meta"><Stars rating={merchant.rating} count={merchant.reviewCount} /><span><Icon name="clock" />{merchant.estimatedPrepTime || 30} min</span><span>{fee(merchant.deliveryFee)}</span>{!!merchant.minOrderAmount && <span>Min. {money(merchant.minOrderAmount)}</span>}</p>
+            <p className="meta"><Stars rating={merchant.rating} count={merchant.reviewCount} /><span><Icon name="clock" />{t('{n} min', { n: merchant.estimatedPrepTime || 30 })}</span><span>{fee(merchant.deliveryFee)}</span>{!!merchant.minOrderAmount && <span>{t('Min. {amount}', { amount: money(merchant.minOrderAmount) })}</span>}</p>
           </div>
         </section>
         {elsewhere && <div className="notice conflict" role="status">
-          <Icon name="alert" /><span>Your cart has items from <b>{cartStore.name}</b>. One order can come from one store.</span>
-          <span><button className="chip" onClick={openCart}>View cart</button><button className="chip" onClick={emptyCart}>Clear cart</button></span>
+          <Icon name="alert" /><span>{t('Your cart has items from {store}. One order can come from one store.', { store: cartStore.name })}</span>
+          <span><button className="chip" onClick={openCart}>{t('View cart')}</button><button className="chip" onClick={emptyCart}>{t('Clear cart')}</button></span>
         </div>}
         <div ref={menuTop} className="anchor" />
-        {!!merchant.categories?.length && <nav className="category-bar" aria-label="Menu categories">
-          {[{ id: '', name: 'All items' }, ...merchant.categories].map(category => <button key={category.id} className="category" aria-pressed={selectedCategory === category.id}
+        {!!merchant.categories?.length && <nav className="category-bar" aria-label={t('Menu categories')}>
+          {[{ id: '', name: t('All items') }, ...merchant.categories].map(category => <button key={category.id} className="category" aria-pressed={selectedCategory === category.id}
             onClick={() => selectCategory(category.id)}>{category.name}</button>)}
         </nav>}
-        <h2 className="visually-hidden">Menu</h2>
-        <button type="button" className="veg-toggle" role="switch" aria-checked={vegOnly} onClick={() => setVegOnly(!vegOnly)}><i aria-hidden="true" />Veg only</button>
+        <h2 className="visually-hidden">{t('Menu')}</h2>
+        <button type="button" className="veg-toggle" role="switch" aria-checked={vegOnly} onClick={() => setVegOnly(!vegOnly)}><i aria-hidden="true" />{t('Veg only')}</button>
+        <Chips label={t('Filters')} chips={menuChips} onClear={() => { setVegOnly(false); setMenuFlags([]) }} />
         {menuLoading ? <Skeleton kind="product" count={4} />
-          : menuError ? <Empty icon="alert" title="Could not load the menu" text={menuError}><button className="primary" onClick={() => loadMenu(merchant.id, selectedCategory, true)}>Try again</button></Empty>
-          : !menu.length ? <Empty icon="bag" title={vegOnly && products.length ? 'No veg items here' : 'Nothing here yet'} text={vegOnly && products.length ? 'Turn off "Veg only" to see everything.' : 'This store has not added items to this section.'} />
+          : menuError ? <Empty icon="alert" title={t('Could not load the menu')} text={menuError}><button className="primary" onClick={() => loadMenu(merchant.id, selectedCategory, true)}>{t('Try again')}</button></Empty>
+          : !menu.length ? <Empty icon="bag" title={vegOnly && products.length ? t('No veg items here') : t('Nothing here yet')} text={vegOnly && products.length ? t('Turn off "Veg only" to see everything.') : t('This store has not added items to this section.')} />
           : <div className="product-grid">{menu.map(product => {
             const inCart = cart.items.find(item => item.product.id === product.id)
             return <ProductCard key={product.id} product={product} closed={merchant.isOpen === false} busy={pending === product.id}
@@ -424,7 +460,7 @@ function App() {
               onChange={quantity => inCart && updateQuantity(inCart, quantity)} onOpen={() => setDish(product)} />
           })}</div>}
         <LoadMore show={!menuLoading && !menuError && moreMenu} onClick={() => loadMenu(merchant.id, selectedCategory, false, menuPages + 1)} />
-        {!selectedCategory && !menuLoading && menu.length > 2 && <Rail key={merchant.id} label={`Dishes from ${merchant.name}`}>
+        {!selectedCategory && !menuLoading && menu.length > 2 && <Rail key={merchant.id} label={t('Dishes from {name}', { name: merchant.name })}>
           {menu.slice(0, 10).map((item, i) => <button key={item.id} type="button" style={{ '--i': Math.min(i, 5) } as React.CSSProperties} onClick={() => setDish(item)}>
             <Thumb className="rail-image" src={item.imageUrl} name={item.name} />
             <span className="overlay"><b>{item.name}</b><small>{money(item.price)}{item.ratingCount ? ` · ★ ${item.rating!.toFixed(1)} (${item.ratingCount})` : ''}</small></span>
@@ -435,20 +471,20 @@ function App() {
       {screen === 'cart' && <CartView cart={cart} busy={pending} onBack={() => go('home')} onChange={updateQuantity} onClear={emptyCart} onCheckout={() => go('checkout')} />}
 
       {screen === 'checkout' && cartStore && <main className="page narrow">
-        <button className="back" onClick={() => go('cart')}><Icon name="back" />Back to cart</button>
+        <button className="back" onClick={() => go('cart')}><Icon name="back" />{t('Back to cart')}</button>
         <Checkout items={cart.items} subtotal={total} storeName={cartStore.name} deliveryFee={cartStore.deliveryFee || 0} minOrder={cartStore.minOrderAmount || 0} opensAt={cartStore.opensAt} closesAt={cartStore.closesAt} openNow={cartStore.isOpen !== false}
           onPlaced={result => { setOrder(result); setTrackId(result.id); setCart({ items: [] }); go('track', true) }} />
       </main>}
 
       {screen === 'order' && order && <main className="page slim success">
         <div className="success-mark"><Icon name="check" /></div>
-        <h1>Order placed</h1>
-        <p className="muted">Order <b>#{order.orderNumber.slice(-6)}</b> · {money(order.total)}, paid on delivery. The store will accept it shortly.</p>
-        <button className="primary full" onClick={() => { setTrackId(order.id); go('track') }}>Track order</button>
-        <button className="text-button" onClick={goHome}>Back to stores</button>
+        <h1>{t('Order placed')}</h1>
+        <p className="muted">{t('Order')}<b>#{order.orderNumber.slice(-6)}</b> · {money(order.total)}, paid on delivery. The store will accept it shortly.</p>
+        <button className="primary full" onClick={() => { setTrackId(order.id); go('track') }}>{t('Track order')}</button>
+        <button className="text-button" onClick={goHome}>{t('Back to stores')}</button>
       </main>}
 
-      {screen === 'orders' && <MyOrders onBack={() => go('home')} onReordered={async missed => { await refreshCart().catch(fail); go('cart'); say(missed ? `Added to cart. ${missed} item${missed > 1 ? 's are' : ' is'} not available now.` : 'Added to your cart') }} onTrack={id => { setTrackId(id); go('track') }} />}
+      {screen === 'orders' && <MyOrders onBack={() => go('home')} onReordered={async missed => { await refreshCart().catch(fail); go('cart'); say(missed ? t('Added to cart. {n} not available now.', { n: missed }) : t('Added to your cart')) }} onTrack={id => { setTrackId(id); go('track') }} />}
       {screen === 'track' && <TrackOrder key={trackId} id={trackId} onBack={() => go('orders')} />}
       {screen === 'profile' && <Profile focusPassword={passwordFirst} onBack={() => go('home')} onOrders={openOrders} onSignOut={signOut} onSaved={firstName => {
         const next = { ...auth!, ...session.get()!, user: { ...auth!.user, firstName } }
@@ -469,36 +505,38 @@ function App() {
     <div className="toast-region" aria-live="polite">
       {toast && <div key={toast.text} className={toast.bad ? 'toast bad' : 'toast'} role={toast.bad ? 'alert' : undefined}>
         <Icon name={toast.bad ? 'alert' : 'check'} /><span>{toast.text}</span>
-        <button className="icon-button" onClick={() => setToast(null)} aria-label="Dismiss message"><Icon name="close" /></button>
+        <button className="icon-button" onClick={() => setToast(null)} aria-label={t('Dismiss message')}><Icon name="close" /></button>
       </div>}
     </div>
 
-    {menuOpen && <SideMenu title={auth?.user.firstName ? `Hi, ${auth.user.firstName}` : `Welcome to ${brand.appName}`} subtitle={brand.tagline} onClose={() => setMenuOpen(false)} items={[
-      { icon: 'home', label: 'Home', onClick: goHome },
-      { icon: 'pin', label: 'Change location', onClick: () => setPlaceOpen(true) },
-      { icon: 'receipt', label: 'My orders', onClick: openOrders },
-      { icon: 'bag', label: 'Cart', onClick: openCart },
-      { icon: 'search', label: 'Quick tour', onClick: tour.show },
+    {menuOpen && <SideMenu title={auth?.user.firstName ? t('Hi, {name}', { name: auth.user.firstName }) : t('Welcome to {name}', { name: brand.appName })} subtitle={t(brand.tagline)} onClose={() => setMenuOpen(false)} items={[
+      { icon: 'home', label: t('Home'), onClick: goHome },
+      { icon: 'pin', label: t('Change location'), onClick: () => setPlaceOpen(true) },
+      { icon: 'receipt', label: t('My orders'), onClick: openOrders },
+      { icon: 'bag', label: t('Cart'), onClick: openCart },
+      { icon: 'search', label: t('Quick tour'), onClick: tour.show },
+      { icon: 'settings', label: t('Settings'), onClick: () => setSettingsOpen(true) },
       ...(auth ? [
-        { icon: 'edit', label: 'Edit my details', onClick: () => { setPasswordFirst(false); openProfile() } },
-        { icon: 'lock', label: 'Change password', onClick: () => { setPasswordFirst(true); openProfile() } },
-        { icon: 'logout', label: 'Sign out', onClick: signOut },
+        { icon: 'edit', label: t('Edit my details'), onClick: () => { setPasswordFirst(false); openProfile() } },
+        { icon: 'lock', label: t('Change password'), onClick: () => { setPasswordFirst(true); openProfile() } },
+        { icon: 'logout', label: t('Sign out'), onClick: signOut },
       ] : [
-        { icon: 'user', label: 'Sign in', onClick: () => { setAuthMode('login'); setAuthOpen(true) } },
-        { icon: 'edit', label: 'Create account', onClick: () => { setAuthMode('register'); setAuthOpen(true) } },
+        { icon: 'user', label: t('Sign in'), onClick: () => { setAuthMode('login'); setAuthOpen(true) } },
+        { icon: 'edit', label: t('Create account'), onClick: () => { setAuthMode('register'); setAuthOpen(true) } },
       ]),
     ]} />}
     {tour.open && <Tour steps={tourSteps} onClose={tour.close} />}
-    {conflict && <Sheet title="Start a new cart?" onClose={() => setConflict(null)}>
-      <p>Your cart has items from <b>{cartStore?.name || 'another store'}</b>. To add <b>{conflict.name}</b> from <b>{merchant?.name}</b>, the current cart has to be cleared.</p>
-      <button className="primary full" onClick={replaceCart} disabled={!!pending}>Clear cart and add</button>
-      <button className="secondary full" onClick={() => setConflict(null)}>Keep my cart</button>
+    {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} />}
+    {conflict && <Sheet title={t('Start a new cart?')} onClose={() => setConflict(null)}>
+      <p>{t('Your cart has items from {store}. To add {dish} from {from}, the current cart has to be cleared.', { store: cartStore?.name || t('another store'), dish: conflict.name, from: merchant?.name ?? '' })}</p>
+      <button className="primary full" onClick={replaceCart} disabled={!!pending}>{t('Clear cart and add')}</button>
+      <button className="secondary full" onClick={() => setConflict(null)}>{t('Keep my cart')}</button>
     </Sheet>}
     {dish && merchant && (() => {
       const inCart = cart.items.find(item => item.product.id === dish.id)
       return <DishSheet dish={dish} store={merchant.name} onClose={() => setDish(null)}>
         {inCart ? <Stepper name={dish.name} quantity={inCart.quantity} busy={pending === dish.id} onChange={quantity => updateQuantity(inCart, quantity)} />
-          : <button className="add" disabled={merchant.isOpen === false || pending === dish.id} onClick={() => { if (!auth || (cartStore && cartStore.id !== merchant.id)) setDish(null); addToCart(dish) }}>{merchant.isOpen === false ? 'Closed' : 'Add +'}</button>}
+          : <button className="add" disabled={merchant.isOpen === false || pending === dish.id} onClick={() => { if (!auth || (cartStore && cartStore.id !== merchant.id)) setDish(null); addToCart(dish) }}>{merchant.isOpen === false ? t('Closed') : t('Add +')}</button>}
       </DishSheet>
     })()}
     {placeOpen && <LocationSheet current={place} onPick={pickPlace} onClose={() => setPlaceOpen(false)} />}
@@ -512,26 +550,26 @@ function MerchantCard({ merchant, index, onClick, saved, onSave }: { merchant: M
   return <div className="merchant-wrap"><button className={closed ? 'merchant-card is-closed' : 'merchant-card'} style={{ '--i': Math.min(index, 8) } as React.CSSProperties} onClick={onClick}>
     <span className="card-media">
       <Thumb className="card-image" src={merchant.coverImageUrl || merchant.imageUrl} name={`${merchant.name} ${merchant.cuisineTypes?.join(' ') || ''}`} />
-      <span className={closed ? 'badge closed' : 'badge open'}>{closed ? 'Closed' : 'Open now'}{closed && merchant.opensAt && merchant.closesAt ? ` · hours ${merchant.opensAt}–${merchant.closesAt}` : ''}</span>
-      <span className="eta">{merchant.estimatedPrepTime || 30} min</span>
+      <span className={closed ? 'badge closed' : 'badge open'}>{closed ? t('Closed') : t('Open now')}{closed && merchant.opensAt && merchant.closesAt ? t(' · hours {from}–{to}', { from: merchant.opensAt, to: merchant.closesAt }) : ''}</span>
+      <span className="eta">{t('{n} min', { n: merchant.estimatedPrepTime || 30 })}</span>
     </span>
     <span className="card-content">
       <span className="card-title"><b>{merchant.name}</b><Stars rating={merchant.rating} count={merchant.reviewCount} /></span>
-      <span className="muted">{merchant.cuisineTypes?.join(' · ') || 'Local store'}</span>
-      <span className="muted">{merchant.distance !== undefined && `${merchant.distance.toFixed(1)} km · `}{fee(merchant.deliveryFee)}{merchant.minOrderAmount ? ` · Min. ${money(merchant.minOrderAmount)}` : ''}</span>
+      <span className="muted">{merchant.cuisineTypes?.join(' · ') || t('Local store')}</span>
+      <span className="muted">{merchant.distance !== undefined && `${t('{n} km', { n: merchant.distance.toFixed(1) })} · `}{fee(merchant.deliveryFee)}{merchant.minOrderAmount ? t(' · Min. {amount}', { amount: money(merchant.minOrderAmount) }) : ''}</span>
     </span>
   </button><HeartButton saved={saved} name={merchant.name} onClick={onSave} /></div>
 }
 
 function HeartButton({ saved, name, onClick }: { saved: boolean; name: string; onClick: () => void }) {
-  return <button type="button" className={saved ? 'heart on' : 'heart'} aria-pressed={saved} aria-label={saved ? `Remove ${name} from favourites` : `Save ${name} to favourites`} onClick={onClick}><Icon name="heart" /></button>
+  return <button type="button" className={saved ? 'heart on' : 'heart'} aria-pressed={saved} aria-label={saved ? t('Remove {name} from favourites', { name }) : t('Save {name} to favourites', { name })} onClick={onClick}><Icon name="heart" /></button>
 }
 
 function Stepper({ name, quantity, busy, onChange }: { name: string; quantity: number; busy: boolean; onChange: (quantity: number) => void }) {
-  return <div className="stepper" role="group" aria-label={`Quantity of ${name}`}>
-    <button onClick={() => onChange(quantity - 1)} disabled={busy} aria-label={quantity === 1 ? `Remove ${name}` : `One less ${name}`}>−</button>
+  return <div className="stepper" role="group" aria-label={t('Quantity of {name}', { name })}>
+    <button onClick={() => onChange(quantity - 1)} disabled={busy} aria-label={quantity === 1 ? t('Remove {name}', { name }) : t('One less {name}', { name })}>−</button>
     <span key={quantity} aria-live="polite">{quantity}</span>
-    <button onClick={() => onChange(quantity + 1)} disabled={busy} aria-label={`One more ${name}`}>+</button>
+    <button onClick={() => onChange(quantity + 1)} disabled={busy} aria-label={t('One more {name}', { name })}>+</button>
   </div>
 }
 
@@ -539,8 +577,8 @@ function ProductCard({ product, quantity, busy, closed, onAdd, onChange, onOpen 
   return <article className={quantity ? 'product-card picked' : 'product-card'}>
     <div className="product-body">
       <div className="tags">
-        {product.isVegetarian && <span className="veg">Veg</span>}
-        {product.isSpicy && <span>Spicy</span>}
+        {product.isVegetarian && <span className="veg">{t('Veg')}</span>}
+        {product.isSpicy && <span>{t('Spicy')}</span>}
       </div>
       <h3><button type="button" className="dish-open" onClick={onOpen}>{product.name}</button></h3>
       <Stars rating={product.rating} count={product.ratingCount} />
@@ -550,7 +588,7 @@ function ProductCard({ product, quantity, busy, closed, onAdd, onChange, onOpen 
     <div className="product-side">
       <Photos item={product} className="product-image" />
       {quantity ? <Stepper name={product.name} quantity={quantity} busy={busy} onChange={onChange} />
-        : <button className="add" onClick={onAdd} disabled={busy || closed} aria-label={`Add ${product.name}`}>{closed ? 'Closed' : busy ? 'Adding…' : 'Add +'}</button>}
+        : <button className="add" onClick={onAdd} disabled={busy || closed} aria-label={t('Add {name}', { name: product.name })}>{closed ? t('Closed') : busy ? t('Adding…') : t('Add +')}</button>}
     </div>
   </article>
 }
@@ -559,13 +597,13 @@ function CartView({ cart, busy, onBack, onChange, onClear, onCheckout }: { cart:
   const store = cart.items[0]?.product.merchant
   const mixed = cart.items.some(item => item.product.merchant.id !== store?.id)
   return <main className="page narrow">
-    <button className="back" onClick={onBack}><Icon name="back" />Keep browsing</button>
-    <h1>Your cart</h1>
-    {!store ? <Empty icon="bag" title="Your cart is empty" text="Add something from a store to get started."><button className="primary" onClick={onBack}>Browse stores</button></Empty>
+    <button className="back" onClick={onBack}><Icon name="back" />{t('Keep browsing')}</button>
+    <h1>{t('Your cart')}</h1>
+    {!store ? <Empty icon="bag" title={t('Your cart is empty')} text={t('Add something from a store to get started.')}><button className="primary" onClick={onBack}>{t('Browse stores')}</button></Empty>
       : <div className="split">
         <section>
-          <div className="cart-store"><span className="muted">From <b>{store.name}</b></span><button className="text-button" onClick={onClear}>Clear cart</button></div>
-          {mixed && <div className="notice">Your cart has items from more than one store. Remove some to check out.</div>}
+          <div className="cart-store"><span className="muted">{t('From {store}', { store: store.name })}</span><button className="text-button" onClick={onClear}>{t('Clear cart')}</button></div>
+          {mixed && <div className="notice">{t('Your cart has items from more than one store. Remove some to check out.')}</div>}
           {cart.items.map(item => <div className="cart-item" key={item.id}>
             <Thumb className="cart-thumb" src={item.product.imageUrl} name={item.product.name} />
             <div className="cart-item-info"><h3>{item.product.name}</h3><b>{money(item.product.price * item.quantity)}</b></div>
@@ -573,9 +611,9 @@ function CartView({ cart, busy, onBack, onChange, onClear, onCheckout }: { cart:
           </div>)}
         </section>
         <aside className="panel">
-          <div className="line"><span>Subtotal</span><span>{money(cart.total)}</span></div>
-          <div className="line muted"><span>Delivery, fees and tax</span><span>Shown at checkout</span></div>
-          <button className="primary full" onClick={onCheckout} disabled={mixed}>Continue to checkout</button>
+          <div className="line"><span>{t('Subtotal')}</span><span>{money(cart.total)}</span></div>
+          <div className="line muted"><span>{t('Delivery, fees and tax')}</span><span>{t('Shown at checkout')}</span></div>
+          <button className="primary full" onClick={onCheckout} disabled={mixed}>{t('Continue to checkout')}</button>
         </aside>
       </div>}
   </main>
@@ -611,29 +649,29 @@ function AuthSheet({ mode, appName, onClose, onModeChange, onSuccess }: { mode: 
     catch (e) { setError(errorText(e)) }
     finally { setBusy(false) }
   }
-  if (needsPhone) return <Sheet eyebrow="One more step" title="Your mobile number" onClose={onClose}>
+  if (needsPhone) return <Sheet eyebrow={t('One more step')} title={t('Your mobile number')} onClose={onClose}>
     {error && <div className="form-error" role="alert">{error}</div>}
     <form className="checkout-form" onSubmit={savePhone}>
-      <label>Phone<input name="phone" type="tel" autoComplete="tel" required /></label>
-      <button className="primary full" type="submit" disabled={busy}>{busy ? 'Please wait…' : 'Continue'}</button>
+      <label>{t('Phone')}<input name="phone" type="tel" autoComplete="tel" required /></label>
+      <button className="primary full" type="submit" disabled={busy}>{busy ? t('Please wait…') : t('Continue')}</button>
     </form>
   </Sheet>
-  return <Sheet eyebrow={`Welcome to ${appName}`} title={mode === 'login' ? 'Sign in' : 'Create your account'} onClose={onClose}>
+  return <Sheet eyebrow={t('Welcome to {name}', { name: appName })} title={mode === 'login' ? t('Sign in') : t('Create your account')} onClose={onClose}>
     {error && <div className="form-error" role="alert">{error}</div>}
     <form className="checkout-form" onSubmit={submit}>
       {mode === 'register' && <>
-        <label>I am a<select name="role"><option value="CUSTOMER">Customer</option><option value="MERCHANT">Restaurant or grocery partner</option><option value="DRIVER">Delivery rider</option></select></label>
-        <label>First name<input name="firstName" autoComplete="given-name" required /></label>
-        <label>Last name<input name="lastName" autoComplete="family-name" required /></label>
-        <label>Phone<input name="phone" type="tel" autoComplete="tel" required /></label>
+        <label>{t('I am a')}<select name="role"><option value="CUSTOMER">{t('Customer')}</option><option value="MERCHANT">{t('Restaurant or grocery partner')}</option><option value="DRIVER">{t('Delivery rider')}</option></select></label>
+        <label>{t('First name')}<input name="firstName" autoComplete="given-name" required /></label>
+        <label>{t('Last name')}<input name="lastName" autoComplete="family-name" required /></label>
+        <label>{t('Phone')}<input name="phone" type="tel" autoComplete="tel" required /></label>
       </>}
-      {mode === 'login' ? <label>Phone or email<input name="email" autoComplete="username" required /></label>
-        : <label>Email<input name="email" type="email" autoComplete="email" required /></label>}
-      <label>Password<input name="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={8} /></label>
-      <button className="primary full" type="submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}</button>
+      {mode === 'login' ? <label>{t('Phone or email')}<input name="email" autoComplete="username" required /></label>
+        : <label>{t('Email')}<input name="email" type="email" autoComplete="email" required /></label>}
+      <label>{t('Password')}<input name="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={8} /></label>
+      <button className="primary full" type="submit" disabled={busy}>{busy ? t('Please wait…') : mode === 'login' ? t('Sign in') : t('Create account')}</button>
     </form>
     <GoogleButton onCredential={google} />
-    <button className="text-button" onClick={() => { setError(''); onModeChange(mode === 'login' ? 'register' : 'login') }}>{mode === 'login' ? 'New here? Create an account' : 'Already have an account? Sign in'}</button>
+    <button className="text-button" onClick={() => { setError(''); onModeChange(mode === 'login' ? 'register' : 'login') }}>{mode === 'login' ? t('New here? Create an account') : t('Already have an account? Sign in')}</button>
   </Sheet>
 }
 
@@ -649,13 +687,13 @@ function VerifySheet({ onClose, onSuccess }: { onClose: () => void; onSuccess: (
     try { await api('/auth/resend-verification', { method: 'POST', body: JSON.stringify({ type: 'EMAIL_VERIFICATION' }) }); setNote({ text: 'A new code has been sent' }) }
     catch (e) { setNote({ text: errorText(e), bad: true }) }
   }
-  return <Sheet eyebrow="One more step" title="Enter your 6-digit code" onClose={onClose}>
+  return <Sheet eyebrow={t('One more step')} title={t('Enter your 6-digit code')} onClose={onClose}>
     {note && <div className={note.bad ? 'form-error' : 'notice'} role="status">{note.text}</div>}
     <form className="checkout-form" onSubmit={submit}>
-      <label>Code<input className="code-input" name="code" inputMode="numeric" autoComplete="one-time-code" required minLength={6} maxLength={6} /></label>
-      <button className="primary full" type="submit">Verify</button>
+      <label>{t('Code')}<input className="code-input" name="code" inputMode="numeric" autoComplete="one-time-code" required minLength={6} maxLength={6} /></label>
+      <button className="primary full" type="submit">{t('Verify')}</button>
     </form>
-    <button className="text-button" onClick={resend}>Send a new code</button>
+    <button className="text-button" onClick={resend}>{t('Send a new code')}</button>
   </Sheet>
 }
 

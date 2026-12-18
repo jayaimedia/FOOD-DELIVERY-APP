@@ -1,5 +1,6 @@
 // Customer pieces added by the redesign: home header art, cuisine tiles, dish drawer and profile.
 import { useEffect, useRef, useState } from 'react'
+import { t } from './i18n'
 import './shop.css'
 import { api, send, money, errorText } from './api'
 import { FoodArt } from './art'
@@ -9,7 +10,7 @@ import { Sheet, Skeleton, Icon } from './Customer'
 /** One tile per cuisine that the listed stores actually offer. */
 export function Cuisines({ names, value, onChange }: { names: string[]; value: string; onChange: (name: string) => void }) {
   if (names.length < 2) return null
-  return <div className="cuisines" role="group" aria-label="Browse by type">
+  return <div className="cuisines" role="group" aria-label={t('Browse by type')}>
     {names.map(name => <button key={name} type="button" aria-pressed={value === name} onClick={() => onChange(value === name ? '' : name)}>
       <span><FoodArt name={name} /><img className="cuisine-photo" src={`/photos/cuisines/${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.webp`} alt="" loading="lazy" decoding="async" onError={e => e.currentTarget.remove()} /></span>{name}
     </button>)}
@@ -22,9 +23,9 @@ export function DishSheet({ dish, store, onClose, children }: { dish: Dish; stor
   return <Sheet className="drawer" eyebrow={store} title={dish.name} onClose={onClose}>
     <Photos item={dish} className="dish-photo" />
     <div className="tags">
-      {dish.isVegetarian && <span className="veg">Veg</span>}
-      {dish.isSpicy && <span>Spicy</span>}
-      {!!dish.prepTime && <span>{dish.prepTime} min</span>}
+      {dish.isVegetarian && <span className="veg">{t('Veg')}</span>}
+      {dish.isSpicy && <span>{t('Spicy')}</span>}
+      {!!dish.prepTime && <span>{t('{n} min', { n: dish.prepTime })}</span>}
     </div>
     {dish.description && <p>{dish.description}</p>}
     <div className="dish-buy"><b>{money(dish.price)}</b>{children}</div>
@@ -65,33 +66,33 @@ export function Profile({ focusPassword, onBack, onOrders, onSignOut, onSaved }:
     catch (e) { setError(errorText(e)) } finally { setBusy(false) }
   }
   return <main className="page slim">
-    <button className="back" onClick={onBack}><Icon name="back" />Keep browsing</button>
-    <h1>Your profile</h1>
+    <button className="back" onClick={onBack}><Icon name="back" />{t('Keep browsing')}</button>
+    <h1>{t('Your profile')}</h1>
     {error && <div className="form-error" role="alert">{error}</div>}
     {!me ? !error && <Skeleton kind="row" count={4} /> : <>
       <div className="profile-head"><span aria-hidden="true">{(me.firstName || '?').trim().charAt(0).toUpperCase()}</span><div><b>{me.firstName} {me.lastName}</b><small>{[me.email, me.phone].filter(Boolean).join(' · ')}</small></div></div>
       <form className="panel checkout-form" onSubmit={save}>
-        <label>First name<input name="firstName" defaultValue={me.firstName} required maxLength={50} autoComplete="given-name" /></label>
-        <label>Last name<input name="lastName" defaultValue={me.lastName} required maxLength={50} autoComplete="family-name" /></label>
-        <button className="primary" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save name'}</button>
+        <label>{t('First name')}<input name="firstName" defaultValue={me.firstName} required maxLength={50} autoComplete="given-name" /></label>
+        <label>{t('Last name')}<input name="lastName" defaultValue={me.lastName} required maxLength={50} autoComplete="family-name" /></label>
+        <button className="primary" type="submit" disabled={busy}>{busy ? t('Saving…') : t('Save name')}</button>
       </form>
       <form className="panel checkout-form" onSubmit={changePassword} ref={pwBox}>
-        <h3>Change password</h3>
+        <h3>{t('Change password')}</h3>
         {pwError && <div className="form-error" role="alert">{pwError}</div>}
-        {pwDone && <div className="notice" role="status">Your password is changed.</div>}
-        <label>Current password<input name="currentPassword" type="password" required autoComplete="current-password" /></label>
-        <label>New password<input name="newPassword" type="password" required minLength={8} autoComplete="new-password" /></label>
-        <label>New password again<input name="again" type="password" required minLength={8} autoComplete="new-password" /></label>
-        <button className="primary" type="submit" disabled={pwBusy}>{pwBusy ? 'Saving…' : 'Change password'}</button>
+        {pwDone && <div className="notice" role="status">{t('Your password is changed.')}</div>}
+        <label>{t('Current password')}<input name="currentPassword" type="password" required autoComplete="current-password" /></label>
+        <label>{t('New password')}<input name="newPassword" type="password" required minLength={8} autoComplete="new-password" /></label>
+        <label>{t('New password again')}<input name="again" type="password" required minLength={8} autoComplete="new-password" /></label>
+        <button className="primary" type="submit" disabled={pwBusy}>{pwBusy ? t('Saving…') : t('Change password')}</button>
       </form>
       <section className="panel">
-        <h3>Saved addresses</h3>
+        <h3>{t('Saved addresses')}</h3>
         {addresses.length ? addresses.map(a => <div className="line" key={a.id}><span><Icon name="pin" /> {a.street}, {a.city} {a.postalCode}</span></div>)
-          : <p className="muted">You can add an address when you check out.</p>}
+          : <p className="muted">{t('You can add an address when you check out.')}</p>}
       </section>
     </>}
-    <button className="secondary full" onClick={onOrders}>My orders</button>
-    <button className="text-button" onClick={onSignOut}>Sign out</button>
-    <a className="text-button" href="#delete-account">Delete my account</a>
+    <button className="secondary full" onClick={onOrders}>{t('My orders')}</button>
+    <button className="text-button" onClick={onSignOut}>{t('Sign out')}</button>
+    <a className="text-button" href="#delete-account">{t('Delete my account')}</a>
   </main>
 }
