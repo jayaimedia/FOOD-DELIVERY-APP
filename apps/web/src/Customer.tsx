@@ -48,11 +48,35 @@ export function Icon({ name }: { name: string }) {
 /** Uploaded photos are stored as paths on the API's address. */
 const photoUrl = (src: string) => src.startsWith('/api/') ? new URL(src, new URL(import.meta.env.VITE_API_URL || 'http://localhost:3000/api/v1', location.origin)).href : src
 
-/** Picture, or our own food drawing when there is none or it fails to load. */
+/** Free-licence stock photo (credited in /photos/CREDITS.md) for a dish that has no uploaded picture, chosen from its name. */
+const STOCK: [RegExp, string][] = [
+  [/\bandhra\b/i, '/photos/cuisines/andhra.webp'],
+  [/south indian/i, '/photos/cuisines/south-indian.webp'],
+  [/north indian/i, '/photos/cuisines/north-indian.webp'],
+  [/\btiffin/i, '/photos/cuisines/tiffin.webp'],
+  [/\bgrocery|fresh mart|supermarket|kirana/i, '/photos/banners/offer-vegetables.webp'],
+  [/\bbakery|\bsweets?\b/i, '/photos/cuisines/bakery.webp'],
+  [/\bbeverages?\b|juice point/i, '/photos/cuisines/beverages.webp'],
+  [/fish|prawn|crab|seafood|fry/i, '/photos/cuisines/seafood.webp'],
+  [/noodle|manchurian|fried rice|chilli|hakka|schezwan|momo/i, '/photos/cuisines/chinese.webp'],
+  [/juice|lassi|milk|coffee|tea|shake|soda|water|buttermilk|mojito|salad|fruit/i, '/photos/cuisines/beverages.webp'],
+  [/cake|jamun|sweet|halwa|ice cream|pastry|bread|bun|cookie|brownie|laddu/i, '/photos/cuisines/bakery.webp'],
+  [/dosa|idli|vada|pesarattu|uttapam|upma|poori|puri|pongal/i, '/photos/cuisines/south-indian.webp'],
+  [/paneer|butter|naan|roti|kulcha|tikka|tandoor|dal makhani|masala/i, '/photos/cuisines/north-indian.webp'],
+  [/biryani|chicken|mutton|gongura|pulao|egg|kebab/i, '/photos/cuisines/andhra.webp'],
+  [/rice|dal|atta|oil|sugar|salt|flour|tomato|onion|potato|vegetable|mango|banana|apple/i, '/photos/banners/offer-vegetables.webp'],
+  [/meal|thali|curry|sambar|veg/i, '/photos/cuisines/indian.webp'],
+]
+const stockPhoto = (name: string) => STOCK.find(([re]) => re.test(name))?.[1]
+
+/** Picture; else a real stock photo matched to the dish; else our own food drawing. */
 export function Thumb({ src, name, className }: { src?: string | null; name: string; className: string }) {
   const [broken, setBroken] = useState(false)
+  const [stockGone, setStockGone] = useState(false)
+  const stock = stockPhoto(name)
+  const shown = src && !broken ? photoUrl(src) : stock && !stockGone ? stock : null
   return <span className={`thumb ${className}`} aria-hidden="true">
-    {src && !broken ? <img src={photoUrl(src)} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} /> : <FoodArt name={name} />}
+    {shown ? <img src={shown} alt="" loading="lazy" decoding="async" onError={() => (src && !broken ? setBroken(true) : setStockGone(true))} /> : <FoodArt name={name} />}
   </span>
 }
 

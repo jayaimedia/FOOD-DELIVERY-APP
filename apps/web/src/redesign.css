@@ -182,3 +182,54 @@
 
 /* header labels stay light on the deep-teal hero in every theme */
 .app .ops .ops-head .ops-kicker, .app .ops .ops-head .ops-muted, .app .ops .ops-head small { color: rgb(255 255 255 / .85); }
+
+/* ---------- real photos: full-bleed carousel, rounder fields, photo header ---------- */
+/* carousel: the photo fills the slide edge to edge; the drawing is hidden; text sits on a soft dark fade at the bottom */
+.has-nav .slide:has(.slide-photo) .slide-art { display: none; }
+.has-nav .slide:has(.slide-photo)::before { background: linear-gradient(180deg, rgb(4 28 34 / .1) 25%, rgb(4 28 34 / .8) 100%); }
+.has-nav .slide:has(.slide-photo) .slide-text { max-width: 100%; justify-content: flex-end; padding: 1.25rem 7.5rem 2.75rem 1.25rem; }
+.has-nav .slide:has(.slide-photo) .slide-text b { color: #fff; text-shadow: 0 2px 14px rgb(0 0 0 / .45); }
+.has-nav .slide:has(.slide-photo) .slide-text small { color: #fff; opacity: .9; }
+.has-nav .slide { min-height: 15rem; }
+/* on the home screen the carousel runs the full width of the screen */
+.has-nav .slider { margin-inline: calc(50% - 50vw); width: 100vw; max-width: 100vw; padding-bottom: 0; }
+.has-nav .slider .slides { border-radius: 0 0 2rem 2rem; box-shadow: none; }
+.has-nav .slider .dots { position: absolute; left: 0; right: 0; bottom: .9rem; justify-content: center; }
+.has-nav .slider .arrow { bottom: 1.75rem; }
+@media (min-width: 801px) { .has-nav .slide { min-height: 24rem; } .has-nav .slide:has(.slide-photo) .slide-text { padding-inline: max(2.5rem, calc((100vw - var(--wrap, 72rem)) / 2)) 8rem; padding-bottom: 3.5rem; } }
+html { overflow-x: clip; }
+
+/* text fields: soft fill, generous radius, clear focus (all screens of the web app) */
+:where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']), select, textarea) { border: 1.5px solid var(--border); border-radius: 1.125rem; background: color-mix(in srgb, var(--sky) 14%, var(--surface)); padding-inline: 1.125rem; min-height: 3.25rem; }
+:where(textarea) { border-radius: 1.25rem; padding-block: .875rem; }
+:where(input, select, textarea):focus { border-color: var(--brand); background: var(--surface); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 16%, transparent); outline: none; }
+.ops input:not([type='checkbox'], [type='radio']), .ops select { border-radius: 1.125rem; background: color-mix(in srgb, var(--sky) 14%, var(--surface)); }
+
+/* header: a real coastal photo behind a deep-teal wash, on the customer top bar and the partner/rider hero */
+.has-nav .topbar { background: linear-gradient(90deg, color-mix(in srgb, var(--brand) 92%, #031a1f) 0%, color-mix(in srgb, var(--brand) 70%, transparent) 100%), url('/photos/banners/banner-coast.webp') center 60% / cover; }
+.ops .ops-head { background: linear-gradient(150deg, color-mix(in srgb, var(--brand) 88%, #031a1f), color-mix(in srgb, var(--brand) 55%, transparent)), url('/photos/banners/banner-coast.webp') center / cover; }
+.ops .ops-head::before { display: none; }
+
+/* ---------- every device: iPhone, Android, tablet, desktop ---------- */
+/* 16px text in fields stops Safari on iPhone zooming the page when a field is tapped */
+:where(input, select, textarea) { font-size: max(1rem, 16px); }
+/* keep content clear of the notch, the rounded corners and the home bar */
+.has-nav .topbar { padding-top: env(safe-area-inset-top); height: calc(var(--top) + env(safe-area-inset-top)); padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); }
+.has-nav .bottom-nav { padding-bottom: max(.25rem, env(safe-area-inset-bottom)); }
+/* small phones (320 px) */
+@media (max-width: 360px) {
+  .has-nav .slide:has(.slide-photo) .slide-text { padding-right: 1rem; padding-bottom: 4.5rem; }
+  .has-nav .slide-text b { font-size: 1.375rem; }
+  .has-nav .slider .arrow { width: 2.5rem; height: 2.5rem; }
+  .has-nav .slider .arrow.prev { right: 3.5rem; }
+}
+/* tablets: the carousel keeps a comfortable height and text width */
+@media (min-width: 601px) and (max-width: 1024px) { .has-nav .slide { min-height: 19rem; } .has-nav .slide:has(.slide-photo) .slide-text { max-width: 36rem; padding-left: 2rem; padding-right: 2rem; } }
+/* touch devices: no hover lift that sticks after a tap */
+@media (hover: none) { .product-card:hover, .ops-card:hover { transform: none; } }
+/* header text stays light on the photo */
+.has-nav .topbar, .has-nav .topbar .location, .has-nav .topbar .location *, .has-nav .topbar .brand-name { color: #fff; }
+.has-nav .topbar .location small { color: rgb(255 255 255 / .8); }
+.has-nav .topbar svg { color: #fff; }
+.has-nav .slider .dots { left: 1.25rem; right: auto; bottom: 1rem; }
+.has-nav .slider .dots button { color: #fff; }

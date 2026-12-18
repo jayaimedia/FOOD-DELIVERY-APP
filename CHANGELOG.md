@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Real photos, rounder fields, all devices (not live yet)
+- Home carousel: the photo now fills the whole slide and runs the full width of the screen (drawings are hidden when a photo is there); text sits on a soft dark fade. Uses the free-licence photos already in `apps/web/public/photos` (credits in `CREDITS.md`); no new photos were downloaded.
+- Dishes and stores without an uploaded picture now show a matching stock photo chosen from their name or cuisine (`STOCK` list in `Customer.tsx`); the drawing only shows if that photo also fails. Photos a store uploads still win.
+- Text fields (all web screens, partner and rider too): rounder (18 px), soft tinted fill, teal focus ring.
+- The customer top bar and the partner/rider header have a coastal photo behind a teal wash, with light text.
+- Devices: 16 px text in fields (stops iPhone Safari zooming), notch and home-bar safe spacing, 320 px, tablet and desktop rules, no sticky hover on touch screens.
+- Checked in the local preview: phone (390), small phone (320, no sideways overflow), tablet (820) and desktop (1280) for the header, search field and carousel. Not seen: the stock photos on dish and store cards (the preview API would not start after a restart), the admin portal, light/dark switch, and real Android or iPhone devices. Build, type check and lint pass.
+- Not committed or deployed yet.
+
 ### Admin portal redesign (not live yet)
 - In `apps/admin/src/App.css` (a new block at the end): the top bar is a deep-teal hero with a soft saffron circle and rounded bottom corners; cards, stat tiles and order rows are soft borderless cards; the side menu is pill items with the chosen one filled; buttons are pills and the main one is the teal gradient; inputs are rounder; report table headers are tinted. Styles only; no code or text changed.
 - Checked on a desktop width in the local preview (demo admin, dark/light not switched): Overview with stat tiles and latest orders. The big "Delivered value" number was clipped, so the stat numbers now scale down a little (that last fix was built but not looked at again because the test server's request limit blocked the reload). Not looked at: Live, Stores, Users, Orders, Payouts, Offers, Messages, Posters, Appearance, sign-in, phone width. Build, type check and lint pass (lint shows only older warnings).
