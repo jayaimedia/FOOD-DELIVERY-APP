@@ -766,7 +766,7 @@ function AuthSheet({ mode, appName, onClose, onModeChange, onSuccess }: { mode: 
     </form>
   </Sheet>
   const showPhone = !!phoneCfg && (via === 'phone' || !codeOn)
-  if ((codeOn || phoneCfg) && !usePassword) return <Sheet eyebrow={t('Welcome to {name}', { name: appName })} title={t('Sign in or create account')} onClose={onClose}>
+  if ((codeOn || phoneCfg) && !usePassword) return <Sheet className="auth" eyebrow={t('Welcome to {name}', { name: appName })} title={t('Sign in or create account')} onClose={onClose}>
     {error && <div className="form-error" role="alert">{error}</div>}
     {showPhone && <PhoneSignIn config={phoneCfg!} onToken={phoneToken} />}
     {!showPhone && (!codeFor
@@ -786,7 +786,7 @@ function AuthSheet({ mode, appName, onClose, onModeChange, onSuccess }: { mode: 
     {phoneCfg && codeOn && <button className="text-button" onClick={() => { setError(''); setVia(showPhone ? 'email' : 'phone') }}>{showPhone ? t('Use an email code instead') : t('Use my mobile number instead')}</button>}
     <button className="text-button" onClick={() => { setError(''); setUsePassword(true) }}>{t('Use a password instead')}</button>
   </Sheet>
-  return <Sheet eyebrow={t('Welcome to {name}', { name: appName })} title={mode === 'login' ? t('Sign in') : t('Create your account')} onClose={onClose}>
+  return <Sheet className="auth" eyebrow={t('Welcome to {name}', { name: appName })} title={mode === 'login' ? t('Sign in') : t('Create your account')} onClose={onClose}>
     {error && <div className="form-error" role="alert">{error}</div>}
     <form className="checkout-form" onSubmit={submit}>
       {mode === 'register' && <>

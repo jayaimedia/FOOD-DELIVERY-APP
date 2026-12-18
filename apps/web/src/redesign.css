@@ -343,3 +343,10 @@ html { scroll-behavior: smooth; }
 .has-nav .sheet.drawer:has(.dish-photo) .dish-buy { padding-bottom: 1.25rem; }
 .has-nav .dish-buy > b { font-family: var(--font-display); }
 .has-nav .dish-buy .add { background: var(--hot); color: #fff; font-weight: 800; box-shadow: 0 10px 22px rgb(214 60 20 / .32); }
+
+/* Sign in and create account: coastal photo on top with the title over it, as on the design canvas. */
+.sheet.auth .sheet-body { padding-top: 1.5rem; }
+.sheet.auth .sheet-body::before { content: ""; position: absolute; inset: 0 0 auto 0; width: auto; margin: 0; height: 9.5rem; border-radius: inherit; border-bottom-left-radius: 1.75rem; border-bottom-right-radius: 1.75rem; background: linear-gradient(170deg, rgb(8 64 72 / .92), rgb(14 110 120 / .62)), url('/photos/welcome.webp') center / cover; }
+.sheet.auth .eyebrow, .sheet.auth h2 { position: relative; color: #fff; }
+.sheet.auth h2 { margin-bottom: 4.25rem; font-size: 1.75rem; line-height: 1.1; }
+.sheet.auth .sheet-close { z-index: 1; color: #fff; background: rgb(255 255 255 / .18); }

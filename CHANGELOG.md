@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Sign in and create account have the photo top (not live yet)
+- The sign-in sheet (email code, phone code, password and create account) now has the coastal photo on top under a teal wash, with the title in white over it, as on the design canvas. Only the look changed; every sign-in step works as before.
+- Checked at phone width in the local preview (email-code sheet). Not seen: the password and create-account forms, the phone-code form, a desktop width, dark theme.
+
 ### Dish detail look and no breadcrumbs (not live yet)
 - The dish popup has a big photo on top, rounded content below and an orange-red Add button.
 - The "OORILO" name in the top bar shows fully (the "LO" was hard to see on teal).
