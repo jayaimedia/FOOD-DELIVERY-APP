@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### Live order card on the home screen, bike on the tracking map, smaller fixes (not live yet)
+### Live order card on the home screen, bike on the tracking map, smaller fixes (live 18 Dec)
 - Home screen: a customer with an order on its way now sees a card at the top (store, order number, current step, progress bar, "Track"). It appears the moment the order is placed, updates by itself at each step and disappears once delivered. Tapping it opens the tracking page.
 - Tracking page: once a rider is assigned the map moves to the top, under the status line, so it is seen without scrolling. The rider is now a bike icon.
 - Rider position: the rider's phone sent at most one position every 10 seconds and threw away anything newer that came sooner, so the last move could be lost. The newest position is now sent when the 10 seconds are up.
@@ -29,7 +29,7 @@
 - A real test code was sent to the owner's email and arrived; sign-in used it. Sender is a Gmail address, so spam folders may catch codes at first. Free plan limit: 300 emails a day.
 - The SMTP key was pasted in chat once: regenerate it in Brevo if it worries you and update the server file.
 
-### Second test pass: notifications and a few texts now follow the chosen language (not live yet)
+### Second test pass: notifications and a few texts now follow the chosen language (live 18 Dec)
 - Tested the whole order journey in the local preview (sign in with an email code, order, store, rider, delivered) and then the customer, store, rider and admin screens in Telugu and dark mode: no sideways scrolling, no broken layout.
 - Found and fixed: bell notifications ("New order", "Order placed", "Your order is on the way"...) and the store's "Opening hours" line stayed in English. The notice texts, the offer-picture form and the new home slides now have Telugu and Hindi (`notice.ts` in web and admin).
 - Admin has no dark mode (it stays light); only the language applies there.
