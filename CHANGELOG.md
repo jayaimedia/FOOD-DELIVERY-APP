@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 2026-12-18 (eighteenth release, live)
+- Notification bell at the top right, beside Cart, for visitors who are not signed in too. It
+  opens sign-in. Signed-in users already had the bell. On phones the bell panel now opens below the
+  delivery line instead of covering it.
+
 ## 2026-12-18 (seventeenth release, live)
 - New welcome screen for the phone app: when the app opens and nobody is signed in, it shows a
   moving seaside scene (sun, waves, floating seafood, groceries and dishes) with Sign in, Create account and

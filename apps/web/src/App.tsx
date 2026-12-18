@@ -275,7 +275,8 @@ function App() {
       <button type="button" className="menu-button" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Icon name="menu" /></button>
       <button className="brand" onClick={goHome} aria-label={`${brand.appName} home`}>{brandMark}</button>
       <button type="button" className="location" onClick={() => setPlaceOpen(true)} aria-label={`Delivering to ${place?.name || brand.city}. Change location`}><Icon name="pin" /><span><small>Delivering to</small>{place?.name || brand.city}</span></button>
-      {auth && <Bell />}
+      {auth ? <Bell /> : <div className="bell"><button type="button" className="ghost bell-button" aria-label="Notifications. Sign in to see them" onClick={openAuth}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4" /></svg></button></div>}
       <nav className="top-actions" aria-label="Account">
         {auth && <button className="ghost" onClick={openOrders}>My orders</button>}
         {auth && <button className="ghost" onClick={openProfile}>Profile</button>}

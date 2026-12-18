@@ -372,3 +372,4 @@ footer.site-footer span:first-child { color: inherit; font-weight: 400; }
   .has-nav footer.site-footer { padding-bottom: 1.5rem; }
   .has-bar footer.site-footer { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
 }
+@media (max-width: 800px) { .has-nav .bell-panel, .has-nav .bell-popup { top: 6.25rem; } }
