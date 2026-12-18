@@ -351,6 +351,8 @@ export function TrackOrder({ id, onBack }: { id: string; onBack: () => void }) {
     {!FINISHED.includes(order.status) && !order.scheduledFor && order.estimatedDeliveryTime && <p className="muted">{t('Expected around {when}', { when: time(order.estimatedDeliveryTime) })}</p>}
     {error && <div className="form-error" role="alert">{error}</div>}
 
+    {order.deliveryType === 'DELIVERY' && ['DRIVER_ASSIGNED', 'PICKED_UP', 'IN_TRANSIT'].includes(order.status) && <TrackingMap order={order} />}
+
     {!stopped && <div className="progress" role="progressbar" aria-label={t('Order progress')} aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={at + 1}>
       <i style={{ transform: `scaleX(${(at + 1) / steps.length})` }} />
     </div>}
@@ -362,7 +364,7 @@ export function TrackOrder({ id, onBack }: { id: string; onBack: () => void }) {
       </li>)}
     </ol>}
 
-    {order.deliveryType === 'DELIVERY' && !FINISHED.includes(order.status) && <TrackingMap order={order} />}
+    {order.deliveryType === 'DELIVERY' && !FINISHED.includes(order.status) && !['DRIVER_ASSIGNED', 'PICKED_UP', 'IN_TRANSIT'].includes(order.status) && <TrackingMap order={order} />}
 
     {order.driver && !FINISHED.includes(order.status) && <div className="panel person">
       <Thumb className="avatar" name={order.driver.firstName} />
@@ -378,6 +380,32 @@ export function TrackOrder({ id, onBack }: { id: string; onBack: () => void }) {
       {CANCELLABLE.includes(order.status) && <button className="text-button" onClick={() => act(() => send('POST', `/orders/${order.id}/cancel`, { reason: t('Cancelled by customer') }))}>{t('Cancel order')}</button>}
     </div>
   </main>
+}
+
+/** Orders still on their way, shown at the top of the home screen from "placed" until "delivered". Tap one to follow it. */
+export function LiveOrders({ onTrack }: { onTrack: (id: string) => void }) {
+  const [orders, setOrders] = useState<Order[]>([])
+  const load = useCallback(async () => {
+    const result = await api<{ data: Order[] }>('/orders?limit=10')
+    setOrders(result.data.filter(o => !FINISHED.includes(o.status)))
+  }, [])
+  usePolling(load)
+  if (!orders.length) return null
+  return <section className="live-orders" aria-label={t('Your orders on the way')}>
+    {orders.map(o => {
+      const steps = o.deliveryType === 'PICKUP' ? PICKUP_STEPS : DELIVERY_STEPS
+      const at = Math.max(0, steps.findIndex(([status]) => status === o.status))
+      return <button key={o.id} className="live-order" onClick={() => onTrack(o.id)}>
+        <span className="live-dot" aria-hidden="true" />
+        <span className="live-text">
+          <small>{o.merchant.name} · #{o.orderNumber.slice(-6)}</small>
+          <b aria-live="polite">{t(steps[at]?.[1] || label(o.status))}</b>
+          <i className="live-bar" aria-hidden="true"><u style={{ transform: `scaleX(${(at + 1) / steps.length})` }} /></i>
+        </span>
+        <span className="live-go">{t('Track')}<Icon name="back" /></span>
+      </button>
+    })}
+  </section>
 }
 
 /** Stars with the number of ratings; "New" until somebody has rated. */

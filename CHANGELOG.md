@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Live order card on the home screen, bike on the tracking map, smaller fixes (not live yet)
+- Home screen: a customer with an order on its way now sees a card at the top (store, order number, current step, progress bar, "Track"). It appears the moment the order is placed, updates by itself at each step and disappears once delivered. Tapping it opens the tracking page.
+- Tracking page: once a rider is assigned the map moves to the top, under the status line, so it is seen without scrolling. The rider is now a bike icon.
+- Rider position: the rider's phone sent at most one position every 10 seconds and threw away anything newer that came sooner, so the last move could be lost. The newest position is now sent when the 10 seconds are up.
+- Breadcrumb: the current-page name was too faint (contrast 2.7, needed 4.5); it is now darker and bolder on every screen.
+- Telugu and Hindi added for the card and for the new phone sign-in texts that had none.
+- Tested locally with three separate browser windows (customer, store, rider): 19 of 19 checks passed, including the card at every step, the rider job appearing by itself, the map with store, you and bike pins, the distance dropping 2.1 km, 1.5 km, 700 m, 230 m as the rider moved, the card gone after delivery, and the server showing Delivered and paid.
+- Layout sweep at 16 screen sizes (small phone to 1920 wide, tablet and landscape) on the customer, store, rider and admin screens: no sideways scrolling anywhere.
+- Known, left as is: on the demo data the store is 120 m from the customer, so the "You" and "Store" pins overlap on the map. The map zoom buttons are 30 px, below the 44 px touch size.
+
 ## 2026-12-18
 
 ### Sign in with a mobile number and an SMS code from Firebase (deployed; Firebase values on the server, console steps still open)

@@ -80,7 +80,7 @@ Screen-off rider tracking is in the Android test app (web side live); not yet tr
 Heavy traffic still needs a paid map provider (`apps/web/src/maps.ts`) and, with approval, a move to PostgreSQL.
 
 Restyle to `DESIGN_SYSTEM.md` (sea palette, live): tokens, shared pieces, Home, and Store and menu done (live). Cart done (live). Checkout done (live).
-My orders and tracking done (live).
+My orders and tracking done (live). Built, not live yet: a live order card on the home screen and a bike on the tracking map (tested with three browser windows locally, not on a phone).
 Next: sign-in and location. Icons and the Play Store banner are in sea colours (live); the Play Store phone screenshots are still the old look. Home banners are still to become small pills.
 
 Sign-in: phone or email with password, and Google for customers (live, button off until a client ID is saved). Google needs the owner's

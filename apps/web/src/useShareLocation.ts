@@ -7,12 +7,19 @@ export function useShareLocation(orderId: string | null) {
   useEffect(() => {
     if (!orderId) return
     let last = 0
+    let waiting: ReturnType<typeof setTimeout> | undefined
     const allow = 'Allow location access so the customer can follow you.'
-    const share = ({ latitude, longitude }: { latitude: number; longitude: number }) => {
-      setProblem('')
-      if (Date.now() - last < 10000) return
+    const send = ({ latitude, longitude }: { latitude: number; longitude: number }) => {
       last = Date.now()
       postInBackground(`/orders/${orderId}/driver-location`, { latitude, longitude }).catch(() => { last = 0 })
+    }
+    // At most one position every 10 seconds, but the newest one is never dropped: if it comes too soon it is sent when the 10 seconds are up.
+    const share = (here: { latitude: number; longitude: number }) => {
+      setProblem('')
+      clearTimeout(waiting)
+      const wait = 10000 - (Date.now() - last)
+      if (wait <= 0) send(here)
+      else waiting = setTimeout(() => send(here), wait)
     }
     // In the Android app a service with its own notification keeps going with the screen off.
     const tracker = nativePlugins()?.BackgroundGeolocation
@@ -33,6 +40,7 @@ export function useShareLocation(orderId: string | null) {
     stayAwake()
     document.addEventListener('visibilitychange', stayAwake)
     return () => {
+      clearTimeout(waiting)
       stop()
       document.removeEventListener('visibilitychange', stayAwake)
       lock?.release().catch(() => {})

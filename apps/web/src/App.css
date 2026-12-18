@@ -298,3 +298,17 @@ footer nav a { display: inline-flex; align-items: center; min-height: 32px; colo
 .account-links { text-align: center; padding: 1rem 1rem 7rem; margin: 0; font-size: var(--fs-small); }
 
 .google-button { display: flex; justify-content: center; min-height: 44px; margin: .75rem 0 .25rem; color-scheme: light; }
+
+/* Orders on their way, at the top of the home screen. */
+.live-orders { display: grid; gap: 10px; margin: 4px 0 14px; }
+.live-order { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; text-align: left; border: 1px solid var(--brand); border-radius: 16px; background: var(--surface, #fff); color: inherit; min-height: 64px; cursor: pointer; box-shadow: 0 6px 18px rgba(14, 110, 120, .14); }
+.live-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 0 var(--brand); animation: livepulse calc(1.6s * var(--motion, 1)) ease-out infinite; }
+.live-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.live-text small { color: var(--muted, #5b6b6e); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-text b { font-size: 16px; }
+.live-bar { display: block; height: 4px; margin-top: 4px; border-radius: 99px; background: rgba(14, 110, 120, .16); overflow: hidden; }
+.live-bar u { display: block; height: 100%; background: var(--brand); transform-origin: left; transition: transform .4s ease; }
+.live-go { flex: none; display: inline-flex; align-items: center; gap: 4px; color: var(--brand); font-weight: 700; }
+.live-go .icon { transform: rotate(180deg); width: 16px; height: 16px; }
+@keyframes livepulse { 70% { box-shadow: 0 0 0 10px rgba(14, 110, 120, 0); } 100% { box-shadow: 0 0 0 0 rgba(14, 110, 120, 0); } }
+.map-pin.map-rider { display: flex; align-items: center; justify-content: center; line-height: 1; width: 34px; height: 34px; }

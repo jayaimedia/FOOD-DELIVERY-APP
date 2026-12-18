@@ -26,7 +26,7 @@ import { Logo } from './Logo'
 import { Photos } from './Photos'
 import { api, session, money, errorText, nativePlugins, type Auth } from './api'
 import { useBrand } from './theme'
-import { Checkout, MyOrders, TrackOrder, Sheet, Thumb, Empty, Skeleton, Icon, Stars } from './Customer'
+import { Checkout, MyOrders, TrackOrder, LiveOrders, Sheet, Thumb, Empty, Skeleton, Icon, Stars } from './Customer'
 import Partner from './Partner'
 import Rider from './Rider'
 
@@ -370,6 +370,7 @@ function App() {
 
       {screen === 'home' && <main className="page">
         <h1 className="visually-hidden">{t(brand.tagline)}</h1>
+        {auth?.user.role === 'CUSTOMER' && <LiveOrders onTrack={id => { setTrackId(id); go('track') }} />}
         <form className="search home-search" role="search" onSubmit={e => { e.preventDefault(); setSearchFocus(false); recentSearches.add(search); loadMerchants(search.trim()) }}>
           <Icon name="search" />
           <input type="search" value={search} role="combobox" aria-expanded={suggestions.length > 0} aria-controls="suggest-list" aria-autocomplete="list" aria-activedescendant={suggestAt >= 0 ? `suggest-list-${suggestAt}` : undefined}

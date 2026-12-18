@@ -486,7 +486,7 @@ footer.site-footer span:first-child { color: inherit; font-weight: 400; }
 .crumbs li { display: flex; align-items: center; flex: none; min-width: 0; color: var(--muted); }
 .crumbs li + li::before { content: '/'; margin-inline: .5rem; opacity: .6; }
 .crumbs li:last-child { flex: 1 1 auto; }
-.crumbs li:last-child span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: color-mix(in srgb, var(--muted) 70%, transparent); }
+.crumbs li:last-child span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 600; }
 .crumbs button { min-height: 2rem; padding: 0 .1rem; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .crumbs button:hover { color: var(--brand); text-decoration: underline; }
 .crumbs button:focus-visible { outline: 3px solid var(--sky, var(--brand)); outline-offset: 2px; border-radius: .25rem; }
