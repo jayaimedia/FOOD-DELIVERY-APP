@@ -1,0 +1,79 @@
+/* Premium look from the Subframe design (food-app style): bold rounded sans headings,
+   bright orange-red actions, big photo cards with soft shadow, deep teal header.
+   Loaded last; selectors start with `html body` so they win over the older files. */
+html body {
+  --hot: #ff5a1f;
+  --font-display: var(--font-body); /* every heading that used the serif now uses the sans */
+  --radius-lg: 1.5rem;
+  --soft-shadow: 0 6px 18px rgb(10 74 83 / .10);
+}
+
+/* Headings: Plus Jakarta Sans, heavy, tight (replaces the serif display face). */
+html body h1, html body h2, html body h3, html body .slide-text b, html body .brand-name,
+html body .section-head h2, html body .card-title {
+  font-family: var(--font-body);
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+
+/* Header: deep teal with a rounded bottom, like the design. */
+html body .topbar {
+  background: linear-gradient(180deg, #0a4a53, #0e6e78);
+  border-bottom-left-radius: 1.75rem;
+  border-bottom-right-radius: 1.75rem;
+}
+
+/* Cards: big radius, soft shadow, no hairline. */
+html body .merchant-card, html body .product-card, html body .ticket, html body .cart-item,
+html body .cart-store, html body .panel, html body .track {
+  border-radius: 1.5rem;
+  box-shadow: var(--soft-shadow);
+}
+html body .merchant-card .card-image, html body .merchant-card .card-media { border-radius: 1.5rem 1.5rem 0 0; }
+
+/* Primary actions are orange-red, like Order now / ADD / Place order. */
+html body .primary, html body .cart-bar .primary, html body .live-go {
+  background: var(--hot);
+  color: #fff;
+  border-color: var(--hot);
+  font-weight: 800;
+  border-radius: 1rem;
+}
+html body .primary:hover { background: #e04810; border-color: #e04810; }
+html body .add { color: var(--hot); border: 1px solid var(--hot); background: #fff; font-weight: 800; border-radius: .85rem; box-shadow: var(--soft-shadow); }
+html body .stepper { background: var(--hot); color: #fff; border-radius: .85rem; }
+
+/* Filter chips and category chips are pills with a teal selected state. */
+html body .chip, html body .chip-filter, html body .category { border-radius: 99px; font-weight: 700; white-space: nowrap; }
+html body .chip[aria-pressed="true"], html body .chip-filter[aria-pressed="true"], html body .category[aria-pressed="true"] {
+  background: var(--brand); color: #fff; border-color: var(--brand);
+}
+
+/* Rating badge: green block with white text. */
+html body .rating, html body .rate { background: #1f8f4e; color: #fff; border-radius: .5rem; font-weight: 800; padding: .1rem .5rem; }
+
+/* Floating bottom bar with a teal active tab. */
+@media (max-width: 767px) {
+  html body .bottom-nav {
+    left: 1rem; right: 1rem; bottom: .75rem;
+    border: 1px solid var(--border); border-radius: 1.5rem;
+    box-shadow: 0 10px 28px rgb(10 74 83 / .18);
+  }
+  html body .bottom-nav [aria-current="page"] { background: var(--brand); color: #fff; border-radius: 1rem; }
+}
+
+/* Store page: name and details sit on the photo, as in the design. */
+html body .has-nav .store-head { position: relative; overflow: hidden; border-radius: 0 0 1.75rem 1.75rem; box-shadow: none; background: none; }
+html body .has-nav .store-head { display: grid; }
+html body .has-nav .store-cover { grid-area: 1 / 1; height: 16rem; border-radius: 0; }
+html body .has-nav .store-head::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(0 0 0 / .82), rgb(0 0 0 / .15) 60%, rgb(0 0 0 / .3)); pointer-events: none; }
+html body .has-nav .store-info { position: static; z-index: 1; grid-area: 1 / 1; align-self: end; margin: 0; padding: 1rem; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; text-align: left; color: #fff; }
+html body .has-nav .store-info h1 { color: #fff; margin: .25rem 0; font-size: 1.75rem; }
+html body .has-nav .store-info p { color: rgb(255 255 255 / .9); margin: 0; }
+html body .has-nav .store-info .badge, html body .has-nav .store-info .badge.open { background: #fff; color: #1f6a45; width: fit-content; }
+html body .has-nav .store-info .meta { border-top: 0; margin-top: .5rem; padding-top: 0; gap: .75rem; }
+html body .has-nav .store-info .meta > * { color: #fff; border: 0; padding: 0; background: none; }
+html body .has-nav .store-info .heart { position: absolute; z-index: 2; top: 1rem; right: 1rem; background: #fff; border-radius: 99px; width: 2.5rem; height: 2.5rem; }
+
+/* "Track" on an active order is the orange action. */
+html body .ticket .chip.on { background: var(--hot); border-color: var(--hot); color: #fff; font-weight: 800; border-radius: .85rem; }

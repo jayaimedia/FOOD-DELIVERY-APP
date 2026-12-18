@@ -264,3 +264,11 @@ button.danger { border-radius: var(--radius-pill, 99px); }
 .side button { color: #cfe8e8; }
 .side button:hover { background: rgb(255 255 255 / .1); }
 .side button[aria-current] { background: rgb(255 255 255 / .16); color: #fff; box-shadow: none; }
+
+/* Premium look from the Subframe design: bold sans headings, orange-red main buttons, big soft cards. */
+html body { --font-display: var(--font-body); }
+html body h1, html body h2, html body legend, html body .stats b { font-weight: 800; letter-spacing: -.02em; }
+html body button.primary { background: #ff5a1f; border-color: #ff5a1f; color: #fff; font-weight: 800; border-radius: .9rem; }
+html body button.primary:hover:not(:disabled) { background: #e04810; border-color: #e04810; box-shadow: 0 10px 24px rgb(255 90 31 / .3); }
+html body .card { border-radius: 1.5rem; box-shadow: 0 6px 18px rgb(10 74 83 / .10); border-color: transparent; }
+html body .stats .card::before { background: #ff5a1f; opacity: .9; }

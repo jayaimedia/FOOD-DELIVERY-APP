@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Premium food-app look from the Subframe design (not live yet)
+- Designed 9 screens in Subframe (customer home, store menu, cart, tracking, My orders, sign in; partner orders; rider job; admin overview) and brought the look into the app with one new stylesheet per app: `apps/web/src/subframe.css` and a block at the end of `apps/admin/src/App.css`.
+- All headings now use the bold rounded sans (Plus Jakarta Sans) instead of the serif. Main buttons (Order, Add, Place order, Track, admin primary) are bright orange-red. Cards are bigger and softer. Rating is a green block. Filter chips are pills with a teal selected state. Bottom bar floats with a teal active tab. Header has a rounded bottom.
+- Store page: the name, rating, time and delivery fee sit on the photo, with the heart at the top right.
+- Colours stay sea teal (owner choice). No change to features, data or the server.
+- Checked locally on a 390 px phone (home, store). Partner, rider and admin were only checked through the shared styles, not on screen after this change.
+- Backend tests: 6 fail with "Merchant is not available" (not caused by this change; only CSS and one import changed). Not yet looked into.
+
 ### My orders tabs, soft profile cards, notification cards (not live yet)
 - My orders: title "My orders", with Active and Past tabs (Active first when there are orders on the way, otherwise Past). Order cards are soft cards without the coloured left edge. Same buttons as before (Track, Cancel, Order again, Details, rating).
 - Profile, tracking steps and other single-column pages: cards have no coloured top edge.
