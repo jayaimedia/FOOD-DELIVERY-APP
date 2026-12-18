@@ -2,58 +2,58 @@
 
 ## Unreleased
 
-### Premium pass 2: accent, splash, big photo cards, smooth motion (not live yet)
+### Premium pass 2: accent, splash, big photo cards, smooth motion (live 19 Dec 2026)
 - New bold accent colour `--hot` (orange-red, in `tokens.css`) on the carousel button, delivery-time and open badges and section title underlines; teal stays the main colour.
 - Splash: a short branded opening screen (coastal photo, name, tagline) once per visit, then it fades; the welcome photo slowly zooms. Both are short or still with reduced motion.
 - Home: store cards are big photo cards (time on the photo, name and rating below) instead of the small row; new "Order again" rail for stores the customer ordered from before.
 - Motion: carousel photo drifts slightly while scrolling, the bottom bar of the phone app slips away while reading down and comes back going up, pages fade in, rails snap, smooth anchor scrolling.
 - Search text is cut with "…" instead of crowding the buttons.
 - Checked at phone width in the local preview: splash, header, carousel with orange button, rails with real photos, big store cards (no sideways overflow). Not seen: the fix that makes the time pill small (built, but the preview's request limit blocked the reload), the Order again rail (the demo visitor has no past orders), the bottom bar hiding (only in the installed app), tablet and desktop card layout, light/dark switch, real devices.
-- Not committed or deployed yet.
+- Deployed 19 Dec 2026 (front end and admin only; no database change; pre-deploy backup `oorilo-2026-12-18-1852.db`).
 
-### Real photos, rounder fields, all devices (not live yet)
+### Real photos, rounder fields, all devices (live 19 Dec 2026)
 - Home carousel: the photo now fills the whole slide and runs the full width of the screen (drawings are hidden when a photo is there); text sits on a soft dark fade. Uses the free-licence photos already in `apps/web/public/photos` (credits in `CREDITS.md`); no new photos were downloaded.
 - Dishes and stores without an uploaded picture now show a matching stock photo chosen from their name or cuisine (`STOCK` list in `Customer.tsx`); the drawing only shows if that photo also fails. Photos a store uploads still win.
 - Text fields (all web screens, partner and rider too): rounder (18 px), soft tinted fill, teal focus ring.
 - The customer top bar and the partner/rider header have a coastal photo behind a teal wash, with light text.
 - Devices: 16 px text in fields (stops iPhone Safari zooming), notch and home-bar safe spacing, 320 px, tablet and desktop rules, no sticky hover on touch screens.
 - Checked in the local preview: phone (390), small phone (320, no sideways overflow), tablet (820) and desktop (1280) for the header, search field and carousel. Not seen: the stock photos on dish and store cards (the preview API would not start after a restart), the admin portal, light/dark switch, and real Android or iPhone devices. Build, type check and lint pass.
-- Not committed or deployed yet.
+- Deployed 19 Dec 2026 (front end and admin only; no database change; pre-deploy backup `oorilo-2026-12-18-1852.db`).
 
-### Admin portal redesign (not live yet)
+### Admin portal redesign (live 19 Dec 2026)
 - In `apps/admin/src/App.css` (a new block at the end): the top bar is a deep-teal hero with a soft saffron circle and rounded bottom corners; cards, stat tiles and order rows are soft borderless cards; the side menu is pill items with the chosen one filled; buttons are pills and the main one is the teal gradient; inputs are rounder; report table headers are tinted. Styles only; no code or text changed.
 - Checked on a desktop width in the local preview (demo admin, dark/light not switched): Overview with stat tiles and latest orders. The big "Delivered value" number was clipped, so the stat numbers now scale down a little (that last fix was built but not looked at again because the test server's request limit blocked the reload). Not looked at: Live, Stores, Users, Orders, Payouts, Offers, Messages, Posters, Appearance, sign-in, phone width. Build, type check and lint pass (lint shows only older warnings).
-- Not committed or deployed yet.
+- Deployed 19 Dec 2026 (front end and admin only; no database change; pre-deploy backup `oorilo-2026-12-18-1852.db`).
 
-### Partner and rider portals redesign (not live yet)
+### Partner and rider portals redesign (live 19 Dec 2026)
 - In `apps/web/src/redesign.css` (rules start with `.ops`, so the customer screens are not touched): the header is a deep-teal hero with one saffron circle and rounded bottom corners; orders, stats and job cards are soft cards without borders; the order status filter is pills with the chosen one filled; buttons are pills and the main one is the deep-teal gradient; form fields are rounder; the rider's route steps and bottom action bar use the brand colours. Styles only; no code or text changed.
 - Checked on a phone-size screen in the local preview, dark theme only: partner orders (signed in as the demo partner) and the rider's job list (demo rider). Found and fixed two dark-theme problems: the "Partner" label in the header was dark on blue, and the chosen filter pill had unreadable text. The partner Menu tab, the forms, a desktop width and the light theme were not looked at. Build, type check and lint pass.
-- Not committed or deployed yet.
+- Deployed 19 Dec 2026 (front end and admin only; no database change; pre-deploy backup `oorilo-2026-12-18-1852.db`).
 
-### Order tracking redesign (not live yet)
+### Order tracking redesign (live 19 Dec 2026)
 - In `apps/web/src/redesign.css`: the order number is a small pill above a big serif status headline; the live map is rounded with a soft shadow and the status line above it is a tinted chip; the progress bar and the steps card are soft (steps done are filled teal); the rider card has the avatar, name and a round Call button; the order summary is a soft card with a larger serif total. Styles only; no code or text changed.
 - Checked on a phone-size screen in the local preview, with a demo order "Packed and ready" (dark theme only): headline, progress bar, steps, map, distance chip and order summary. The rider card was not seen (that order had no rider yet) and a desktop width and the light theme were not checked. Build, type check and lint pass.
-- Not committed or deployed yet.
+- Deployed 19 Dec 2026 (front end and admin only; no database change; pre-deploy backup `oorilo-2026-12-18-1852.db`).
 
-### Cart and checkout redesign (not live yet)
+### Cart and checkout redesign (live 19 Dec 2026)
 - In `apps/web/src/redesign.css`: the cart shows "From <store>" as a pill and one soft card per item (rounded picture, tinted quantity stepper); the bill, delivery-time and address panels on the cart and checkout pages are plain soft cards (the coloured top edge is gone) with serif headings; the coupon box has a dashed teal pill border; the chosen delivery option is outlined in teal; "Continue to checkout" and "Place order" are deep-teal gradient pills. Styles only; no code or text changed.
 - Checked on a phone-size screen in the local preview (signed in as the demo customer, two dishes in the cart, then the checkout page) in the dark theme only. The checkout lower half (coupon, bill) was not seen: the preview's request limit blocked the address list. Build, type check and lint pass.
-- Not committed or deployed yet.
+- Deployed 19 Dec 2026 (front end and admin only; no database change; pre-deploy backup `oorilo-2026-12-18-1852.db`).
 
-### Store menu redesign (not live yet)
+### Store menu redesign (live 19 Dec 2026)
 - In `apps/web/src/redesign.css`: the store card floats over a rounded cover and reads left to right (open badge, serif name, rating, time and fee on one line); menu sections are pills (the chosen one filled teal); each dish is its own soft card with the picture on the right and a pill Add button or stepper under it; the cart bar is a deep-teal gradient pill. Styles only; no code or text changed.
 - Checked on a phone-size screen with the local preview. The preview screenshots showed only the left part of the page, so the right edge was checked with measurements (no sideways overflow), not by eye. Build, type check and lint pass.
-- Not committed or deployed yet.
+- Deployed 19 Dec 2026 (front end and admin only; no database change; pre-deploy backup `oorilo-2026-12-18-1852.db`).
 
-### Home screen redesign, first step (not live yet)
+### Home screen redesign, first step (live 19 Dec 2026)
 - New `apps/web/src/redesign.css` (loaded after `premium.css`) restyles the customer home: a softer pill search box, a rounder offer carousel with a saffron circle on drawn slides, centred dots, larger category circles, serif section titles, and on phones the store cards become a picture tile beside the name, rating and delivery details.
 - The offer carousel now has Previous and Next arrow buttons on every screen size (they sat on the left and right only for desktop hover before; none were in the page). Texts added in Telugu and Hindi.
 - Checked on a phone-size screen with the local preview; build and lint pass. Design drafts live on the Claude Design canvas. The other screens (store, cart, tracking, partner, rider, admin) are not changed yet.
-- Not committed or deployed yet.
+- Deployed 19 Dec 2026 (front end and admin only; no database change; pre-deploy backup `oorilo-2026-12-18-1852.db`).
 
-### Partner and rider top bar fits small phones (not live yet)
+### Partner and rider top bar fits small phones (live 19 Dec 2026)
 - On a phone about 390 px wide the top bar of the partner and rider screens ran off the right edge ("Quick tour" wrapped and "Sign out" was cut off). The OORILO word is now hidden on phones up to 480 px (the logo and the Partner or Rider tag stay), the buttons stay on one line, and on very small phones (340 px or less) the spacing is tighter. Checked at 320, 360, 390, 430, 480 and 768 px: nothing goes past the screen edge.
-- Not committed or deployed yet.
+- Deployed 19 Dec 2026 (front end and admin only; no database change; pre-deploy backup `oorilo-2026-12-18-1852.db`).
 
 ### Live order card on the home screen, bike on the tracking map, smaller fixes (live 18 Dec)
 - Home screen: a customer with an order on its way now sees a card at the top (store, order number, current step, progress bar, "Track"). It appears the moment the order is placed, updates by itself at each step and disappears once delivered. Tapping it opens the tracking page.
