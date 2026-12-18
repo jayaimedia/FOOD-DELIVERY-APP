@@ -14,7 +14,7 @@
 | Rider | Online switch, take delivery jobs, update progress, share location |
 | Super admin | Activate accounts, approve stores, add riders, view orders, change app name, logo, colours and fonts |
 
-Customers can sign in with a free email code (Brevo, 300 emails a day). Phone-number SMS codes (Firebase) are built but not switched on yet. Not available yet: password reset, online payments,
+Customers can sign in with a free email code (Brevo, 300 emails a day). Phone-number SMS codes (Firebase) are deployed but not switched on yet. Not available yet: password reset, online payments,
 Play Store and App Store apps.
 
 ## Project layout
