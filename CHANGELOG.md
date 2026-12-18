@@ -108,7 +108,7 @@
 - **Dark mode:** menu choice Auto (follows the phone), Light or Dark, saved on the device. Night colours are made from the teal brand colour. Checked on home, store, location sheet and search suggestions at 390 px; checkout, tracking, partner, rider and admin in dark are not checked.
 - **Filter chips:** small chips above the store list (Open now, Rating 4.0+, Under 30 min, Free delivery, Top rated, Fastest) and above a store's dishes (Veg, Under ₹100, Under ₹200, Spicy, Rating 4.0+), with Clear filters. They filter the stores or dishes already loaded.
 
-### Offer codes can have a picture (not live yet)
+### Offer codes can have a picture (live)
 - New optional field `Coupon.imageKey` (migration `20261218100000_offer_photo`, adds one empty column; nothing is changed or reset). Approved by the owner.
 - Admin, Offers: a "Picture on the home banner" choice of the six saved photos when creating a code.
 - New public list `GET /api/v1/offers` (only codes that are on, not ended and have a picture; shows code, kind, value, smallest order, picture; never uses or amounts given).
@@ -116,10 +116,10 @@
 - The stock photos on slides get a stronger teal wash so the text is readable.
 - Tests: new offer-picture test; backend 16 files, 85 tests pass.
 
-### Two more home slides (not live yet)
+### Two more home slides (live)
 - The home banner now has five slides. New: "Fresh fish and seafood from the coast" (opens the Seafood stores) and "Fruit and vegetables from the market" (opens Grocery), with the saved photos. No offers or prices are shown.
 
-### Banner and offer photos (in use on the home slides, not live yet)
+### Banner and offer photos (in use on the home slides, live)
 - Six free-licence photos (CC BY or CC BY-SA, Wikimedia Commons) saved in `apps/web/public/photos/banners/`: fruit stall, vegetable stall, thali, snacks, coconut beach and fresh fish. Credits are on `/photo-credits.html` and in `CREDITS.md`. No screen uses them yet.
 
 ### More cuisine photos (live, commit 68f0d04)
