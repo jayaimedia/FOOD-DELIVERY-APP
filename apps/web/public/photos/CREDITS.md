@@ -22,3 +22,12 @@ Resized to 1600 px wide and saved as WebP; otherwise unchanged.
 | mangoes.webp | Fresh Green Mangoes Arranged in a Wicker Basket.jpg | PAULIX04 | https://commons.wikimedia.org/wiki/File:Fresh_Green_Mangoes_Arranged_in_a_Wicker_Basket.jpg | CC BY-SA 4.0 |
 
 CC BY and CC BY-SA photos need the photographer's name shown to users: see the Photo credits page.
+
+## Cuisine circles (18 December 2026)
+Cropped square, 400 px, WebP; otherwise unchanged.
+
+| File | Original title | Photographer | Source page | Licence |
+|---|---|---|---|---|
+| cuisines/seafood.webp | Rohu Fish Fry-Nellore-Andhra Pradesh-DED 014.jpg | Evangelin5 | https://commons.wikimedia.org/wiki/File:Rohu_Fish_Fry-Nellore-Andhra_Pradesh-DED_014.jpg | CC BY-SA 4.0 |
+| cuisines/south-indian.webp | Idli Sambar-Noida-UP-SP004.jpg | Sutapa Pal | https://commons.wikimedia.org/wiki/File:Idli_Sambar-Noida-UP-SP004.jpg | CC BY-SA 4.0 |
+| cuisines/tiffin.webp | Idli sambar.2.jpg | Simranjeet Sidhu | https://commons.wikimedia.org/wiki/File:Idli_sambar.2.jpg | CC BY-SA 4.0 |
