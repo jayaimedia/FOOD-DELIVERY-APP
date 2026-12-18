@@ -329,3 +329,17 @@ html { scroll-behavior: smooth; }
 /* canvas match: orange-red action buttons in partner and rider screens, photo behind the quick tour */
 .ops button.ops-primary { background: var(--hot); box-shadow: 0 10px 22px rgb(214 60 20 / .32); font-weight: 800; }
 .tour::backdrop { background: linear-gradient(170deg, rgb(8 64 72 / .92), rgb(14 110 120 / .66)), url('/photos/welcome.webp') center / cover; }
+
+/* logo: the "LO" part was nearly invisible on the teal top bar */
+.has-nav .topbar .brand-name em { color: var(--offer); }
+
+/* dish detail: big photo on top, rounded content below, orange-red Add */
+.has-nav .sheet.drawer:has(.dish-photo) { padding: 0; overflow-y: auto; }
+.has-nav .sheet.drawer:has(.dish-photo) .sheet-body { display: flex; flex-direction: column; padding: 0; }
+.has-nav .sheet.drawer:has(.dish-photo) .dish-photo { order: -2; width: 100%; aspect-ratio: 4 / 3; margin: 0; border-radius: 0; }
+.has-nav .sheet.drawer:has(.dish-photo) .sheet-body > :not(.dish-photo):not(.sheet-close) { order: 0; margin-inline: 1.25rem; }
+.has-nav .sheet.drawer:has(.dish-photo) .eyebrow { margin-top: 1rem; }
+.has-nav .sheet.drawer:has(.dish-photo) .sheet-close { position: absolute; top: .75rem; right: .75rem; z-index: 2; }
+.has-nav .sheet.drawer:has(.dish-photo) .dish-buy { padding-bottom: 1.25rem; }
+.has-nav .dish-buy > b { font-family: var(--font-display); }
+.has-nav .dish-buy .add { background: var(--hot); color: #fff; font-weight: 800; box-shadow: 0 10px 22px rgb(214 60 20 / .32); }

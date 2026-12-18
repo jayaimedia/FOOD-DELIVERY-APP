@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Dish detail look and no breadcrumbs (not live yet)
+- The dish popup has a big photo on top, rounded content below and an orange-red Add button.
+- The "OORILO" name in the top bar shows fully (the "LO" was hard to see on teal).
+- The "Home / Bapatla / Stores" breadcrumb line is removed from all pages.
+
 ### Match the design canvas (live 19 Dec 2026)
 - Partner and rider action buttons (Accept, Mark ready, Accept job and so on) are now orange-red.
 - The quick tour has the welcome photo behind it.

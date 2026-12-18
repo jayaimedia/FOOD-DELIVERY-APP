@@ -15,7 +15,6 @@ import { stopAlerts } from './Notify'
 import { Slider, SideMenu, Rail } from './Premium'
 import { VoiceButton } from './Voice'
 import { Suggestions, useSuggestions, type Item } from './Suggest'
-import { Crumbs, type Crumb } from './Crumbs'
 import { Chips, type ChipItem } from './Chips'
 import { SettingsSheet } from './Settings'
 import { recentSearches, useFavourites } from './Saved'
@@ -326,16 +325,6 @@ function App() {
 
   const screen: View = (view === 'merchant' && !merchant) || (view === 'order' && !order) || (view === 'track' && !trackId) || ((view === 'orders' || view === 'track' || view === 'profile') && !auth) ? 'home'
     : view === 'checkout' && !count ? 'cart' : view
-  const placeCrumb: Crumb = { label: place?.name || brand.city, onClick: () => setPlaceOpen(true) }
-  const crumbs: Crumb[] = [{ label: t('Home'), onClick: screen === 'home' ? undefined : goHome }, ...(
-    screen === 'home' ? [placeCrumb, { label: searched ? t('Results for “{term}”', { term: searched }) : kind === 'Grocery' ? t('Grocery stores') : kind === 'Food' ? t('Places to eat') : t('Stores') }]
-    : screen === 'merchant' ? [placeCrumb, { label: merchant?.name || t('Store') }]
-    : screen === 'cart' ? [{ label: t('Cart') }]
-    : screen === 'checkout' ? [{ label: t('Cart'), onClick: () => go('cart') }, { label: t('Checkout') }]
-    : screen === 'orders' ? [{ label: t('My orders') }]
-    : screen === 'track' ? [{ label: t('My orders'), onClick: () => go('orders') }, { label: t('Order tracking') }]
-    : screen === 'profile' ? [{ label: t('My account') }]
-    : screen === 'order' ? [{ label: t('Order placed') }] : [])]
   const ofKind = merchants.filter(store => kind === 'All' || kindOf(store) === kind)
   const cuisines = [...new Set(ofKind.flatMap(store => store.cuisineTypes || []))].filter(name => name !== 'Grocery').sort()
   const picked = cuisines.includes(cuisine) ? cuisine : ''
@@ -399,7 +388,6 @@ function App() {
     </header>
 
     <div id="content" className="content">
-      <Crumbs items={crumbs} />
       {auth?.user.status === 'PENDING_VERIFICATION' && <div className="page slim-top"><div className="notice">{t('Verify your account to order.')}<button className="text-button" onClick={() => setVerifyOpen(true)}>{t('Enter code')}</button></div></div>}
 
       {screen === 'home' && <main className="page">
