@@ -42,7 +42,7 @@
 - Free-licence photos from Wikimedia Commons (owner approved): a Machilipatnam dawn beach on the phone welcome
   screen, and biryani, a vegetable stall and Bay of Bengal waves on the three home slides (the drawn art hides when a
   photo shows). Credits are on `/photo-credits.html` (linked in the footer) and in `apps/web/public/photos/CREDITS.md`.
-  A mango photo is saved but not used yet.
+  The mango photo (PAULIX04, CC BY-SA 4.0) is saved and credited on the Photo credits page (not live yet), but no screen uses it yet.
 
 ### Breadcrumbs, GPS detect, search box (19 December)
 - **Breadcrumbs** on every customer screen (Home / your town / store, Cart / Checkout, My orders / Order tracking). Each earlier step is tappable. On phones the middle steps fold into "...".
