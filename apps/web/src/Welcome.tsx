@@ -1,4 +1,5 @@
 import './welcome.css'
+import { useEffect, useState } from 'react'
 import { t } from './i18n'
 
 // First screen of the phone app: a still sea scene (a real photo when /photos/welcome.webp exists), with the sign-in choices on top.
@@ -22,4 +23,21 @@ export function Welcome({ appName, tagline, onSignIn, onRegister, onSkip }: { ap
       <button type="button" className="text-button" onClick={onSkip}>{t('Look around first')}</button>
     </div>
   </section>
+}
+
+/** A short branded opening screen, once per visit: the coastal photo, the name, then it fades away. */
+export function Splash({ appName, tagline }: { appName: string; tagline: string }) {
+  const [state, setState] = useState<'show' | 'leave' | 'gone'>(() => (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('oorilo-splash') ? 'gone' : 'show'))
+  useEffect(() => {
+    if (state === 'gone') return
+    const slow = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const a = setTimeout(() => setState('leave'), slow ? 1500 : 400)
+    const b = setTimeout(() => { sessionStorage.setItem('oorilo-splash', '1'); setState('gone') }, slow ? 2100 : 600)
+    return () => { clearTimeout(a); clearTimeout(b) }
+  }, [state === 'gone']) // eslint-disable-line react-hooks/exhaustive-deps
+  if (state === 'gone') return null
+  return <div className={`splash${state === 'leave' ? ' leave' : ''}`} role="presentation" aria-hidden="true">
+    <img className="splash-photo" src="/photos/welcome.webp" alt="" decoding="async" onError={e => e.currentTarget.remove()} />
+    <div className="splash-mark"><b>{appName}</b><span>{tagline}</span></div>
+  </div>
 }

@@ -19,7 +19,7 @@ import { Crumbs, type Crumb } from './Crumbs'
 import { Chips, type ChipItem } from './Chips'
 import { SettingsSheet } from './Settings'
 import { recentSearches, useFavourites } from './Saved'
-import { Welcome } from './Welcome'
+import { Welcome, Splash } from './Welcome'
 import { Tour, useTour } from './Tour'
 import { CUSTOMER_TOUR, PARTNER_TOUR, RIDER_TOUR } from './tours'
 import { Logo } from './Logo'
@@ -53,6 +53,21 @@ const kindOf = (m: Merchant) => m.cuisineTypes?.includes('Grocery') ? 'Grocery' 
 const fee = (value?: number) => value ? t('{amount} delivery', { amount: money(value) }) : t('Free delivery')
 
 function App() {
+  // Scroll effects: the bottom bar slips away while reading downwards, and photos drift slightly (both off with reduced motion).
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const root = document.documentElement
+    let last = window.scrollY, frame = 0
+    const tick = () => {
+      frame = 0
+      const y = window.scrollY
+      root.style.setProperty('--sy', String(Math.min(y, 400)))
+      if (Math.abs(y - last) > 8) { root.classList.toggle('nav-hidden', y > last && y > 160); last = y }
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(tick) }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); root.classList.remove('nav-hidden') }
+  }, [])
   const brand = useBrand()
   const [view, setView] = useState<View>('home')
   const [merchants, setMerchants] = useState<Merchant[]>([])
@@ -347,6 +362,7 @@ function App() {
 
   return <LazyMotion features={domAnimation} strict><MotionConfig reducedMotion="user"><div className={`app has-nav${cartBar ? ' has-bar' : ''}`}>
     <a className="skip" href="#content">{t('Skip to content')}</a>
+    <Splash appName={brand.appName} tagline={t(brand.tagline)} />
     {welcome && !auth && <Welcome appName={brand.appName} tagline={t(brand.tagline)}
       onSignIn={() => { setAuthMode('login'); setAuthOpen(true) }} onRegister={() => { setAuthMode('register'); setAuthOpen(true) }}
       onSkip={() => { sessionStorage.setItem('oorilo-welcome', '1'); setWelcome(false) }} />}
@@ -407,6 +423,15 @@ function App() {
               <span className="overlay"><b>{item.name}</b><small>{item.reviewCount ? `★ ${item.rating!.toFixed(1)} (${item.reviewCount}) · ` : ''}{past.includes(item.id) ? t('You ordered here before') : item.cuisineTypes?.some(c => liked.has(c)) ? t('Like your past orders') : item.cuisineTypes?.join(' · ') || t('Local store')}</small></span>
             </button>)}
           </Rail>
+          {shown.some(m => past.includes(m.id)) && <>
+            <div className="section-head"><h2>{t('Order again')}</h2></div>
+            <Rail label={t('Order again')}>{shown.filter(m => past.includes(m.id)).slice(0, 6).map((item, i) =>
+              <button key={item.id} type="button" style={{ '--i': i } as React.CSSProperties} onClick={() => openMerchant(item)}>
+                <Thumb className="rail-image" src={item.coverImageUrl || item.imageUrl} name={`${item.name} ${item.cuisineTypes?.join(' ') || ''}`} />
+                <span className="overlay"><b>{item.name}</b><small>{item.reviewCount ? `★ ${item.rating!.toFixed(1)} (${item.reviewCount})` : t('You ordered here before')}</small></span>
+              </button>)}
+            </Rail>
+          </>}
           <div className="section-head"><h2>{t('Quickest to you')}</h2></div>
           <Rail label={t('Quickest stores')}>{[...shown].sort((a, b) => Number(a.isOpen === false) - Number(b.isOpen === false) || (a.estimatedPrepTime || 30) - (b.estimatedPrepTime || 30)).slice(0, 6).map((item, i) =>
             <button key={item.id} type="button" style={{ '--i': i } as React.CSSProperties} onClick={() => openMerchant(item)}>

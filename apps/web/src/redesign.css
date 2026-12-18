@@ -39,20 +39,6 @@
 .has-nav .section-head h2 { font-family: var(--font-display); font-size: 1.375rem; font-weight: 700; letter-spacing: -.01em; }
 .has-nav .section-head .muted { font-size: var(--fs-small); }
 
-/* ---------- store cards on phones: a picture tile beside the details ---------- */
-@media (max-width: 600px) {
-  .has-nav .merchant-grid { gap: .75rem; }
-  .has-nav .merchant-card { flex-direction: row; align-items: center; gap: .875rem; padding: .75rem; border-radius: 1.25rem; box-shadow: 0 1px 0 var(--border), 0 8px 24px rgb(14 110 120 / .07); }
-  .has-nav .card-media { flex: none; width: 6.5rem; height: 6.5rem; border-radius: 1rem; }
-  .has-nav .card-media .card-image { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
-  .has-nav .card-media .badge { display: none; }
-  .has-nav .is-closed .card-media .badge { display: inline-block; top: .35rem; left: .35rem; max-width: 5.8rem; font-size: .6875rem; }
-  .has-nav .card-media .eta { display: none; }
-  .has-nav .card-content { flex: 1; min-width: 0; min-height: 0; padding: 0; justify-content: center; }
-  .has-nav .card-title { flex-direction: column; align-items: flex-start; gap: .25rem; font-size: 1.125rem; padding-right: 2.5rem; }
-  .has-nav .merchant-wrap > .heart { top: .5rem; right: .5rem; width: 2.75rem; height: 2.75rem; background: transparent; box-shadow: none; }
-}
-
 /* ---------- store menu ---------- */
 /* the store card floats over the cover and reads left to right */
 .has-nav .store-cover { border-radius: 0 0 1.75rem 1.75rem; }
@@ -233,3 +219,50 @@ html { overflow-x: clip; }
 .has-nav .topbar svg { color: #fff; }
 .has-nav .slider .dots { left: 1.25rem; right: auto; bottom: 1rem; }
 .has-nav .slider .dots button { color: #fff; }
+
+/* ---------- premium pass 2: accent, splash, big photo store cards, smooth motion ---------- */
+.has-nav .slide-text > span { background: var(--hot); color: #fff; box-shadow: 0 8px 18px rgb(214 60 20 / .35); }
+.has-nav .card-media .badge, .has-nav .eta { background: var(--hot); color: #fff; }
+.has-nav .section-head h2::after { content: ''; display: block; width: 2rem; height: 3px; margin-top: .3rem; border-radius: 3px; background: var(--hot); }
+
+/* store cards: a big photo with the delivery time on it, name and rating underneath (like Swiggy and Zomato) */
+.has-nav .merchant-grid { gap: 1.25rem; }
+.has-nav .merchant-card { flex-direction: column; padding: 0; border: 0; background: transparent; box-shadow: none; overflow: visible; }
+.has-nav .card-media { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 1.5rem; overflow: hidden; box-shadow: 0 12px 28px rgb(10 74 83 / .18); }
+.has-nav .card-media .card-image { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; transition: transform .6s var(--ease); }
+.has-nav .card-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgb(4 28 34 / .55)); pointer-events: none; }
+@media (hover: hover) { .has-nav .merchant-card:hover .card-image { transform: scale(1.06); } }
+.has-nav .card-media .eta { position: absolute; z-index: 1; left: .75rem; bottom: .75rem; padding: .3rem .75rem; border-radius: 99px; font-weight: 700; }
+.has-nav .card-content { padding: .75rem .25rem 0; }
+.has-nav .card-title { font-family: var(--font-display); font-size: 1.25rem; }
+.has-nav .merchant-wrap > .heart { top: .75rem; right: .75rem; }
+
+/* splash: shown once per visit */
+.splash { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; overflow: hidden; background: #0a3d44; color: #fff; transition: opacity .6s var(--ease), visibility .6s; }
+.splash.leave { opacity: 0; visibility: hidden; }
+.splash-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: splash-zoom 2.4s ease-out both; }
+.splash::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgb(4 40 46 / .55), rgb(4 40 46 / .85)); }
+.splash-mark { position: relative; z-index: 2; display: grid; gap: .5rem; padding: 1rem; text-align: center; animation: splash-rise .9s var(--ease) both; }
+.splash-mark b { font-family: var(--font-display); font-size: clamp(2.75rem, 12vw, 4.5rem); letter-spacing: .02em; }
+.splash-mark span { font-size: 1.0625rem; opacity: .9; }
+.splash-mark::after { content: ''; justify-self: center; width: 3.5rem; height: 4px; margin-top: .75rem; border-radius: 4px; background: var(--hot); }
+@keyframes splash-zoom { from { transform: scale(1.12); } to { transform: scale(1); } }
+@keyframes splash-rise { from { opacity: 0; transform: translateY(1rem); } }
+.welcome-photo { animation: splash-zoom 14s ease-out both; }
+.welcome::before { content: ''; position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgb(4 40 46 / .1) 30%, rgb(4 40 46 / .6)); pointer-events: none; }
+
+/* smooth motion: photo drifts with the scroll, bottom bar slips away while reading, pages fade in */
+html { scroll-behavior: smooth; }
+.has-nav .slide-photo { transform: translate3d(0, calc(var(--sy, 0) * .2px), 0) scale(1.08); will-change: transform; }
+.has-nav .bottom-nav { transition: transform .35s var(--ease); }
+.nav-hidden .has-nav .bottom-nav, .nav-hidden .bottom-nav { transform: translateY(calc(100% + 1rem)); }
+.nav-hidden .cart-bar { bottom: max(.75rem, env(safe-area-inset-bottom)); }
+.has-nav .page, .has-nav .split { animation: route-in .35s var(--ease) both; }
+@keyframes route-in { from { opacity: 0; transform: translateY(.5rem); } }
+.has-nav .rail { scroll-snap-type: x proximity; scroll-padding-inline: 1rem; }
+.has-nav .rail > * { scroll-snap-align: start; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .has-nav .slide-photo { transform: none; } .splash-photo, .welcome-photo { animation: none; } }
+
+/* tidy: search field never crowds its buttons */
+.has-nav .search input { text-overflow: ellipsis; min-width: 0; }
+.has-nav .card-media .eta { right: auto; width: auto; max-width: calc(100% - 1.5rem); top: auto; }

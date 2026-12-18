@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Premium pass 2: accent, splash, big photo cards, smooth motion (not live yet)
+- New bold accent colour `--hot` (orange-red, in `tokens.css`) on the carousel button, delivery-time and open badges and section title underlines; teal stays the main colour.
+- Splash: a short branded opening screen (coastal photo, name, tagline) once per visit, then it fades; the welcome photo slowly zooms. Both are short or still with reduced motion.
+- Home: store cards are big photo cards (time on the photo, name and rating below) instead of the small row; new "Order again" rail for stores the customer ordered from before.
+- Motion: carousel photo drifts slightly while scrolling, the bottom bar of the phone app slips away while reading down and comes back going up, pages fade in, rails snap, smooth anchor scrolling.
+- Search text is cut with "…" instead of crowding the buttons.
+- Checked at phone width in the local preview: splash, header, carousel with orange button, rails with real photos, big store cards (no sideways overflow). Not seen: the fix that makes the time pill small (built, but the preview's request limit blocked the reload), the Order again rail (the demo visitor has no past orders), the bottom bar hiding (only in the installed app), tablet and desktop card layout, light/dark switch, real devices.
+- Not committed or deployed yet.
+
 ### Real photos, rounder fields, all devices (not live yet)
 - Home carousel: the photo now fills the whole slide and runs the full width of the screen (drawings are hidden when a photo is there); text sits on a soft dark fade. Uses the free-licence photos already in `apps/web/public/photos` (credits in `CREDITS.md`); no new photos were downloaded.
 - Dishes and stores without an uploaded picture now show a matching stock photo chosen from their name or cuisine (`STOCK` list in `Customer.tsx`); the drawing only shows if that photo also fails. Photos a store uploads still win.
