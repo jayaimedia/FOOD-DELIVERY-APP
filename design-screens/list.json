@@ -1,0 +1,362 @@
+[
+ {
+  "group": "01-guest",
+  "name": "home",
+  "label": "mobile",
+  "file": "01-guest-home-mobile.jpg"
+ },
+ {
+  "group": "01-guest",
+  "name": "home",
+  "label": "desktop",
+  "file": "01-guest-home-desktop.jpg"
+ },
+ {
+  "group": "01-guest",
+  "name": "sign-in",
+  "label": "mobile",
+  "file": "01-guest-sign-in-mobile.jpg"
+ },
+ {
+  "group": "01-guest",
+  "name": "sign-in",
+  "label": "desktop",
+  "file": "01-guest-sign-in-desktop.jpg"
+ },
+ {
+  "group": "01-guest",
+  "name": "create-account",
+  "label": "mobile",
+  "file": "01-guest-create-account-mobile.jpg"
+ },
+ {
+  "group": "01-guest",
+  "name": "create-account",
+  "label": "desktop",
+  "file": "01-guest-create-account-desktop.jpg"
+ },
+ {
+  "group": "01-guest",
+  "name": "location",
+  "label": "mobile",
+  "file": "01-guest-location-mobile.jpg"
+ },
+ {
+  "group": "01-guest",
+  "name": "location",
+  "label": "desktop",
+  "file": "01-guest-location-desktop.jpg"
+ },
+ {
+  "group": "01-guest",
+  "name": "store-menu",
+  "label": "mobile",
+  "file": "01-guest-store-menu-mobile.jpg"
+ },
+ {
+  "group": "01-guest",
+  "name": "store-menu",
+  "label": "desktop",
+  "file": "01-guest-store-menu-desktop.jpg"
+ },
+ {
+  "group": "01-guest",
+  "name": "dish-detail",
+  "label": "mobile",
+  "file": "01-guest-dish-detail-mobile.jpg"
+ },
+ {
+  "group": "01-guest",
+  "name": "dish-detail",
+  "label": "desktop",
+  "file": "01-guest-dish-detail-desktop.jpg"
+ },
+ {
+  "group": "01-guest",
+  "name": "settings",
+  "label": "mobile",
+  "file": "01-guest-settings-mobile.jpg"
+ },
+ {
+  "group": "01-guest",
+  "name": "settings",
+  "label": "desktop",
+  "file": "01-guest-settings-desktop.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "home",
+  "label": "mobile",
+  "file": "02-customer-home-mobile.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "home",
+  "label": "desktop",
+  "file": "02-customer-home-desktop.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "notifications",
+  "label": "mobile",
+  "file": "02-customer-notifications-mobile.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "notifications",
+  "label": "desktop",
+  "file": "02-customer-notifications-desktop.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "store-menu",
+  "label": "mobile",
+  "file": "02-customer-store-menu-mobile.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "store-menu",
+  "label": "desktop",
+  "file": "02-customer-store-menu-desktop.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "cart",
+  "label": "mobile",
+  "file": "02-customer-cart-mobile.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "cart",
+  "label": "desktop",
+  "file": "02-customer-cart-desktop.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "checkout",
+  "label": "mobile",
+  "file": "02-customer-checkout-mobile.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "checkout",
+  "label": "desktop",
+  "file": "02-customer-checkout-desktop.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "menu-my-orders",
+  "label": "mobile",
+  "file": "02-customer-menu-my-orders-mobile.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "menu-my-orders",
+  "label": "desktop",
+  "file": "02-customer-menu-my-orders-desktop.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "menu-edit-my-details",
+  "label": "mobile",
+  "file": "02-customer-menu-edit-my-details-mobile.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "menu-edit-my-details",
+  "label": "desktop",
+  "file": "02-customer-menu-edit-my-details-desktop.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "menu-settings",
+  "label": "mobile",
+  "file": "02-customer-menu-settings-mobile.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "menu-settings",
+  "label": "desktop",
+  "file": "02-customer-menu-settings-desktop.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "track-order",
+  "label": "mobile",
+  "file": "02-customer-track-order-mobile.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "track-order",
+  "label": "desktop",
+  "file": "02-customer-track-order-desktop.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "orders",
+  "label": "mobile",
+  "file": "03-partner-orders-mobile.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "orders",
+  "label": "desktop",
+  "file": "03-partner-orders-desktop.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "menu-items",
+  "label": "mobile",
+  "file": "03-partner-menu-items-mobile.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "menu-items",
+  "label": "desktop",
+  "file": "03-partner-menu-items-desktop.jpg"
+ },
+ {
+  "group": "04-rider",
+  "name": "home",
+  "label": "mobile",
+  "file": "04-rider-home-mobile.jpg"
+ },
+ {
+  "group": "04-rider",
+  "name": "home",
+  "label": "desktop",
+  "file": "04-rider-home-desktop.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "login",
+  "label": "mobile",
+  "file": "05-admin-login-mobile.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "login",
+  "label": "desktop",
+  "file": "05-admin-login-desktop.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "01-overview",
+  "label": "mobile",
+  "file": "05-admin-01-overview-mobile.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "01-overview",
+  "label": "desktop",
+  "file": "05-admin-01-overview-desktop.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "02-live",
+  "label": "mobile",
+  "file": "05-admin-02-live-mobile.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "02-live",
+  "label": "desktop",
+  "file": "05-admin-02-live-desktop.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "03-stores",
+  "label": "mobile",
+  "file": "05-admin-03-stores-mobile.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "03-stores",
+  "label": "desktop",
+  "file": "05-admin-03-stores-desktop.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "04-users",
+  "label": "mobile",
+  "file": "05-admin-04-users-mobile.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "04-users",
+  "label": "desktop",
+  "file": "05-admin-04-users-desktop.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "05-orders",
+  "label": "mobile",
+  "file": "05-admin-05-orders-mobile.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "05-orders",
+  "label": "desktop",
+  "file": "05-admin-05-orders-desktop.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "06-payouts",
+  "label": "mobile",
+  "file": "05-admin-06-payouts-mobile.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "06-payouts",
+  "label": "desktop",
+  "file": "05-admin-06-payouts-desktop.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "07-offers",
+  "label": "mobile",
+  "file": "05-admin-07-offers-mobile.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "07-offers",
+  "label": "desktop",
+  "file": "05-admin-07-offers-desktop.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "08-messages",
+  "label": "mobile",
+  "file": "05-admin-08-messages-mobile.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "08-messages",
+  "label": "desktop",
+  "file": "05-admin-08-messages-desktop.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "09-posters",
+  "label": "mobile",
+  "file": "05-admin-09-posters-mobile.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "09-posters",
+  "label": "desktop",
+  "file": "05-admin-09-posters-desktop.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "10-appearance",
+  "label": "mobile",
+  "file": "05-admin-10-appearance-mobile.jpg"
+ },
+ {
+  "group": "05-admin",
+  "name": "10-appearance",
+  "label": "desktop",
+  "file": "05-admin-10-appearance-desktop.jpg"
+ }
+]

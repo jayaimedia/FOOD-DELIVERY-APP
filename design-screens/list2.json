@@ -1,0 +1,260 @@
+[
+ {
+  "group": "03-partner",
+  "name": "orders-later",
+  "label": "mobile",
+  "file": "03-partner-orders-later-mobile.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "orders-later",
+  "label": "desktop",
+  "file": "03-partner-orders-later-desktop.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "orders-preparing",
+  "label": "mobile",
+  "file": "03-partner-orders-preparing-mobile.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "orders-preparing",
+  "label": "desktop",
+  "file": "03-partner-orders-preparing-desktop.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "orders-ready",
+  "label": "mobile",
+  "file": "03-partner-orders-ready-mobile.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "orders-ready",
+  "label": "desktop",
+  "file": "03-partner-orders-ready-desktop.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "orders-done",
+  "label": "mobile",
+  "file": "03-partner-orders-done-mobile.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "orders-done",
+  "label": "desktop",
+  "file": "03-partner-orders-done-desktop.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "menu-tab",
+  "label": "mobile",
+  "file": "03-partner-menu-tab-mobile.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "menu-tab",
+  "label": "desktop",
+  "file": "03-partner-menu-tab-desktop.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "menu-opening-hours-open",
+  "label": "mobile",
+  "file": "03-partner-menu-opening-hours-open-mobile.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "menu-opening-hours-open",
+  "label": "desktop",
+  "file": "03-partner-menu-opening-hours-open-desktop.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "menu-add-item-open",
+  "label": "mobile",
+  "file": "03-partner-menu-add-item-open-mobile.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "menu-add-item-open",
+  "label": "desktop",
+  "file": "03-partner-menu-add-item-open-desktop.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "menu-photo-and-stock-open",
+  "label": "mobile",
+  "file": "03-partner-menu-photo-and-stock-open-mobile.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "menu-photo-and-stock-open",
+  "label": "desktop",
+  "file": "03-partner-menu-photo-and-stock-open-desktop.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "quick-tour",
+  "label": "mobile",
+  "file": "03-partner-quick-tour-mobile.jpg"
+ },
+ {
+  "group": "03-partner",
+  "name": "quick-tour",
+  "label": "desktop",
+  "file": "03-partner-quick-tour-desktop.jpg"
+ },
+ {
+  "group": "04-rider",
+  "name": "home-now",
+  "label": "mobile",
+  "file": "04-rider-home-now-mobile.jpg"
+ },
+ {
+  "group": "04-rider",
+  "name": "home-now",
+  "label": "desktop",
+  "file": "04-rider-home-now-desktop.jpg"
+ },
+ {
+  "group": "04-rider",
+  "name": "quick-tour",
+  "label": "mobile",
+  "file": "04-rider-quick-tour-mobile.jpg"
+ },
+ {
+  "group": "04-rider",
+  "name": "quick-tour",
+  "label": "desktop",
+  "file": "04-rider-quick-tour-desktop.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "quick-tour",
+  "label": "mobile",
+  "file": "02-customer-quick-tour-mobile.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "quick-tour",
+  "label": "desktop",
+  "file": "02-customer-quick-tour-desktop.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "account-menu-open",
+  "label": "mobile",
+  "file": "02-customer-account-menu-open-mobile.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "account-menu-open",
+  "label": "desktop",
+  "file": "02-customer-account-menu-open-desktop.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "search-results",
+  "label": "mobile",
+  "file": "02-customer-search-results-mobile.jpg"
+ },
+ {
+  "group": "02-customer",
+  "name": "search-results",
+  "label": "desktop",
+  "file": "02-customer-search-results-desktop.jpg"
+ },
+ {
+  "group": "06-telugu",
+  "name": "customer-home",
+  "label": "mobile",
+  "file": "06-telugu-customer-home-mobile.jpg"
+ },
+ {
+  "group": "06-telugu",
+  "name": "customer-store-menu",
+  "label": "mobile",
+  "file": "06-telugu-customer-store-menu-mobile.jpg"
+ },
+ {
+  "group": "06-telugu",
+  "name": "customer-cart",
+  "label": "mobile",
+  "file": "06-telugu-customer-cart-mobile.jpg"
+ },
+ {
+  "group": "06-telugu",
+  "name": "partner-orders",
+  "label": "mobile",
+  "file": "06-telugu-partner-orders-mobile.jpg"
+ },
+ {
+  "group": "06-telugu",
+  "name": "rider-home",
+  "label": "mobile",
+  "file": "06-telugu-rider-home-mobile.jpg"
+ },
+ {
+  "group": "06-dark",
+  "name": "customer-home",
+  "label": "mobile",
+  "file": "06-dark-customer-home-mobile.jpg"
+ },
+ {
+  "group": "06-dark",
+  "name": "customer-store-menu",
+  "label": "mobile",
+  "file": "06-dark-customer-store-menu-mobile.jpg"
+ },
+ {
+  "group": "06-dark",
+  "name": "customer-cart",
+  "label": "mobile",
+  "file": "06-dark-customer-cart-mobile.jpg"
+ },
+ {
+  "group": "06-dark",
+  "name": "partner-orders",
+  "label": "mobile",
+  "file": "06-dark-partner-orders-mobile.jpg"
+ },
+ {
+  "group": "06-dark",
+  "name": "rider-home",
+  "label": "mobile",
+  "file": "06-dark-rider-home-mobile.jpg"
+ },
+ {
+  "group": "06-hindi",
+  "name": "customer-home",
+  "label": "mobile",
+  "file": "06-hindi-customer-home-mobile.jpg"
+ },
+ {
+  "group": "06-hindi",
+  "name": "customer-store-menu",
+  "label": "mobile",
+  "file": "06-hindi-customer-store-menu-mobile.jpg"
+ },
+ {
+  "group": "06-hindi",
+  "name": "customer-cart",
+  "label": "mobile",
+  "file": "06-hindi-customer-cart-mobile.jpg"
+ },
+ {
+  "group": "06-hindi",
+  "name": "partner-orders",
+  "label": "mobile",
+  "file": "06-hindi-partner-orders-mobile.jpg"
+ },
+ {
+  "group": "06-hindi",
+  "name": "rider-home",
+  "label": "mobile",
+  "file": "06-hindi-rider-home-mobile.jpg"
+ }
+]
