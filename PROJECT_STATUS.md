@@ -1,6 +1,6 @@
 # OORILO (repository folder: quickcart): project status
 
-Last updated: 2026-12-17. Read this before scanning the repository.
+Last updated: 2026-12-18. Read this before scanning the repository.
 
 ## Target
 Web-based pilot with four portals (customer, partner, rider, super admin) by **2026-12-19**.
@@ -29,8 +29,7 @@ Not tried on a real phone. No photography yet.
 Sign-up, admin activation, store approval, menus, cart, cash orders (delivery and pickup), rider jobs,
 location picker with area search, nearby stores, live rider map, photo upload from the phone,
 veg-only filter, order again, automatic opening hours, theme settings in admin. A moving seaside welcome
-and sign-in screen opens first in the phone app. All four portals update live through a server stream. Admin has a Live map of active orders and riders, and the phone search has voice (both built, not live yet). Orders can be booked for later (built, not live yet:
-needs deploy with the small database migration).
+and sign-in screen opens first in the phone app. All four portals update live through a server stream. Admin has a Live map of active orders and riders, and the phone search has voice (both live). Orders can be booked for later (live; the small database migration ran on deploy).
 
 ## Open
 | Item | Note |
