@@ -2,13 +2,13 @@
 
 ## Unreleased
 
-### Telugu, Hindi, dark mode and filter chips (not live yet)
+### Telugu, Hindi, dark mode and filter chips (live, commit 9246d70)
 - **Settings sheet** (menu, Settings): language, Auto/Light/Dark, an accent colour (Sea teal, Ocean blue, Coral, Violet, Leaf green, Plum), text size (Small, Normal, Large, Extra large), Reduce motion, and Reset to default. The accent replaces the brand colour and tints the page; text size scales the whole app. Saved on the device only, so it does not follow the customer to another phone. The store's own theme from the admin Appearance tab is still the starting point.
 - **Language:** the customer app can be switched between English, Telugu and Hindi in the menu (it remembers the choice on the device). Covered: home, search and suggestions, store and menu, cart, checkout, orders and tracking, sign-in, location sheet, quick tour, footer and menu links. Dates follow the language; amounts stay in ₹ with normal digits. Voice search now listens in the chosen language (the separate EN/Telugu voice switch is gone). Texts live in `apps/web/src/lang-te.ts` and `lang-hi.ts`, keyed by the English text; anything missing shows in English. Not translated: store, dish and cuisine names (they come from the stores), the long policy and help pages, and the partner, rider and admin screens. The translations were written by Claude and need a native speaker's review before the pilot.
 - **Dark mode:** menu choice Auto (follows the phone), Light or Dark, saved on the device. Night colours are made from the teal brand colour. Checked on home, store, location sheet and search suggestions at 390 px; checkout, tracking, partner, rider and admin in dark are not checked.
 - **Filter chips:** small chips above the store list (Open now, Rating 4.0+, Under 30 min, Free delivery, Top rated, Fastest) and above a store's dishes (Veg, Under ₹100, Under ₹200, Spicy, Rating 4.0+), with Clear filters. They filter the stores or dishes already loaded.
 
-### Cuisine photos (not live yet)
+### Cuisine photos (live, commit 9246d70)
 - Free-licence photos (Wikimedia Commons, CC BY-SA 4.0) for the Seafood (Rohu fish fry, Nellore), South Indian
   (idli sambar) and Tiffin circles on the home screen, with credits added to `/photo-credits.html` and
   `apps/web/public/photos/CREDITS.md`. Other circles keep the drawn art until photos are found.
@@ -23,11 +23,11 @@
 ### Off-server backup copy (setup, 18 December)
 - Copied the newest server backup (`oorilo-2026-12-18-0804.db`, with the photos folder) to `OORILO-backups` on the owner's computer using `infrastructure/pull-backup.ps1`. Opened a copy of it read-only: integrity check ok, scheduled-orders column present, 2 users and no stores (matches the live site today). No code or server change. Not yet scheduled to repeat.
 
-### Favourites and recent searches (not live yet)
+### Favourites and recent searches (live, commit 9246d70)
 - **Favourites:** a heart on every store card and on the store page. Saved stores appear in a "Your favourites" row at the top of the home page. Saved on this phone or browser only (up to 50), so they do not follow the customer to another device yet.
 - **Recent searches:** tapping the empty search box lists the last 6 searches (typed, spoken, or a store, dish or cuisine picked), each removable, with Clear. Also kept on the device only.
 
-### Real photos (not live yet)
+### Real photos (live, commit 9246d70)
 - Free-licence photos from Wikimedia Commons (owner approved): a Machilipatnam dawn beach on the phone welcome
   screen, and biryani, a vegetable stall and Bay of Bengal waves on the three home slides (the drawn art hides when a
   photo shows). Credits are on `/photo-credits.html` (linked in the footer) and in `apps/web/public/photos/CREDITS.md`.
