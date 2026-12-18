@@ -1,19 +1,15 @@
 .welcome { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; background: linear-gradient(180deg, #c4eae7 0%, #e9f4ee 38%, #f2d59c 52%, #7fc4c4 53%, #135572 100%); }
 .welcome-scene { position: absolute; inset: 0; }
-.welcome-sun { position: absolute; left: 50%; top: 40%; width: 9rem; height: 9rem; margin-left: -4.5rem; border-radius: 50%; background: radial-gradient(circle, #fff3c9 0 38%, #f8d98b 39% 62%, rgb(248 217 139 / 0) 70%); animation: welcome-sun 6s ease-in-out infinite; }
-.welcome-float { position: absolute; width: var(--s); height: var(--s); overflow: hidden; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 10px 24px rgb(19 85 114 / .25); animation: welcome-bob var(--d) ease-in-out var(--t) infinite; }
-.welcome-float .food-art { width: 100%; height: 100%; display: block; }
-.welcome-wave { position: absolute; left: 0; width: 200%; height: 9rem; }
-.welcome-wave.w3 { bottom: 38%; fill: rgb(19 110 120 / .55); animation: welcome-wave 16s linear infinite; }
-.welcome-wave.w2 { bottom: 33%; fill: rgb(14 110 120 / .75); animation: welcome-wave 11s linear infinite reverse; }
-.welcome-wave.w1 { bottom: 27%; fill: #135572; animation: welcome-wave 8s linear infinite; }
+.welcome-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.welcome-photo ~ .welcome-sun { display: none; }
+.welcome-wave { position: absolute; left: 0; width: 100%; height: 9rem; }
+.welcome-wave.w2 { bottom: 33%; fill: rgb(14 110 120 / .75); }
+.welcome-wave.w1 { bottom: 27%; fill: #135572; }
+.welcome-sun { position: absolute; left: 50%; top: 40%; width: 9rem; height: 9rem; margin-left: -4.5rem; border-radius: 50%; background: radial-gradient(circle, #fff3c9 0 38%, #f8d98b 39% 62%, rgb(248 217 139 / 0) 70%); }
 .welcome-card { position: relative; z-index: 1; display: grid; gap: .75rem; margin: 0 1rem max(1.25rem, env(safe-area-inset-bottom)); padding: 1.5rem 1.25rem 1.25rem; border-radius: var(--radius-lg, 1.5rem); background: rgb(255 255 255 / .88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 18px 44px rgb(13 43 54 / .28); text-align: center; animation: welcome-up .6s var(--ease, ease) both; }
 .welcome-card .eyebrow { margin: 0; }
 .welcome-card h1 { margin: 0; font-size: 2.25rem; line-height: 1.1; color: var(--brand); }
 .welcome-tag { margin: 0 0 .5rem; color: var(--muted); }
-@keyframes welcome-wave { to { transform: translateX(-50%); } }
-@keyframes welcome-bob { 50% { transform: translateY(-.9rem) rotate(4deg); } }
-@keyframes welcome-sun { 50% { transform: scale(1.08); opacity: .85; } }
 @keyframes welcome-up { from { opacity: 0; transform: translateY(1.5rem); } }
 @media (prefers-reduced-motion: reduce) { .welcome *, .welcome { animation: none !important; } }
 @media (min-width: 801px) { .welcome-card { width: 26rem; margin-inline: auto; } }

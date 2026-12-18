@@ -1,5 +1,7 @@
 (site) {
-	encode zstd gzip
+	# The live-update stream must not be compressed or held back, or updates would arrive late.
+	@notlive not path /api/v1/events
+	encode @notlive zstd gzip
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Frame-Options DENY
@@ -8,7 +10,9 @@
 		Content-Security-Policy "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://accounts.google.com/gsi/ https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
 	}
 	handle /api/* {
-		reverse_proxy api:3000
+		reverse_proxy api:3000 {
+			flush_interval -1
+		}
 	}
 	handle {
 		try_files {path} /index.html
@@ -18,6 +22,12 @@
 
 {$DOMAIN} {
 	root * /srv/web
+	redir /admin /admin/
+	handle_path /admin/* {
+		root * /srv/admin-app
+		try_files {path} /index.html
+		file_server
+	}
 	import site
 }
 

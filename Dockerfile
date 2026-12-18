@@ -24,9 +24,12 @@ COPY apps/admin/package.json apps/admin/package-lock.json ./
 RUN npm ci
 COPY apps/admin ./
 RUN VITE_API_URL=/api/v1 npm run build
+# The same admin screens again, to be served at oorilo.in/admin/ for the one-app sign-in
+RUN VITE_API_URL=/api/v1 npm run build -- --base=/admin/ --outDir dist-app
 
 # HTTPS, static files and the /api proxy
 FROM caddy:2-alpine AS proxy
 COPY infrastructure/Caddyfile /etc/caddy/Caddyfile
 COPY --from=sites /web/dist /srv/web
 COPY --from=sites /admin/dist /srv/admin
+COPY --from=sites /admin/dist-app /srv/admin-app

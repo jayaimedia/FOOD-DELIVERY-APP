@@ -6,11 +6,12 @@ import { MAP_CREDIT, MAP_TILES } from './maps'
 export type Pin = { id: 'store' | 'home' | 'rider'; label: string; latitude: number; longitude: number }
 
 /** Store, drop point and rider on an OpenStreetMap map. */
-export default function LiveMap({ pins }: { pins: Pin[] }) {
+export default function LiveMap({ pins, line }: { pins: Pin[]; line?: [number, number][] }) {
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
   const markers = useRef(new Map<string, L.Marker>())
   const framed = useRef('')
+  const route = useRef<L.Polyline | null>(null)
 
   useEffect(() => {
     const created = L.map(box.current!, { scrollWheelZoom: false })
@@ -34,6 +35,12 @@ export default function LiveMap({ pins }: { pins: Pin[] }) {
       framed.current = shown
     }
   }, [pins])
+
+  // A straight dashed line from where the order is to where it is going (not a road route).
+  useEffect(() => {
+    route.current?.remove(); route.current = null
+    if (line && line.length > 1 && map.current) route.current = L.polyline(line, { color: '#0e6e78', weight: 3, dashArray: '6 8', opacity: .8 }).addTo(map.current)
+  }, [line])
 
   return <div ref={box} className="live-map" role="img" aria-label={`Map showing ${pins.map(p => p.label).join(', ')}`} />
 }

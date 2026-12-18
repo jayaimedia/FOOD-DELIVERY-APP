@@ -12,13 +12,17 @@ import { useBrand } from './theme'
 import UpiPay from './UpiPay'
 
 type Store = { opensAt: string; closesAt: string; coverImageUrl?: string | null; id: string; name: string; isOpen: boolean; isActive: boolean }
-type Order = { id: string; orderNumber: string; status: string; deliveryType: string; total: number; paymentMethod?: string; createdAt?: string; notes?: string; customer: { firstName: string }; items: { id: string; name: string; quantity: number }[] }
+type Order = { id: string; orderNumber: string; status: string; deliveryType: string; total: number; paymentMethod?: string; createdAt?: string; scheduledFor?: string | null; notes?: string; customer: { firstName: string }; items: { id: string; name: string; quantity: number }[] }
 type Product = { moreImages?: string | null; imageUrl?: string | null; id: string; name: string; price: number; isAvailable: boolean; isVegetarian?: boolean; stockQuantity: number | null }
+
+const isLater = (o: Order) => o.status === 'PENDING' && !!o.scheduledFor && +new Date(o.scheduledFor) - Date.now() > 30 * 60000
+const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit', hour12: true })
 
 const NEXT: Record<string, [string, string]> = { PENDING: ['CONFIRMED', 'Accept order'], CONFIRMED: ['PREPARING', 'Start preparing'], PREPARING: ['READY_FOR_PICKUP', 'Mark ready'] }
 
 const GROUPS = [
   { key: 'new', title: 'New', statuses: ['PENDING'], empty: 'No new orders. They appear here with a sound.' },
+  { key: 'later', title: 'Later', statuses: ['PENDING'], empty: 'No orders booked for later.' },
   { key: 'preparing', title: 'Preparing', statuses: ['CONFIRMED', 'PREPARING'], empty: 'Nothing being prepared.' },
   { key: 'ready', title: 'Ready', statuses: ['READY_FOR_PICKUP', 'DRIVER_ASSIGNED'], empty: 'Nothing waiting for pickup.' },
   { key: 'done', title: 'Done', statuses: ['PICKED_UP', 'IN_TRANSIT', 'DELIVERED', 'CANCELLED', 'REFUNDED'], empty: 'No finished orders yet.' },
@@ -176,8 +180,10 @@ export default function Partner() {
 
   const inGroup = (key: Group) => {
     const statuses: readonly string[] = GROUPS.find(g => g.key === key)!.statuses
-    const list = (orders ?? []).filter(o => statuses.includes(o.status))
+    // An order booked for later waits under Later until 30 minutes before its time, then moves to New.
+    const list = (orders ?? []).filter(o => statuses.includes(o.status) && (key === 'later' ? isLater(o) : key === 'new' ? !isLater(o) : true))
     // Work waits oldest first; finished orders read newest first.
+    if (key === 'later') return [...list].sort((a, b) => +new Date(a.scheduledFor!) - +new Date(b.scheduledFor!))
     return key === 'done' ? list : [...list].reverse()
   }
   const unseen = fresh.filter(id => orders?.some(o => o.id === id && o.status === 'PENDING')).length
@@ -189,7 +195,7 @@ export default function Partner() {
     const pickup = o.deliveryType === 'PICKUP'
     return <article className={`ops-card ops-ticket${fresh.includes(o.id) && o.status === 'PENDING' ? ' ops-fresh' : ''}`} key={o.id} aria-label={`Order ${o.orderNumber.slice(-6)}`}>
       <header className="ops-row"><h3>#{o.orderNumber.slice(-6)} · {o.customer.firstName}</h3><span className="ops-muted">{ago(o.createdAt)}</span></header>
-      <p className="ops-tags"><span className="ops-tag">{pickup ? 'Customer collects' : 'Delivery'}</span><span className={`ops-tag${o.status === 'CANCELLED' ? ' ops-bad' : o.status === 'DELIVERED' ? ' ops-good' : ''}`}>{o.status === 'PENDING' ? 'waiting for you' : label(o.status)}</span></p>
+      <p className="ops-tags"><span className="ops-tag">{pickup ? 'Customer collects' : 'Delivery'}</span>{o.scheduledFor && <span className="ops-tag ops-good">{pickup ? 'Collect' : 'Deliver'} {when(o.scheduledFor)}</span>}<span className={`ops-tag${o.status === 'CANCELLED' ? ' ops-bad' : o.status === 'DELIVERED' ? ' ops-good' : ''}`}>{o.status === 'PENDING' ? 'waiting for you' : label(o.status)}</span></p>
       <ul className="ops-items">{o.items.map(i => <li key={i.id}><b>{i.quantity} ×</b> {i.name}</li>)}</ul>
       {o.notes && <p className="ops-note">Note: {o.notes}</p>}
       <p className="ops-total">{money(o.total)}{pickup && o.paymentMethod === 'UPI' && ' · UPI'}</p>
@@ -231,7 +237,7 @@ export default function Partner() {
       </section>}
       {alert}
       {orders && <ul className="ops-stats" aria-label="Orders now">
-        {GROUPS.slice(0, 3).map(g => <li key={g.key} className={`ops-stat ${g.key}`}><b>{inGroup(g.key).length}</b><span>{g.title}</span></li>)}
+        {GROUPS.filter(g => ['new', 'preparing', 'ready'].includes(g.key)).map(g => <li key={g.key} className={`ops-stat ${g.key}`}><b>{inGroup(g.key).length}</b><span>{g.title}</span></li>)}
       </ul>}
       {tabs('ops-wide')}
 

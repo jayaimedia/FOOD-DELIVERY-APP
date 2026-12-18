@@ -21,6 +21,44 @@ const adminRoutes: FastifyPluginAsync = async (fastify: any) => {
     return { users, stores, pendingStores, orders, deliveredValue: delivered._sum.total ?? 0 };
   });
 
+  // Everything moving right now: active orders with their store, drop point and rider, plus online riders.
+  const ACTIVE = ['PENDING', 'CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'DRIVER_ASSIGNED', 'PICKED_UP', 'IN_TRANSIT'];
+  fastify.get('/live', guard, async () => {
+    const [orders, riders] = await Promise.all([
+      fastify.prisma.order.findMany({
+        where: { status: { in: ACTIVE } }, orderBy: { createdAt: 'desc' }, take: 200,
+        select: {
+          id: true, orderNumber: true, status: true, deliveryType: true, total: true, scheduledFor: true, createdAt: true,
+          merchant: { select: { id: true, name: true, latitude: true, longitude: true } },
+          customer: { select: { firstName: true } },
+          deliveryAddress: { select: { latitude: true, longitude: true } },
+          driver: { select: { id: true, firstName: true, lastName: true, phone: true, driverProfile: { select: { currentLat: true, currentLng: true, lastLocationUpdate: true, vehicleType: true, vehicleNumber: true } } } },
+        },
+      }),
+      fastify.prisma.driverProfile.findMany({
+        where: { isOnline: true },
+        select: { currentLat: true, currentLng: true, lastLocationUpdate: true, vehicleType: true, vehicleNumber: true, user: { select: { id: true, firstName: true, lastName: true, phone: true } } },
+      }),
+    ]);
+    const busy = new Set(orders.map((o: any) => o.driver?.id).filter(Boolean));
+    return {
+      at: new Date().toISOString(),
+      orders: orders.map((o: any) => ({
+        id: o.id, orderNumber: o.orderNumber, status: o.status, deliveryType: o.deliveryType, total: o.total, scheduledFor: o.scheduledFor, createdAt: o.createdAt,
+        store: o.merchant, customer: o.customer.firstName,
+        drop: o.deliveryType === 'DELIVERY' && o.deliveryAddress?.latitude ? { latitude: o.deliveryAddress.latitude, longitude: o.deliveryAddress.longitude } : null,
+        rider: o.driver ? {
+          id: o.driver.id, name: `${o.driver.firstName} ${o.driver.lastName}`, phone: o.driver.phone, vehicle: `${o.driver.driverProfile?.vehicleType ?? ''} ${o.driver.driverProfile?.vehicleNumber ?? ''}`.trim(),
+          latitude: o.driver.driverProfile?.currentLat ?? null, longitude: o.driver.driverProfile?.currentLng ?? null, updatedAt: o.driver.driverProfile?.lastLocationUpdate ?? null,
+        } : null,
+      })),
+      riders: riders.map((r: any) => ({
+        id: r.user.id, name: `${r.user.firstName} ${r.user.lastName}`, phone: r.user.phone, vehicle: `${r.vehicleType} ${r.vehicleNumber}`,
+        latitude: r.currentLat, longitude: r.currentLng, updatedAt: r.lastLocationUpdate, busy: busy.has(r.user.id),
+      })),
+    };
+  });
+
   // Money from delivered orders between two Indian calendar days (both included).
   const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(d => !Number.isNaN(Date.parse(d)));
   fastify.get('/payouts', { ...guard, schema: z.object({ query: z.object({ from: day, to: day }) }) as any }, async (request: any) => {

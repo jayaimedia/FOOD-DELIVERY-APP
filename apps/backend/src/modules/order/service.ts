@@ -1,4 +1,4 @@
-import { isOpenNow } from '../../utils/hours.js';
+import { isOpenNow, badSlot } from '../../utils/hours.js';
 import { FastifyInstance } from 'fastify';
 import { Prisma } from '@prisma/client';
 import { randomBytes } from 'crypto';
@@ -6,6 +6,7 @@ import { calculateDistance } from '../../utils/geo.js';
 import { fail } from '../../utils/httpError.js';
 import { claimJob } from './claim.js';
 import { orderChanged } from '../push/notify.js';
+import { publish } from '../push/live.js';
 import { readUpi } from '../payments/upi.js';
 import { discountFor, normalise } from '../coupons/discount.js';
 
@@ -30,6 +31,7 @@ export class OrderService {
     paymentMethod?: PaymentMethod;
     notes?: string;
     pickupTime?: Date;
+    scheduledFor?: Date;
     couponCode?: string;
   }) {
     // Validate cart
@@ -64,7 +66,10 @@ export class OrderService {
     if (!merchant || !merchant.isActive) {
       throw new Error('MERCHANT_NOT_AVAILABLE');
     }
-    if (!isOpenNow(merchant)) throw fail(400, 'This store is closed right now');
+    if (data.scheduledFor) {
+      const problem = badSlot(merchant, data.scheduledFor);
+      if (problem) throw fail(400, problem);
+    } else if (!isOpenNow(merchant)) throw fail(400, 'This store is closed right now');
     const gone = cart.items.find(item => !item.product.isAvailable);
     if (gone) throw fail(400, `${gone.product.name} is no longer available. Remove it from your cart.`);
 
@@ -141,7 +146,8 @@ export class OrderService {
           paymentMethod: data.paymentMethod,
           paymentStatus: data.paymentMethod === 'CASH' ? 'PENDING' : 'PENDING',
           status: 'PENDING' as OrderStatus,
-          estimatedDeliveryTime: data.deliveryType === 'DELIVERY'
+          scheduledFor: data.scheduledFor ?? null,
+          estimatedDeliveryTime: data.scheduledFor ? data.scheduledFor : data.deliveryType === 'DELIVERY'
             ? new Date(Date.now() + merchant.estimatedPrepTime * 60000 + 30 * 60000) // prep + delivery
             : data.pickupTime || new Date(Date.now() + merchant.estimatedPrepTime * 60000),
           items: {
@@ -156,7 +162,7 @@ export class OrderService {
           statusHistory: {
             create: {
               status: 'PENDING' as OrderStatus,
-              note: 'Order placed',
+              note: data.scheduledFor ? 'Order scheduled for later' : 'Order placed',
             },
           },
         },
@@ -444,7 +450,7 @@ export class OrderService {
       throw new Error('ORDER_NOT_FOUND_OR_NOT_ASSIGNED');
     }
 
-    if (!['PICKED_UP', 'IN_TRANSIT'].includes(order.status)) {
+    if (!['DRIVER_ASSIGNED', 'PICKED_UP', 'IN_TRANSIT'].includes(order.status)) {
       throw new Error('INVALID_ORDER_STATUS_FOR_LOCATION_UPDATE');
     }
 
@@ -458,6 +464,14 @@ export class OrderService {
         speed: data.speed,
       },
     });
+
+    // Keep the rider's own position current too (the admin live map and nearby-job search read it).
+    await this.fastify.prisma.driverProfile.updateMany({
+      where: { userId: driverId },
+      data: { currentLat: data.latitude, currentLng: data.longitude, lastLocationUpdate: new Date() },
+    });
+    // Tell the customer's tracking page and the admins that the rider moved.
+    publish({ type: 'location', orderId }, { users: [order.customerId], roles: ['ADMIN'] });
 
     // Notify customer via WebSocket
     // this.fastify.io?.to(`order:${orderId}`).emit('driver:location:updated', locationUpdate);
@@ -534,6 +548,7 @@ export class OrderService {
         status: order.status,
         deliveryType: order.deliveryType,
         estimatedDeliveryTime: order.estimatedDeliveryTime,
+        scheduledFor: order.scheduledFor,
         actualDeliveryTime: order.actualDeliveryTime,
         merchant: order.merchant,
         driver: order.driver,

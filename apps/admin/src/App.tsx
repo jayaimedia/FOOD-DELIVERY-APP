@@ -5,6 +5,9 @@ import GoogleSettings from './GoogleSettings'
 import Posters from './Posters'
 import Bell from './Bell'
 import Payouts from './Payouts'
+import Live from './Live'
+import { Tour, useTour } from './Tour'
+import { ADMIN_TOUR } from './adminTour'
 import Offers from './Offers'
 import Detail, { type Target } from './Detail'
 import { usePolling, useHistoryTab } from './hooks'
@@ -15,10 +18,10 @@ type Overview = { users: number; stores: number; pendingStores: number; orders: 
 type Store = { id: string; name: string; address: string; phone: string; isActive: boolean; _count: { products: number; orders: number } }
 type Person = { id: string; email: string; phone: string | null; firstName: string; lastName: string; role: string; status: string; driverProfile: { vehicleNumber: string } | null }
 type Order = { id: string; orderNumber: string; status: string; total: number; merchant: { name: string }; customer: { firstName: string } }
-const TABS = ['Overview', 'Stores', 'Users', 'Orders', 'Payouts', 'Offers', 'Messages', 'Posters', 'Appearance'] as const
+const TABS = ['Overview', 'Live', 'Stores', 'Users', 'Orders', 'Payouts', 'Offers', 'Messages', 'Posters', 'Appearance'] as const
 type Tab = typeof TABS[number]
 const ICONS: Record<Tab, string> = {
-  Overview: 'M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z', Stores: 'M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6',
+  Overview: 'M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z', Live: 'M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 12a2 2 0 100-4 2 2 0 000 4z', Stores: 'M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6',
   Users: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M22 21c0-3-2-5-4-6', Orders: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
   Payouts: 'M6 4h12M6 9h12M9 4c6 0 6 10 0 10H6l8 7', Offers: 'M3 12V4h8l10 10-8 8zM7.5 8h.5', Messages: 'M4 5h16v12H9l-5 4z', Posters: 'M5 3h14v18H5zM5 16l4-4 3 3 3-4 4 5M9 8v.5', Appearance: 'M12 3a9 9 0 100 18c2 0 2-2 1-3s0-3 2-3h3c2 0 3-1 3-3 0-5-4-9-9-9zM7 11v.5M10 7v.5M15 7v.5',
 }
@@ -68,6 +71,7 @@ function Login({ onLogin }: { onLogin: (auth: Auth) => void }) {
 function Dashboard({ onSignOut }: { onSignOut: () => void }) {
   const [tab, setTab] = useHistoryTab<Tab>('Overview')
   const [menuOpen, setMenuOpen] = useState(false)
+  const tour = useTour('admin')
   const [query, setQuery] = useState('')
   const open = (next: Tab) => { setTab(next); setQuery(''); setDetail(undefined); setUserPages(1); setMenuOpen(false) }
   const [recent, setRecent] = useState<Order[]>()
@@ -109,7 +113,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
     act(() => send('POST', '/admin/riders', { userId, ...vehicle }))
   }
 
-  const loading = { Overview: !overview, Stores: !stores, Users: !users, Orders: !orders, Messages: !messages, Posters: false, Payouts: false, Offers: false, Appearance: false }[tab]
+  const loading = { Overview: !overview, Stores: !stores, Users: !users, Orders: !orders, Messages: !messages, Posters: false, Live: false, Payouts: false, Offers: false, Appearance: false }[tab]
 
   const match = (...values: (string | null | undefined)[]) => values.join(' ').toLowerCase().includes(query.trim().toLowerCase())
   const shownStores = stores?.filter(s => match(s.name, s.address, s.phone))
@@ -122,8 +126,10 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
       <button type="button" className="burger" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><Glyph d="M4 7h16M4 12h16M4 17h10" /></button>
       <Brandmark />
       <Bell />
+      <button onClick={tour.show}>Quick tour</button>
       <button onClick={onSignOut}>Sign out</button>
     </header>
+    {tour.open && <Tour steps={ADMIN_TOUR} onClose={tour.close} />}
     {menuOpen && <div className="scrim" onClick={() => setMenuOpen(false)} />}
     <nav className={menuOpen ? 'side open' : 'side'} aria-label="Sections" onKeyDown={e => e.key === 'Escape' && setMenuOpen(false)}>
       {TABS.map(t => <button key={t} aria-current={t === tab ? 'page' : undefined} onClick={() => open(t)}><Glyph d={ICONS[t]} />{t}</button>)}
@@ -180,6 +186,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
         <p>{msg.message}</p>
       </article>))}
 
+      {tab === 'Live' && <Live onOpen={setDetail} />}
       {tab === 'Payouts' && <Payouts />}
       {tab === 'Offers' && <Offers />}
       {tab === 'Posters' && <Posters />}

@@ -179,3 +179,42 @@ button.open { display: inline; min-height: 0; padding: .25rem 0; border: 0; back
 
 .offer-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; align-items: end; margin-bottom: 1rem; }
 .offer-form small { grid-column: 1 / -1; }
+
+/* Live map */
+.live-summary { margin: 0 0 .75rem; }
+.live-map { height: clamp(18rem, 55vh, 34rem); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; isolation: isolate; }
+.pin { display: grid; place-items: center; border: 2px solid #fff; border-radius: 99px; font-size: 11px; font-weight: 600; color: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .3); white-space: nowrap; }
+.pin-store { background: #135572; }
+.pin-drop { background: #b4531a; }
+.pin-rider { background: #0e6e78; }
+.pin-idle { background: #6b7a80; }
+.pin-focus { outline: 3px solid #f2d59c; outline-offset: 2px; z-index: 900 !important; }
+.live-key { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin: .5rem 0 1rem; font-size: .875rem; }
+.live-key .pin { display: inline-grid; min-width: 2.75rem; height: 1.5rem; padding: 0 .4rem; }
+.live-order { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+.live-order > div:first-child { display: grid; gap: .15rem; min-width: 0; }
+.live-order.picked { outline: 2px solid var(--brand); }
+.live-actions { display: grid; gap: .4rem; justify-items: end; flex: none; }
+.live .late { color: #a83e00; font-weight: 600; }
+
+/* ---------- coastal layer: admin (teal and seafoam; clean, no photos) ---------- */
+body { background: linear-gradient(180deg, color-mix(in srgb, var(--sky) 50%, var(--bg)) 0, var(--bg) 16rem) no-repeat, var(--bg); }
+.shell > .topbar { background: linear-gradient(120deg, var(--brand), color-mix(in srgb, var(--brand) 55%, var(--secondary))); border-bottom: 0; color: #fff; }
+.shell > .topbar h1, .shell > .topbar h1 small, .shell > .topbar h1 em, .shell > .topbar .burger { color: #fff; }
+.shell > .topbar > button:last-child { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .55); color: #fff; }
+.shell > .topbar :focus-visible { outline-color: #fff; }
+.side button[aria-current] { background: color-mix(in srgb, var(--brand) 14%, var(--surface)); color: var(--brand); border-left: 4px solid var(--brand); }
+.side { border-radius: 0 1.5rem 1.5rem 0; }
+.stats .card { background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--sky) 30%, var(--surface))); }
+.attention { background: color-mix(in srgb, var(--offer) 35%, var(--surface)); border-left-color: var(--offer); }
+.chip { background: color-mix(in srgb, var(--sky) 60%, var(--surface)); color: var(--secondary); }
+.empty { background: color-mix(in srgb, var(--sky) 25%, var(--surface)); }
+.find { border-radius: var(--radius-pill, 99px); padding-inline: 1.25rem; border-color: var(--border); box-shadow: var(--shadow, none); }
+/* Sign-in: a calm sea panel with a wave */
+.login.card { position: relative; overflow: hidden; border: 0; border-radius: 1.5rem; padding-bottom: 2.5rem; background: var(--surface); }
+.login.card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.25rem; background: linear-gradient(90deg, var(--brand), var(--secondary)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 48' preserveAspectRatio='none'%3E%3Cpath d='M0 24c120-22 240-22 360 0s240 22 360 0 240-22 360 0 240 22 360 0v24H0z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 48' preserveAspectRatio='none'%3E%3Cpath d='M0 24c120-22 240-22 360 0s240 22 360 0 240-22 360 0 240 22 360 0v24H0z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.card { box-shadow: var(--shadow, 0 1px 2px rgb(13 43 54 / .06)); }
+.shell > .topbar .bell-button { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .55); color: #fff; }
+.shell > .topbar .bell-button svg { stroke: currentColor; }
+.shell > .topbar > button:last-child { white-space: nowrap; padding-inline: .75rem; }
+@media (max-width: 30rem) { .shell > .topbar { gap: .5rem; } .shell > .topbar .brandmark h1 small { display: none; } }

@@ -54,7 +54,9 @@ export default function Detail({ target, onBack, onOpen }: { target: Target; onB
       <Facts rows={[['Status', label(d.status)], ['Placed', when(d.createdAt)], ['Type', d.deliveryType === 'PICKUP' ? 'Customer collects' : 'Delivery'],
         ['Customer', <button type="button" className="open" onClick={() => onOpen({ kind: 'user', id: d.customer.id })}>{name(d.customer)}</button>], ['Phone', d.customer.phone],
         ['Store', <button type="button" className="open" onClick={() => onOpen({ kind: 'store', id: d.merchant.id })}>{d.merchant.name}</button>],
-        ['Rider', d.driver && name(d.driver)], ['Address', d.deliveryAddress && `${d.deliveryAddress.street}, ${d.deliveryAddress.city}`], ['Note', d.notes], ['Cancel reason', d.cancellationReason]]} />
+        ['Scheduled for', d.scheduledFor && when(d.scheduledFor)],
+        ['Rider', d.driver && name(d.driver)], ['Rider phone', d.driver?.phone], ['Rider vehicle', d.driver?.driverProfile && `${d.driver.driverProfile.vehicleType} ${d.driver.driverProfile.vehicleNumber}`],
+        ['Rider location', d.driverLocationUpdates?.[0] && <a href={`https://www.openstreetmap.org/?mlat=${d.driverLocationUpdates[0].latitude}&mlon=${d.driverLocationUpdates[0].longitude}#map=17/${d.driverLocationUpdates[0].latitude}/${d.driverLocationUpdates[0].longitude}`} target="_blank" rel="noreferrer">Open on map · updated {when(d.driverLocationUpdates[0].createdAt)}</a>], ['Address', d.deliveryAddress && `${d.deliveryAddress.street}, ${d.deliveryAddress.city}`], ['Note', d.notes], ['Cancel reason', d.cancellationReason]]} />
       <h3>Items</h3>
       <Facts rows={[...d.items.map((i: { id: string; name: string; quantity: number; price: number }) => [`${i.quantity} × ${i.name}`, money(i.price * i.quantity)]),
         ['Delivery fee', money(d.deliveryFee)], ['Platform fee', money(d.platformFee)], ['Tax', money(d.tax)], ...(d.discount ? [['Discount', `− ${money(d.discount)}`]] : []), ['Total', money(d.total)], ['Payment', `${label(d.paymentMethod ?? '')}, ${label(d.paymentStatus)}`]] as [string, React.ReactNode][]} />

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { errorText } from './api'
+import { liveConnected, subscribeLive } from './liveStream'
 
 /** Runs `load` now and every 10 seconds, so order screens stay current. */
 export function usePolling(load: () => Promise<void>) {
@@ -9,8 +10,10 @@ export function usePolling(load: () => Promise<void>) {
   }, [load])
   useEffect(() => {
     run()
-    const timer = setInterval(run, 10000)
-    return () => clearInterval(timer)
+    let last = 0
+    const timer = setInterval(() => { if (liveConnected() && Date.now() - last < 60000) return; last = Date.now(); run() }, 10000)
+    const unsubscribe = subscribeLive(() => { last = Date.now(); run() })
+    return () => { clearInterval(timer); unsubscribe() }
   }, [run])
   /** Performs an action, then reloads. */
   const act = async (action: () => Promise<unknown>) => {

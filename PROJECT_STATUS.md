@@ -29,7 +29,8 @@ Not tried on a real phone. No photography yet.
 Sign-up, admin activation, store approval, menus, cart, cash orders (delivery and pickup), rider jobs,
 location picker with area search, nearby stores, live rider map, photo upload from the phone,
 veg-only filter, order again, automatic opening hours, theme settings in admin. A moving seaside welcome
-and sign-in screen opens first in the phone app.
+and sign-in screen opens first in the phone app. All four portals update live through a server stream. Admin has a Live map of active orders and riders, and the phone search has voice (both built, not live yet). Orders can be booked for later (built, not live yet:
+needs deploy with the small database migration).
 
 ## Open
 | Item | Note |

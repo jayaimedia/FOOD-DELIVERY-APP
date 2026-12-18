@@ -26,6 +26,7 @@ const orderRoutes: FastifyPluginAsync = async (fastify) => {
       const order = await orderService.createOrder(request.user!.id, {
         ...request.body,
         pickupTime: request.body.pickupTime ? new Date(request.body.pickupTime) : undefined,
+        scheduledFor: request.body.scheduledFor ? new Date(request.body.scheduledFor) : undefined,
       });
       return reply.status(201).send(order);
     } catch (error) {

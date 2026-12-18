@@ -35,6 +35,13 @@ describe('four roles', () => {
     ok(await call('GET', '/addresses', c));
     first = await order({ token: c, address: addr }, item, 2);
     expect(await stockOf({ token: p }, item)).toBe(3);
+    // The admin's live feed shows it, with the drop point and no rider yet; others cannot read it.
+    const live = ok(await call('GET', '/admin/live', admin));
+    const seen = live.orders.find((o) => o.id === first.id);
+    expect(seen).toMatchObject({ status: 'PENDING', rider: null });
+    expect(seen.drop).toBeTruthy();
+    expect(Array.isArray(live.riders)).toBe(true);
+    ok(await call('GET', '/admin/live', c), 403);
   });
 
   it('needs an approved rider', async () => {

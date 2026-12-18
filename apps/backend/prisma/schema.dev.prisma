@@ -272,6 +272,7 @@ model Order {
   paymentId             String?
   notes                 String?
   estimatedDeliveryTime DateTime?
+  scheduledFor          DateTime?
   actualDeliveryTime    DateTime?
   cancelledAt           DateTime?
   cancellationReason    String?

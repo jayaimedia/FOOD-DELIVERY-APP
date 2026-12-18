@@ -1,6 +1,7 @@
 // Order notices, listed inside the app and sent as browser notifications (standard Web Push; no outside
 // account needed). Keys, devices and recent notices are in a file beside the database: no schema change.
 import { randomUUID } from 'node:crypto';
+import { publish } from './live.js';
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import webpush from 'web-push';
@@ -73,6 +74,7 @@ function keep(userIds: string[], title: string, body: string) {
   const store = load();
   const at = new Date().toISOString();
   store.notices = [...userIds.map(userId => ({ id: randomUUID(), userId, title, body, at, read: false })), ...store.notices ?? []].slice(0, 3000);
+  publish({ type: 'notice' }, { users: userIds });
   save(store);
 }
 
@@ -85,6 +87,14 @@ async function send(prisma: any, userIds: string[], title: string, body: string)
       vapidDetails: { subject: process.env.FRONTEND_URL?.startsWith('https:') ? process.env.FRONTEND_URL : 'https://localhost', publicKey, privateKey },
       TTL: 60 * 60, timeout: 10_000,
     }).catch((error: any) => { if (error?.statusCode === 404 || error?.statusCode === 410) removeDevice(device.endpoint); })));
+}
+
+/** A notice for every admin, for things that are not about one order. Never fails the request that raised it. */
+export async function tellAdmins(fastify: any, title: string, body: string) {
+  try {
+    const admins = (await fastify.prisma.user.findMany({ where: { role: 'ADMIN' }, select: { id: true } })).map((a: any) => a.id);
+    if (admins.length) await send(fastify.prisma, admins, title, body);
+  } catch (error: any) { fastify.log.warn({ error: error.message }, 'Admin notice failed'); }
 }
 
 const CUSTOMER_NEWS: Record<string, string> = {
@@ -102,6 +112,9 @@ export function orderChanged(fastify: any, orderId: string) {
       select: { orderNumber: true, status: true, deliveryType: true, customerId: true, driverId: true, merchant: { select: { userId: true, name: true, latitude: true, longitude: true } } },
     });
     if (!order) return;
+    // Live screens first: the people concerned refresh at once; riders see job lists change.
+    publish({ type: 'order', orderId }, { users: [order.customerId, order.merchant.userId, order.driverId], roles: ['ADMIN'] });
+    if (order.deliveryType === 'DELIVERY' && ['READY_FOR_PICKUP', 'DRIVER_ASSIGNED', 'CANCELLED'].includes(order.status)) publish({ type: 'jobs', orderId }, { roles: ['DRIVER'] });
     const number = `#${order.orderNumber.slice(-6)}`;
     const jobs: Promise<unknown>[] = [];
     const tell = (ids: string[], title: string, body: string) => ids.length && jobs.push(send(prisma, ids, title, body));

@@ -47,6 +47,19 @@ describe('customer flow', () => {
     ok(await call('POST', `/orders/${order.id}/cancel`, t, { reason: 'test' }));
   });
 
+  it('books an order for later, and refuses times that are too soon or too far', async () => {
+    const dayAfter = (n) => new Date(Date.now() + n * 86400000 + 5.5 * 3600000).toISOString().slice(0, 10);
+    const noon = (n) => new Date(`${dayAfter(n)}T12:00:00+05:30`).toISOString();
+    ok(await call('POST', '/cart', t, { productId: 'prod-chicken-65', quantity: 2 }));
+    const soon = new Date(Math.ceil((Date.now() + 10 * 60000) / 1800000) * 1800000).toISOString();
+    ok(await call('POST', '/orders', t, { deliveryType: 'PICKUP', paymentMethod: 'CASH', scheduledFor: soon }), 400);
+    ok(await call('POST', '/orders', t, { deliveryType: 'PICKUP', paymentMethod: 'CASH', scheduledFor: noon(4) }), 400);
+    const booked = ok(await call('POST', '/orders', t, { deliveryType: 'PICKUP', paymentMethod: 'CASH', scheduledFor: noon(1) }), 201);
+    expect(new Date(booked.scheduledFor).toISOString()).toBe(noon(1));
+    expect(ok(await call('GET', `/orders/${booked.id}`, t)).scheduledFor).toBeTruthy();
+    ok(await call('POST', `/orders/${booked.id}/cancel`, t, { reason: 'test' }));
+  });
+
   it('hides the order from another customer', async () => {
     ok(await call('GET', `/orders/${order.id}`, await login('customer@quickcart.local', 'customer123')), 403);
   });
@@ -60,5 +73,17 @@ describe('customer flow', () => {
       ok(await call('POST', '/cart', t, { productId: 'prod-chicken-65', quantity: -5 }), 400);
       ok(await call('POST', '/cart', null, {}), 401);
     });
+  });
+});
+
+describe('search suggestions', () => {
+  it('suggests stores, dishes and cuisines, and refuses empty or long input', async () => {
+    const found = ok(await call('GET', '/search/suggest?q=chicken'));
+    expect(Array.isArray(found.stores) && Array.isArray(found.dishes) && Array.isArray(found.cuisines)).toBe(true);
+    expect(found.dishes.some((d) => /chicken/i.test(d.name) && d.store?.id)).toBe(true);
+    const tasty = ok(await call('GET', '/search/suggest?q=tasty'));
+    expect(tasty.stores.map((s) => s.name)).toContain('Tasty Bites');
+    ok(await call('GET', '/search/suggest?q='), 400);
+    ok(await call('GET', `/search/suggest?q=${'x'.repeat(41)}`), 400);
   });
 });

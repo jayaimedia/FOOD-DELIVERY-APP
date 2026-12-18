@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { errorText } from './api'
+import { liveConnected, subscribeLive } from './liveStream'
 
 /** Runs `load` now and every 10 seconds, so order screens stay current; every 30 while out of sight. */
 export function usePolling(load: () => Promise<void>) {
@@ -9,11 +10,13 @@ export function usePolling(load: () => Promise<void>) {
   }, [load])
   useEffect(() => {
     run()
-    let skipped = 0
-    const timer = setInterval(() => { if (document.hidden && ++skipped < 3) return; skipped = 0; run() }, 10000)
+    let skipped = 0, last = 0
+    // With the live stream connected the timer is only a safety net (every 60 s); without it, every 10 s.
+    const timer = setInterval(() => { if (document.hidden && ++skipped < 3) return; skipped = 0; if (liveConnected() && Date.now() - last < 60000) return; last = Date.now(); run() }, 10000)
+    const unsubscribe = subscribeLive(() => { last = Date.now(); run() })
     const back = () => { if (!document.hidden) run() }
     document.addEventListener('visibilitychange', back)
-    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', back) }
+    return () => { clearInterval(timer); unsubscribe(); document.removeEventListener('visibilitychange', back) }
   }, [run])
   /** Performs an action, then reloads. */
   const act = async (action: () => Promise<unknown>) => {

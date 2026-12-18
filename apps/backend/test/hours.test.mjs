@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isOpenNow } from '../dist/utils/hours.js';
+import { isOpenNow, badSlot } from '../dist/utils/hours.js';
 
 // India is 5 hours 30 minutes ahead of UTC.
 const at = (ist) => new Date(`2026-12-19T${ist}:00+05:30`);
@@ -20,5 +20,25 @@ describe('store opening hours', () => {
   });
   it('stays closed when the switch is off', () => {
     expect(isOpenNow(store('00:00', '23:59', false), at('12:00'))).toBe(false);
+  });
+});
+
+describe('scheduled delivery times', () => {
+  const now = at('12:00');
+  const day = store('09:00', '22:00');
+  const later = (days, ist) => new Date(`2026-12-${19 + days}T${ist}:00+05:30`);
+  it('accepts a slot inside hours, far enough ahead', () => {
+    expect(badSlot(day, at('13:00'), now)).toBeNull();
+    expect(badSlot(day, later(2, '21:30'), now)).toBeNull();
+  });
+  it('refuses too soon, too far, off the half hour and out of hours', () => {
+    expect(badSlot(day, at('12:30'), now)).toMatch(/at least 45/);
+    expect(badSlot(day, later(3, '12:00'), now)).toMatch(/days ahead/);
+    expect(badSlot(day, at('13:10'), now)).toMatch(/half hour/);
+    expect(badSlot(day, at('22:30'), now)).toMatch(/closed/);
+    expect(badSlot(day, later(1, '08:30'), now)).toMatch(/closed/);
+  });
+  it('lets a store that is switched off now take an order for later', () => {
+    expect(badSlot(store('09:00', '22:00', false), later(1, '12:00'), now)).toBeNull();
   });
 });

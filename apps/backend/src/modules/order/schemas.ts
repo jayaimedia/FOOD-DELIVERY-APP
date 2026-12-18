@@ -10,6 +10,7 @@ export const createOrderSchema = z.object({
     paymentMethod: z.enum(['CARD', 'CASH', 'WALLET', 'UPI']).optional(),
     notes: z.string().max(1000).optional(),
     pickupTime: z.string().datetime().optional(),
+    scheduledFor: z.string().datetime().optional(),
     couponCode: z.string().trim().min(3).max(20).optional(),
   }),
 });

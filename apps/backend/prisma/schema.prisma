@@ -278,6 +278,7 @@ model Order {
   paymentId             String?  // Stripe payment intent ID
   notes                 String?  // customer notes
   estimatedDeliveryTime DateTime?
+  scheduledFor          DateTime?  // set when the customer chose a later time
   actualDeliveryTime    DateTime?
   cancelledAt           DateTime?
   cancellationReason    String?
@@ -297,6 +298,7 @@ model Order {
   @@index([createdAt])
   @@index([orderNumber])
   @@index([couponCode])
+  @@index([status, scheduledFor])
   @@index([merchantId, createdAt])
   @@index([customerId, createdAt])
   @@index([status, actualDeliveryTime])

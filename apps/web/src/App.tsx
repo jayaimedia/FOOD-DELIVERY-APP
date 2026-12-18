@@ -11,7 +11,11 @@ import { Cuisines, DishSheet, Profile } from './Shop'
 import Bell from './Bell'
 import { stopAlerts } from './Notify'
 import { Slider, SideMenu, Rail } from './Premium'
+import { VoiceButton } from './Voice'
+import { Suggestions, useSuggestions, type Item } from './Suggest'
 import { Welcome } from './Welcome'
+import { Tour, useTour } from './Tour'
+import { CUSTOMER_TOUR, PARTNER_TOUR, RIDER_TOUR } from './tours'
 import { Logo } from './Logo'
 import { Photos } from './Photos'
 import { api, session, money, errorText, type Auth } from './api'
@@ -49,6 +53,8 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [homeError, setHomeError] = useState('')
   const [search, setSearch] = useState('')
+  const [searchFocus, setSearchFocus] = useState(false)
+  const [suggestAt, setSuggestAt] = useState(-1)
   const [searched, setSearched] = useState('')
   const [kind, setKind] = useState('All')
   const [merchant, setMerchant] = useState<Merchant | null>(null)
@@ -76,11 +82,13 @@ function App() {
   const [welcome, setWelcome] = useState(() => !session.get() && !location.hash && !sessionStorage.getItem('oorilo-welcome') && inApp())
   const [place, setPlace] = useState<Place | null>(savedPlace.get)
   const [placeOpen, setPlaceOpen] = useState(false)
+  const suggestions = useSuggestions(search, place, searchFocus)
   const [vegOnly, setVegOnly] = useState(false)
   const [verifyOpen, setVerifyOpen] = useState(false)
   const [cuisine, setCuisine] = useState('')
   const [dish, setDish] = useState<Product | null>(null)
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
+  const [passwordFirst, setPasswordFirst] = useState(false)
   const [order, setOrder] = useState<{ id: string; orderNumber: string; status: string; total: number } | null>(null)
   const [trackId, setTrackId] = useState('')
   const [auth, setAuth] = useState<Auth | null>(session.get)
@@ -148,6 +156,12 @@ function App() {
   const openMerchant = (item: Merchant) => {
     setMerchant(item); setProducts([]); go('merchant')
     loadMenu(item.id, '', true)
+  }
+  const pickSuggestion = (item: Item) => {
+    setSearchFocus(false); setSuggestAt(-1)
+    if (item.kind === 'store' || item.kind === 'dish') { setSearch(''); openMerchant(item.store as Merchant) }
+    else if (item.kind === 'cuisine') { setSearch(''); setKind('All'); setCuisine(item.name); loadMerchants() }
+    else { setSearch(item.text); loadMerchants(item.text) }
   }
   const selectCategory = (categoryId: string) => {
     if (!merchant) return
@@ -233,21 +247,32 @@ function App() {
       .then(result => setPast(result.data.flatMap(o => o.merchantId || o.merchant?.id || [])))
       .catch(() => setPast([]))
   }, [auth?.user.role, auth?.accessToken, order])
+  // One sign-in for every portal: an admin who signs in here is moved on to the admin screens (same address, /admin/).
+  useEffect(() => {
+    if (!import.meta.env.PROD || auth?.user.role !== 'ADMIN') return
+    localStorage.setItem('quickcart-admin-auth', JSON.stringify(auth))
+    session.clear()
+    location.replace('/admin/')
+  }, [auth])
   const brandMark = <Logo />
 
   const role = auth?.user.role
+  const tourKey = role === 'MERCHANT' ? 'partner' : role === 'DRIVER' ? 'rider' : 'customer'
+  const tourSteps = role === 'MERCHANT' ? PARTNER_TOUR : role === 'DRIVER' ? RIDER_TOUR : CUSTOMER_TOUR
+  const tour = useTour(tourKey, role === 'ADMIN' ? false : !info && (role === 'CUSTOMER' || !role ? (!welcome && view === 'home' && !menuOpen && !authOpen && !placeOpen) : auth?.user.status !== 'PENDING_VERIFICATION'))
   if (info) return <div className="app">
     <header className="topbar"><a className="brand" href="#">{brandMark}</a></header>
     <div className="content"><Info page={info} /></div>
     <Footer />
   </div>
   if (auth && role !== 'CUSTOMER') return <div className="app">
-    <header className="topbar"><span className="brand">{brandMark}<span className="role-tag">{role === 'MERCHANT' ? 'Partner' : role === 'DRIVER' ? 'Rider' : 'Admin'}</span></span><div className="top-actions"><Bell /><button className="ghost" onClick={signOut}>Sign out</button></div></header>
+    <header className="topbar"><span className="brand">{brandMark}<span className="role-tag">{role === 'MERCHANT' ? 'Partner' : role === 'DRIVER' ? 'Rider' : 'Admin'}</span></span><div className="top-actions"><Bell /><button className="ghost" onClick={tour.show}>Quick tour</button><button className="ghost" onClick={signOut}>Sign out</button></div></header>
     {auth.user.status === 'PENDING_VERIFICATION'
       ? <main className="page narrow"><h2>Verify your account to continue</h2><button className="primary" onClick={() => setVerifyOpen(true)}>Enter code</button></main>
-      : role === 'MERCHANT' ? <Partner /> : role === 'DRIVER' ? <Rider /> : <main className="page narrow"><h2>Use the admin app to manage the platform.</h2></main>}
+      : role === 'MERCHANT' ? <Partner /> : role === 'DRIVER' ? <Rider /> : <main className="page narrow"><h2>Opening the admin portal…</h2><p><a href="/admin/">Continue to admin</a></p></main>}
     {role !== 'ADMIN' && <p className="account-links"><a href="#privacy">Privacy policy</a> · <a href="#delete-account">Delete my account</a></p>}
     {verifyOpen && <VerifySheet onClose={() => setVerifyOpen(false)} onSuccess={verified} />}
+    {tour.open && <Tour steps={tourSteps} onClose={tour.close} />}
   </div>
 
   const screen: View = (view === 'merchant' && !merchant) || (view === 'order' && !order) || (view === 'track' && !trackId) || ((view === 'orders' || view === 'track' || view === 'profile') && !auth) ? 'home'
@@ -271,18 +296,17 @@ function App() {
       onSignIn={() => { setAuthMode('login'); setAuthOpen(true) }} onRegister={() => { setAuthMode('register'); setAuthOpen(true) }}
       onSkip={() => { sessionStorage.setItem('oorilo-welcome', '1'); setWelcome(false) }} />}
     <header className="topbar">
-      <button type="button" className="menu-button orders-button" onClick={openOrders} aria-label="My orders"><Icon name="receipt" /></button>
-      <button type="button" className="menu-button" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Icon name="menu" /></button>
       <button className="brand" onClick={goHome} aria-label={`${brand.appName} home`}>{brandMark}</button>
       <button type="button" className="location" onClick={() => setPlaceOpen(true)} aria-label={`Delivering to ${place?.name || brand.city}. Change location`}><Icon name="pin" /><span><small>Delivering to</small>{place?.name || brand.city}</span></button>
       {auth ? <Bell /> : <div className="bell"><button type="button" className="ghost bell-button" aria-label="Notifications. Sign in to see them" onClick={openAuth}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4" /></svg></button></div>}
       <nav className="top-actions" aria-label="Account">
-        {auth && <button className="ghost" onClick={openOrders}>My orders</button>}
-        {auth && <button className="ghost" onClick={openProfile}>Profile</button>}
         <button className="cart-button" onClick={openCart}><Icon name="bag" />Cart <b key={count}>{count}</b></button>
       </nav>
       <button type="button" className="menu-button phone-cart" onClick={openCart} aria-label={count > 0 ? `Cart, ${count} items` : 'Cart'}><Icon name="bag" />{count > 0 && <b key={count}>{count}</b>}</button>
+      <button type="button" className="account-button" onClick={() => setMenuOpen(true)} aria-haspopup="dialog" aria-label={auth ? `Account and menu for ${auth.user.firstName}` : 'Account and menu'}>
+        {auth?.user.firstName ? <span>{auth.user.firstName.trim().charAt(0).toUpperCase()}</span> : <Icon name="user" />}
+      </button>
     </header>
 
     <div id="content" className="content">
@@ -290,10 +314,20 @@ function App() {
 
       {screen === 'home' && <main className="page">
         <h1 className="visually-hidden">{brand.tagline}</h1>
-        <form className="search home-search" role="search" onSubmit={e => { e.preventDefault(); loadMerchants(search.trim()) }}>
+        <form className="search home-search" role="search" onSubmit={e => { e.preventDefault(); setSearchFocus(false); loadMerchants(search.trim()) }}>
           <Icon name="search" />
-          <input type="search" value={search} onChange={e => { setSearch(e.target.value); if (!e.target.value && searched) loadMerchants() }} placeholder="Search stores" aria-label="Search stores by name" enterKeyHint="search" />
+          <input type="search" value={search} role="combobox" aria-expanded={suggestions.length > 0} aria-controls="suggest-list" aria-autocomplete="list" aria-activedescendant={suggestAt >= 0 ? `suggest-list-${suggestAt}` : undefined}
+            onChange={e => { setSearch(e.target.value); setSuggestAt(-1); if (!e.target.value && searched) loadMerchants() }} autoComplete="off"
+            onFocus={() => setSearchFocus(true)} onBlur={() => setSearchFocus(false)}
+            onKeyDown={e => {
+              if (e.key === 'Escape') { setSearchFocus(false); setSuggestAt(-1) }
+              else if (suggestions.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); setSuggestAt((suggestAt + (e.key === 'ArrowDown' ? 1 : -1) + suggestions.length) % suggestions.length) }
+              else if (e.key === 'Enter' && suggestAt >= 0 && suggestions[suggestAt]) { e.preventDefault(); pickSuggestion(suggestions[suggestAt]) }
+            }}
+            placeholder="Search stores, dishes or cuisines" aria-label="Search stores, dishes or cuisines" enterKeyHint="search" />
+          <VoiceButton onHeard={text => { setSearch(text); loadMerchants(text) }} />
           <button className="primary" type="submit">Search</button>
+          <Suggestions id="suggest-list" items={suggestions} active={suggestAt} onHover={setSuggestAt} onPick={pickSuggestion} />
         </form>
         {!searched && <Slider slides={[
           { kicker: brand.appName, title: brand.tagline, action: 'Order food', art: 'biryani', onClick: () => { setKind('Food'); setCuisine('') } },
@@ -378,8 +412,8 @@ function App() {
 
       {screen === 'checkout' && cartStore && <main className="page narrow">
         <button className="back" onClick={() => go('cart')}><Icon name="back" />Back to cart</button>
-        <Checkout items={cart.items} subtotal={total} storeName={cartStore.name} deliveryFee={cartStore.deliveryFee || 0} minOrder={cartStore.minOrderAmount || 0}
-          onPlaced={result => { setOrder(result); setCart({ items: [] }); go('order', true) }} />
+        <Checkout items={cart.items} subtotal={total} storeName={cartStore.name} deliveryFee={cartStore.deliveryFee || 0} minOrder={cartStore.minOrderAmount || 0} opensAt={cartStore.opensAt} closesAt={cartStore.closesAt} openNow={cartStore.isOpen !== false}
+          onPlaced={result => { setOrder(result); setTrackId(result.id); setCart({ items: [] }); go('track', true) }} />
       </main>}
 
       {screen === 'order' && order && <main className="page slim success">
@@ -392,7 +426,7 @@ function App() {
 
       {screen === 'orders' && <MyOrders onBack={() => go('home')} onReordered={async missed => { await refreshCart().catch(fail); go('cart'); say(missed ? `Added to cart. ${missed} item${missed > 1 ? 's are' : ' is'} not available now.` : 'Added to your cart') }} onTrack={id => { setTrackId(id); go('track') }} />}
       {screen === 'track' && <TrackOrder key={trackId} id={trackId} onBack={() => go('orders')} />}
-      {screen === 'profile' && <Profile onBack={() => go('home')} onOrders={openOrders} onSignOut={signOut} onSaved={firstName => {
+      {screen === 'profile' && <Profile focusPassword={passwordFirst} onBack={() => go('home')} onOrders={openOrders} onSignOut={signOut} onSaved={firstName => {
         const next = { ...auth!, ...session.get()!, user: { ...auth!.user, firstName } }
         session.set(next); setAuth(next); say('Your name is saved')
       }} />}
@@ -420,8 +454,17 @@ function App() {
       { icon: 'pin', label: 'Change location', onClick: () => setPlaceOpen(true) },
       { icon: 'receipt', label: 'My orders', onClick: openOrders },
       { icon: 'bag', label: 'Cart', onClick: openCart },
-      { icon: 'user', label: auth ? 'Profile' : 'Sign in', onClick: openProfile },
+      { icon: 'search', label: 'Quick tour', onClick: tour.show },
+      ...(auth ? [
+        { icon: 'edit', label: 'Edit my details', onClick: () => { setPasswordFirst(false); openProfile() } },
+        { icon: 'lock', label: 'Change password', onClick: () => { setPasswordFirst(true); openProfile() } },
+        { icon: 'logout', label: 'Sign out', onClick: signOut },
+      ] : [
+        { icon: 'user', label: 'Sign in', onClick: () => { setAuthMode('login'); setAuthOpen(true) } },
+        { icon: 'edit', label: 'Create account', onClick: () => { setAuthMode('register'); setAuthOpen(true) } },
+      ]),
     ]} />}
+    {tour.open && <Tour steps={tourSteps} onClose={tour.close} />}
     {conflict && <Sheet title="Start a new cart?" onClose={() => setConflict(null)}>
       <p>Your cart has items from <b>{cartStore?.name || 'another store'}</b>. To add <b>{conflict.name}</b> from <b>{merchant?.name}</b>, the current cart has to be cleared.</p>
       <button className="primary full" onClick={replaceCart} disabled={!!pending}>Clear cart and add</button>

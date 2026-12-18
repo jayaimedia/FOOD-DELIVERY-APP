@@ -1,57 +1,46 @@
 // Home slider and slide-in menu. Slides only say things that are true of the app; no made-up offers.
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import './premium.css'
 import { FoodArt } from './art'
 import { Sheet, Icon } from './Customer'
 import { INFO_PAGES } from './Info'
 
-type Slide = { kicker: string; title: string; action: string; art: string; onClick: () => void }
+/** `photo` is an optional real photograph (a /photos/... file). Without one, or if it is missing, the drawn art shows. */
+type Slide = { kicker: string; title: string; action: string; art: string; photo?: string; onClick: () => void }
 
+/** A slide's photograph; it removes itself if the file is missing so the drawn art and colour stay. */
+function SlidePhoto({ src }: { src: string }) {
+  const [gone, setGone] = useState(false)
+  if (gone) return null
+  return <img className="slide-photo" src={src} alt="" loading="lazy" decoding="async" onError={() => setGone(true)} />
+}
+
+/** Highlights carousel. It never moves by itself: swipe, scroll or the dots. */
 export function Slider({ slides }: { slides: Slide[] }) {
   const track = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState(0)
-  const [held, setHeld] = useState(false)
-  const show = (index: number) => track.current?.scrollTo({ left: index * track.current.clientWidth, behavior: 'smooth' })
-  useEffect(() => {
-    if (held || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timer = setInterval(() => show((at + 1) % slides.length), 5000)
-    return () => clearInterval(timer)
-  }, [at, held, slides.length])
-  return <section className="slider" aria-roledescription="carousel" aria-label="Highlights"
-    onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onPointerDown={() => setHeld(true)}
-    onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
+  const show = (index: number) => track.current?.scrollTo({ left: index * track.current.clientWidth, behavior: reduced() ? 'auto' : 'smooth' })
+  return <section className="slider" aria-roledescription="carousel" aria-label="Highlights">
     <div className="slides" ref={track} onScroll={e => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
-      {slides.map((slide, i) => <button key={slide.title} type="button" className={`slide s${i % 3}`} onClick={slide.onClick}>
+      {slides.map((slide, i) => <button key={slide.title} type="button" className={`slide s${i % 3}`} aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}: ${slide.title}`} onClick={slide.onClick}>
+        {slide.photo ? <SlidePhoto src={slide.photo} /> : null}
         <span className="slide-text"><small>{slide.kicker}</small><b>{slide.title}</b><span>{slide.action}</span></span>
         <span className="slide-art"><FoodArt name={slide.art} /></span>
       </button>)}
     </div>
+    <svg className="slide-wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24c120 22 240 22 360 0s240-22 360 0 240 22 360 0 240-22 360 0v24H0z" /></svg>
+    <span className="slide-count" aria-hidden="true">{String(at + 1).padStart(2, '0')}<i>/{String(slides.length).padStart(2, '0')}</i></span>
     <div className="dots">{slides.map((slide, i) => <button key={slide.title} type="button" aria-label={`Show slide ${i + 1}`} aria-current={i === at ? 'true' : undefined} onClick={() => show(i)}><i /></button>)}</div>
   </section>
 }
 
-/** A sideways carousel of picture cards. It moves on by itself until the person touches it; arrows on wide screens. */
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** A sideways carousel of picture cards. It never moves by itself: swipe or scroll. */
 export function Rail({ label, children }: { label: string; children: React.ReactNode }) {
   const track = useRef<HTMLDivElement>(null)
-  const [held, setHeld] = useState(false)
-  const move = (way: number) => {
-    const rail = track.current
-    if (!rail?.firstElementChild) return
-    const step = rail.firstElementChild.clientWidth + 14
-    const end = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4
-    rail.scrollTo({ left: way > 0 && end ? 0 : rail.scrollLeft + way * step, behavior: 'smooth' })
-  }
-  useEffect(() => {
-    if (held || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timer = setInterval(() => move(1), 3500)
-    return () => clearInterval(timer)
-  }, [held])
-  return <section className="carousel" aria-roledescription="carousel" aria-label={label}
-    onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onPointerDown={() => setHeld(true)}
-    onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
-    <button type="button" className="arrow prev" aria-label="Previous" onClick={() => move(-1)}><Icon name="back" /></button>
+  return <section className="carousel" aria-roledescription="carousel" aria-label={label}>
     <div className="rail" ref={track}>{children}</div>
-    <button type="button" className="arrow next" aria-label="Next" onClick={() => move(1)}><Icon name="back" /></button>
   </section>
 }
 

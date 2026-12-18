@@ -52,7 +52,7 @@ export default function Rider() {
     setBusy('')
   }
 
-  const onTrip = mine?.find(j => j.status === 'PICKED_UP' || j.status === 'IN_TRANSIT')
+  const onTrip = mine?.find(j => j.status === 'DRIVER_ASSIGNED' || j.status === 'PICKED_UP' || j.status === 'IN_TRANSIT')
   const locationProblem = useShareLocation(onTrip?.id ?? null)
 
   const alert = error && <p className="ops-error" role="alert">{error}</p>

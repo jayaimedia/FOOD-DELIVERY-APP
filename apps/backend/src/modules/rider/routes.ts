@@ -2,6 +2,7 @@ import { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 import { ACTIVE_DELIVERY as ACTIVE, claimJob } from '../order/claim.js';
 import { orderChanged } from '../push/notify.js';
+import { publish } from '../push/live.js';
 
 const include = {
   items: { select: { name: true, quantity: true } },
@@ -27,6 +28,7 @@ const riderRoutes: FastifyPluginAsync = async (fastify: any) => {
       // Without a location, an old one is cleared rather than hiding jobs in the rider's present town.
       const where = latitude !== undefined && longitude !== undefined ? { currentLat: latitude, currentLng: longitude, lastLocationUpdate: new Date() } : { currentLat: null, currentLng: null };
       await fastify.prisma.driverProfile.update({ where: { userId: request.user.id }, data: { isOnline, isAvailable: isOnline, ...(isOnline && where) } });
+      publish({ type: 'location' }, { roles: ['ADMIN'] });
       return { approved: true, isOnline };
     });
 

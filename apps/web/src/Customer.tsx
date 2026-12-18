@@ -7,9 +7,9 @@ import { pages, LoadMore } from './paging'
 
 type Address = { id: string; street: string; city: string; postalCode: string }
 type OrderLine = { id: string; productId?: string; name: string; quantity: number; price?: number }
-type Order = { id: string; orderNumber: string; status: string; deliveryType: string; total: number; merchant: { name: string }; items: OrderLine[] }
+type Order = { id: string; orderNumber: string; status: string; deliveryType: string; total: number; scheduledFor?: string | null; merchant: { name: string }; items: OrderLine[] }
 type OrderDetail = Order & {
-  paymentMethod?: string; subtotal?: number; deliveryFee?: number; platformFee?: number; tax?: number; estimatedDeliveryTime?: string
+  paymentMethod?: string; subtotal?: number; deliveryFee?: number; platformFee?: number; tax?: number; estimatedDeliveryTime?: string; scheduledFor?: string | null
   merchant: { name: string; phone?: string; address?: string; latitude?: number; longitude?: number }
   deliveryAddress?: { latitude?: number | null; longitude?: number | null } | null
   driverLocationUpdates?: { latitude: number; longitude: number; createdAt: string }[]
@@ -34,6 +34,9 @@ const PATHS: Record<string, string> = {
   star: 'M12 4l2.4 5 5.6.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.6-.8z',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   alert: 'M12 4l9 16H3L12 4zM12 10v4M12 17v.5',
+  lock: 'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3M12 15v2',
+  logout: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
+  edit: 'M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4',
 }
 export function Icon({ name }: { name: string }) {
   return <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={PATHS[name]} /></svg>
@@ -90,10 +93,34 @@ export function Sheet({ title, eyebrow, className, onClose, children }: { title:
 
 /* ---------- checkout ---------- */
 
-export function Checkout({ onPlaced, subtotal, deliveryFee, minOrder, items, storeName }: {
+/** Half-hour times a customer can book: at least 45 minutes ahead, up to the day after tomorrow, inside the store's hours. */
+export function slotsFor(opensAt?: string, closesAt?: string, now = new Date()) {
+  const mins = (v: string) => { const [h, m] = v.split(':').map(Number); return h * 60 + m }
+  const opens = opensAt ? mins(opensAt) : 0
+  const closes = closesAt === '23:59' ? 1440 : closesAt ? mins(closesAt) : 0
+  const always = !opensAt || !closesAt || opens === closes
+  const inside = (m: number) => always || (opens < closes ? m >= opens && m < closes : m >= opens || m < closes)
+  const earliest = now.getTime() + 45 * 60000
+  const days: { label: string; times: { value: string; text: string }[] }[] = []
+  for (let d = 0; d < 3; d++) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + d)
+    const times: { value: string; text: string }[] = []
+    for (let m = 0; m < 1440; m += 30) {
+      const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, m)
+      if (at.getTime() >= earliest && inside(m)) times.push({ value: at.toISOString(), text: at.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) })
+    }
+    if (times.length) days.push({ label: d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : day.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' }), times })
+  }
+  return days
+}
+
+export function Checkout({ onPlaced, subtotal, deliveryFee, minOrder, items, storeName, opensAt, closesAt, openNow = true }: {
   onPlaced: (order: { id: string; orderNumber: string; status: string; total: number }) => void
   subtotal: number; deliveryFee: number; minOrder: number; items: BasketLine[]; storeName: string
+  opensAt?: string; closesAt?: string; openNow?: boolean
 }) {
+  const slots = useMemo(() => slotsFor(opensAt, closesAt), [opensAt, closesAt])
+  const [when, setWhen] = useState(openNow ? '' : slots[0]?.times[0]?.value || '')
   const [type, setType] = useState('DELIVERY')
   const [addresses, setAddresses] = useState<Address[] | null>(null)
   const [addressId, setAddressId] = useState('')
@@ -140,7 +167,7 @@ export function Checkout({ onPlaced, subtotal, deliveryFee, minOrder, items, sto
     event.preventDefault(); setBusy(true); setError('')
     const notes = new FormData(event.currentTarget).get('notes') || undefined
     try {
-      onPlaced(await send('POST', '/orders', { deliveryType: type, deliveryAddressId: type === 'DELIVERY' ? addressId : undefined, paymentMethod: payBy, notes, couponCode: discount ? offer!.code : undefined }))
+      onPlaced(await send('POST', '/orders', { deliveryType: type, deliveryAddressId: type === 'DELIVERY' ? addressId : undefined, paymentMethod: payBy, notes, couponCode: discount ? offer!.code : undefined, scheduledFor: when || undefined }))
     } catch (e) { setError(errorText(e)) } finally { setBusy(false) }
   }
 
@@ -158,6 +185,18 @@ export function Checkout({ onPlaced, subtotal, deliveryFee, minOrder, items, sto
       <div className="segmented" role="group" aria-label="How do you want your order">
         {[['DELIVERY', 'Deliver to me'], ['PICKUP', 'I’ll pick it up']].map(([value, text]) =>
           <button key={value} type="button" aria-pressed={type === value} onClick={() => setType(value)}>{text}</button>)}
+      </div>
+
+      <div className="panel">
+        <h3>{type === 'DELIVERY' ? 'Delivery time' : 'Pickup time'}</h3>
+        <label className="when">When do you want it?
+          <select value={when} onChange={e => setWhen(e.target.value)}>
+            {openNow && <option value="">As soon as possible</option>}
+            {slots.map(day => <optgroup key={day.label} label={day.label}>{day.times.map(t => <option key={t.value} value={t.value}>{`${day.label}, ${t.text}`}</option>)}</optgroup>)}
+          </select>
+        </label>
+        {!openNow && <small className="muted">The store is closed right now. Pick a time when it is open.</small>}
+        {!openNow && !slots.length && <div className="notice">No times are open in the next 3 days.</div>}
       </div>
 
       {type === 'DELIVERY' && <div className="panel">
@@ -207,8 +246,8 @@ export function Checkout({ onPlaced, subtotal, deliveryFee, minOrder, items, sto
         <label>Order notes (optional)<textarea name="notes" placeholder="Anything the store should know?" /></label>
         {short > 0 && <div className="notice">Add {money(short)} more to reach the {money(minOrder)} minimum order.</div>}
         {error && <div className="form-error" role="alert">{error}</div>}
-        <button className="primary full" type="submit" disabled={busy || short > 0 || (type === 'DELIVERY' && (!addressId || adding))}>
-          {busy ? 'Placing order…' : `Place order · ${money(total)}`}
+        <button className="primary full" type="submit" disabled={busy || short > 0 || (!openNow && !when) || (type === 'DELIVERY' && (!addressId || adding))}>
+          {busy ? 'Placing order…' : when ? `Schedule order · ${money(total)}` : `Place order · ${money(total)}`}
         </button>
       </form>
     </aside>
@@ -226,27 +265,64 @@ const PICKUP_STEPS = [
 ]
 const CANCELLABLE = ['PENDING', 'CONFIRMED']
 const FINISHED = ['DELIVERED', 'CANCELLED', 'REFUNDED']
+const day = (value: string) => new Date(value).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 const time = (value: string) => new Date(value).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
 
 // The map library loads only when an order is being tracked.
 const LiveMap = lazy(() => import('./LiveMap'))
 
+type Spot = { latitude?: number | null; longitude?: number | null } | null | undefined
+const has = (at: Spot): at is { latitude: number; longitude: number } => typeof at?.latitude === 'number' && typeof at.longitude === 'number'
+/** Straight-line distance in km (not by road). */
+function km(a: Spot, b: Spot) {
+  if (!has(a) || !has(b)) return null
+  const rad = (d: number) => d * Math.PI / 180
+  const h = Math.sin(rad(b.latitude - a.latitude) / 2) ** 2 + Math.cos(rad(a.latitude)) * Math.cos(rad(b.latitude)) * Math.sin(rad(b.longitude - a.longitude) / 2) ** 2
+  return 12742 * Math.asin(Math.sqrt(h))
+}
+const far = (d: number | null) => d == null ? '' : d < 1 ? `${Math.max(10, Math.round(d * 100) * 10)} m` : `${d.toFixed(1)} km`
+const ago = (iso: string) => { const s = Math.max(0, Math.round((Date.now() - +new Date(iso)) / 1000)); return s < 60 ? `${s} s ago` : `${Math.round(s / 60)} min ago` }
+
+/** The map for a delivery: store, you and the rider, with real straight-line distances and a plain status line. */
 function TrackingMap({ order }: { order: OrderDetail }) {
   const rider = order.driverLocationUpdates?.[0]
   const { merchant, deliveryAddress: home } = order
+  const toStore = ['PENDING', 'CONFIRMED', 'PREPARING', 'READY_FOR_PICKUP', 'DRIVER_ASSIGNED'].includes(order.status)
+  const target = toStore ? merchant : home
   const pins = useMemo(() => {
     const list: Pin[] = []
-    const add = (id: Pin['id'], label: string, at?: { latitude?: number | null; longitude?: number | null } | null) => {
-      if (typeof at?.latitude === 'number' && typeof at.longitude === 'number') list.push({ id, label, latitude: at.latitude, longitude: at.longitude })
-    }
+    const add = (id: Pin['id'], label: string, at: Spot) => { if (has(at)) list.push({ id, label, latitude: at.latitude, longitude: at.longitude }) }
     add('store', 'Store', merchant); add('home', 'You', home); add('rider', 'Rider', rider)
     return list
   }, [merchant.latitude, merchant.longitude, home?.latitude, home?.longitude, rider?.latitude, rider?.longitude])
+  const line = useMemo<[number, number][] | undefined>(() => {
+    const from = rider && has(rider) ? rider : toStore ? merchant : null
+    return from && has(from) && has(target) ? [[from.latitude, from.longitude], [target.latitude, target.longitude]] : undefined
+  }, [rider?.latitude, rider?.longitude, toStore, merchant.latitude, merchant.longitude, home?.latitude, home?.longitude])
   if (!pins.length) return null
-  return <>
-    <Suspense fallback={<div className="live-map" />}><LiveMap pins={pins} /></Suspense>
-    {['PICKED_UP', 'IN_TRANSIT'].includes(order.status) && <p className="muted">{rider ? `Rider position at ${time(rider.createdAt)}` : 'Waiting for the rider’s position…'}</p>}
-  </>
+
+  const storeToYou = km(merchant, home)
+  const riderToTarget = rider ? km(rider, target) : null
+  const name = order.driver?.firstName
+  const status = order.status === 'PENDING' ? `Waiting for ${merchant.name} to accept your order`
+    : order.status === 'CONFIRMED' || order.status === 'PREPARING' ? `${merchant.name} is preparing your order`
+    : order.status === 'READY_FOR_PICKUP' ? 'Your order is packed. Waiting for a rider to accept'
+    : order.status === 'DRIVER_ASSIGNED' ? (rider ? `${name || 'Your rider'} is on the way to ${merchant.name}` : `${name || 'A rider'} accepted and will head to ${merchant.name}`)
+    : rider ? `${name || 'Your rider'} is on the way to you` : 'Waiting for the rider’s position…'
+  const fresh = rider ? Date.now() - +new Date(rider.createdAt) < 120000 : false
+  const from = rider && has(rider) ? rider : merchant
+  const directions = has(from) && has(target) ? `https://www.google.com/maps/dir/?api=1&origin=${from.latitude},${from.longitude}&destination=${target.latitude},${target.longitude}` : ''
+  return <section className="tracking" aria-label="Live map">
+    <p className="tracking-status" role="status"><b>{status}</b></p>
+    <Suspense fallback={<div className="live-map" />}><LiveMap pins={pins} line={line} /></Suspense>
+    <ul className="tracking-facts">
+      {storeToYou != null && <li><span>Store to your address</span><b>{far(storeToYou)}</b></li>}
+      {riderToTarget != null && <li><span>{toStore ? 'Rider to store' : 'Rider to you'}</span><b>{far(riderToTarget)}</b></li>}
+      {rider && <li><span>Rider location</span><b className={fresh ? '' : 'late'}>{fresh ? `updated ${ago(rider.createdAt)}` : `last seen ${ago(rider.createdAt)}`}</b></li>}
+    </ul>
+    <p className="muted small">Distances are in a straight line, not by road. The dashed line shows the direction only.</p>
+    {directions && <a className="secondary full" href={directions} target="_blank" rel="noreferrer">Open route in Maps</a>}
+  </section>
 }
 
 export function TrackOrder({ id, onBack }: { id: string; onBack: () => void }) {
@@ -269,7 +345,8 @@ export function TrackOrder({ id, onBack }: { id: string; onBack: () => void }) {
     <button className="back" onClick={onBack}><Icon name="back" />Your orders</button>
     <p className="eyebrow">Order #{order.orderNumber.slice(-6)} · {order.merchant.name}</p>
     <h1 aria-live="polite">{stopped ? `Order ${label(order.status)}` : steps[at]?.[1] || label(order.status)}</h1>
-    {!FINISHED.includes(order.status) && order.estimatedDeliveryTime && <p className="muted">Expected around {time(order.estimatedDeliveryTime)}</p>}
+    {!FINISHED.includes(order.status) && order.scheduledFor && <p className="muted">Scheduled for {day(order.scheduledFor)}</p>}
+    {!FINISHED.includes(order.status) && !order.scheduledFor && order.estimatedDeliveryTime && <p className="muted">Expected around {time(order.estimatedDeliveryTime)}</p>}
     {error && <div className="form-error" role="alert">{error}</div>}
 
     {!stopped && <div className="progress" role="progressbar" aria-label="Order progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={at + 1}>
@@ -366,6 +443,7 @@ export function MyOrders({ onBack, onTrack, onReordered }: { onBack: () => void;
       ? <Empty icon="receipt" title="No orders yet" text="Your orders will show up here."><button className="primary" onClick={onBack}>Browse stores</button></Empty>
       : orders.map(o => <article className="ticket" key={o.id}>
         <header><b>{o.merchant.name}</b><span className="status">{label(o.status)}</span></header>
+        {o.scheduledFor && !FINISHED.includes(o.status) && <p className="muted">Scheduled for {day(o.scheduledFor)}</p>}
         <p>{o.items.map(i => `${i.quantity} × ${i.name}`).join(', ')}</p>
         {o.status === 'DELIVERED' && <RateOrder order={o} onRated={() => act(async () => {})} />}
         <div className="row"><span>{money(o.total)} · {label(o.deliveryType)} · #{o.orderNumber.slice(-6)}</span>

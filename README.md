@@ -3,7 +3,7 @@
 **Your Town. Everything Delivered.** A food and grocery delivery web app for Bapatla, Andhra Pradesh.
 
 - App (customers, store partners, riders): https://oorilo.in
-- Super admin: https://admin.oorilo.in
+- Super admin: https://admin.oorilo.in (also reached from the main app: an admin who signs in at https://oorilo.in goes to https://oorilo.in/admin/)
 
 ## What works
 
