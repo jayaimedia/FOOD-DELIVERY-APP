@@ -47,7 +47,7 @@ export default function Bell() {
     {popup && <div className="bell-popup" role="status"><b>{noticeTitle(popup.title)}</b><small>{noticeBody(popup.body)}</small></div>}
     <div className="bell-panel" hidden={!open}>
       <Notify />
-      {notices.length === 0 ? <p>{t('No notifications yet.')}</p> : <ul>{notices.map(n => <li key={n.id} className={n.read ? '' : 'new'}><b>{noticeTitle(n.title)}</b><span>{noticeBody(n.body)}</span><small>{time(n.at)}</small></li>)}</ul>}
+      {notices.length === 0 ? <p>{t('No notifications yet.')}</p> : <ul>{notices.map(n => <li key={n.id} className={n.read ? '' : 'new'}><span className="ch" aria-hidden="true">{noticeTitle(n.title).trim().charAt(0).toUpperCase()}</span><span className="txt"><b>{noticeTitle(n.title)}</b><span>{noticeBody(n.body)}</span></span><small>{time(n.at)}</small></li>)}</ul>}
     </div>
   </div>
 }

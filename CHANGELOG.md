@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### My orders tabs, soft profile cards, notification cards (not live yet)
+- My orders: title "My orders", with Active and Past tabs (Active first when there are orders on the way, otherwise Past). Order cards are soft cards without the coloured left edge. Same buttons as before (Track, Cancel, Order again, Details, rating).
+- Profile, tracking steps and other single-column pages: cards have no coloured top edge.
+- Notifications: each one is a card with a letter badge, title, text and time. The Notify panel and "also alert me when the app is closed" are unchanged.
+- New Telugu and Hindi text for Active, Past, "No orders on the way", "No past orders" (needs a native check).
+- Checked at phone width in the local preview: My orders and the profile. Not seen: the notification cards (the demo customer has none), Past tab, dark theme, desktop width.
+
+### "On the way" pill and photo admin side menu (not live yet)
+- Order tracking: once the order is picked up or on the way, a green pill with the current step ("On the way") sits next to the expected time, as on the design canvas.
+- Admin: the side menu is deep teal with the coastal photo behind it, light items and a soft highlight on the chosen one (in `apps/admin/src/App.css`; it uses `/photos/welcome.webp`, and the teal shows alone if the photo is missing).
+- Checked on a desktop width in the local preview: the admin side menu. Not seen: the pill (the demo customer has no order on its way), a phone width and the admin on a phone, dark theme.
+
 ### Sign in and create account have the photo top (not live yet)
 - The sign-in sheet (email code, phone code, password and create account) now has the coastal photo on top under a teal wash, with the title in white over it, as on the design canvas. Only the look changed; every sign-in step works as before.
 - Checked at phone width in the local preview (email-code sheet). Not seen: the password and create-account forms, the phone-code form, a desktop width, dark theme.

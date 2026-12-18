@@ -372,7 +372,10 @@ export function TrackOrder({ id, onBack }: { id: string; onBack: () => void }) {
     <p className="eyebrow">Order #{order.orderNumber.slice(-6)} · {order.merchant.name}</p>
     <h1 aria-live="polite">{stopped ? t('Order {status}', { status: label(order.status) }) : steps[at]?.[1] || label(order.status)}</h1>
     {!FINISHED.includes(order.status) && order.scheduledFor && <p className="muted">{t('Scheduled for {when}', { when: day(order.scheduledFor) })}</p>}
-    {!FINISHED.includes(order.status) && !order.scheduledFor && order.estimatedDeliveryTime && <p className="muted">{t('Expected around {when}', { when: time(order.estimatedDeliveryTime) })}</p>}
+    {!FINISHED.includes(order.status) && !order.scheduledFor && (order.estimatedDeliveryTime || ['PICKED_UP', 'IN_TRANSIT'].includes(order.status)) && <div className="eta-row">
+      {order.estimatedDeliveryTime ? <p className="muted">{t('Expected around {when}', { when: time(order.estimatedDeliveryTime) })}</p> : <span />}
+      {['PICKED_UP', 'IN_TRANSIT'].includes(order.status) && <span className="status-pill">{t(steps[at]?.[1] || 'On the way')}</span>}
+    </div>}
     {error && <div className="form-error" role="alert">{error}</div>}
 
     {order.deliveryType === 'DELIVERY' && ['DRIVER_ASSIGNED', 'PICKED_UP', 'IN_TRANSIT'].includes(order.status) && <TrackingMap order={order} />}
@@ -484,9 +487,18 @@ export function MyOrders({ onBack, onTrack, onReordered }: { onBack: () => void;
     setOrders(result.data); setMore(result.more)
   }, [count])
   const { error, act } = usePolling(load)
+  // Active orders first when there are any; the customer can switch to the finished ones.
+  const [tab, setTab] = useState<'active' | 'past' | null>(null)
+  const hasActive = !!orders?.some(o => !FINISHED.includes(o.status))
+  const showing = tab ?? (hasActive ? 'active' : 'past')
+  const shown = orders?.filter(o => (showing === 'active') === !FINISHED.includes(o.status))
   return <main className="page narrow">
     <button className="back" onClick={onBack}><Icon name="back" />{t('Keep browsing')}</button>
-    <h1>{t('Your orders')}</h1>
+    <h1>{t('My orders')}</h1>
+    {!!orders?.length && <div className="seg" role="group" aria-label={t('My orders')}>
+      <button type="button" aria-pressed={showing === 'active'} onClick={() => setTab('active')}>{t('Active')}</button>
+      <button type="button" aria-pressed={showing === 'past'} onClick={() => setTab('past')}>{t('Past')}</button>
+    </div>}
     {(error || problem) && <div className="form-error" role="alert">{problem || error}</div>}
     {again && <Sheet title={t('Replace your cart?')} onClose={() => setAgain(null)}>
       <p>{t('Your cart already has items. Ordering again from {store} will clear it first.', { store: again.merchant.name })}</p>
@@ -495,7 +507,8 @@ export function MyOrders({ onBack, onTrack, onReordered }: { onBack: () => void;
     </Sheet>}
     {!orders ? !error && <Skeleton kind="row" count={4} /> : !orders.length
       ? <Empty icon="receipt" title={t('No orders yet')} text={t('Your orders will show up here.')}><button className="primary" onClick={onBack}>{t('Browse stores')}</button></Empty>
-      : orders.map(o => <article className="ticket" key={o.id}>
+      : !shown?.length ? <Empty icon="receipt" title={showing === 'active' ? t('No orders on the way') : t('No past orders')} text={t('Your orders will show up here.')} />
+      : shown!.map(o => <article className="ticket" key={o.id}>
         <header><b>{o.merchant.name}</b><span className="status">{label(o.status)}</span></header>
         {o.scheduledFor && !FINISHED.includes(o.status) && <p className="muted">{t('Scheduled for {when}', { when: day(o.scheduledFor) })}</p>}
         <p>{o.items.map(i => `${i.quantity} × ${i.name}`).join(', ')}</p>

@@ -350,3 +350,26 @@ html { scroll-behavior: smooth; }
 .sheet.auth .eyebrow, .sheet.auth h2 { position: relative; color: #fff; }
 .sheet.auth h2 { margin-bottom: 4.25rem; font-size: 1.75rem; line-height: 1.1; }
 .sheet.auth .sheet-close { z-index: 1; color: #fff; background: rgb(255 255 255 / .18); }
+
+/* Green "On the way" pill next to the expected time on the tracking page, as on the design canvas. */
+.eta-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.eta-row p { margin: 0; }
+.status-pill { padding: .5rem .875rem; border-radius: 99px; background: #e1f1e8; color: #1f6a45; font-size: .8125rem; font-weight: 700; white-space: nowrap; }
+
+/* My orders: Active and Past tabs, soft cards without the coloured edge (design canvas). */
+.seg { display: flex; gap: .375rem; margin: .25rem 0 1rem; padding: .25rem; border-radius: 99px; background: color-mix(in srgb, var(--brand) 12%, var(--surface)); }
+.seg button { flex: 1; min-height: 2.75rem; border: 0; border-radius: 99px; background: none; color: var(--muted); font: inherit; font-weight: 700; }
+.seg button[aria-pressed="true"] { background: var(--brand); color: var(--brand-contrast, #fff); box-shadow: 0 6px 14px rgb(10 74 83 / .2); }
+.has-nav .ticket { border: 0; border-left: 0; border-radius: 1.4rem; box-shadow: 0 1px 0 var(--border), 0 8px 24px rgb(14 110 120 / .07); background: var(--surface); }
+.has-nav .ticket header b { font-family: var(--font-display); font-size: 1.2rem; }
+/* Profile and other single-column pages: plain soft cards, no coloured top edge. */
+.has-nav .page .panel, .has-nav .page.slim > .panel, .has-nav .track { border-top-width: 1px; border-top-color: var(--border); border-top-color: var(--border); border-radius: 1.4rem; box-shadow: 0 1px 0 var(--border), 0 8px 24px rgb(14 110 120 / .06); }
+/* Notifications: cards with a letter badge, the title, the text and the time. */
+.bell-panel ul { padding: .5rem; display: grid; gap: .5rem; }
+.bell-panel li { flex-direction: row; align-items: flex-start; gap: .75rem; padding: .75rem; border-radius: 1.1rem; background: var(--surface); box-shadow: 0 1px 0 var(--border); }
+.bell-panel li.new { background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
+.bell-panel li .ch { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .9rem; background: color-mix(in srgb, var(--brand) 14%, var(--surface)); color: var(--brand); font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; }
+.bell-panel li .txt { display: grid; flex: 1; min-width: 0; gap: .125rem; }
+.bell-panel li .txt span { color: var(--muted); font-size: .8125rem; line-height: 1.4; }
+.bell-panel li small { flex: none; color: var(--muted); font-size: .75rem; white-space: nowrap; }
+.bell-popup { border-left: 0; border-radius: 1.1rem; }

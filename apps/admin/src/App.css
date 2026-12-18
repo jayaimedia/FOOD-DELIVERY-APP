@@ -258,3 +258,9 @@ button.danger { border-radius: var(--radius-pill, 99px); }
 .live-map, .poster-view canvas { border-radius: 1.5rem; box-shadow: 0 8px 24px rgb(14 110 120 / .12); }
 .login.card { border-radius: 1.75rem; }
 .stat b { font-size: clamp(1.25rem, 2.2vw, 1.75rem); overflow-wrap: anywhere; }
+
+/* Side menu: deep teal with the coastal photo behind it, light items, the chosen one lifted (design canvas). */
+.side { background: linear-gradient(180deg, rgb(8 64 72 / .94), rgb(14 110 120 / .78)), url('/photos/welcome.webp') center / cover, #0a4a53; }
+.side button { color: #cfe8e8; }
+.side button:hover { background: rgb(255 255 255 / .1); }
+.side button[aria-current] { background: rgb(255 255 255 / .16); color: #fff; box-shadow: none; }
