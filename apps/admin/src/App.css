@@ -201,7 +201,7 @@ button.open { display: inline; min-height: 0; padding: .25rem 0; border: 0; back
 body { background: linear-gradient(180deg, color-mix(in srgb, var(--sky) 50%, var(--bg)) 0, var(--bg) 16rem) no-repeat, var(--bg); }
 .shell > .topbar { background: linear-gradient(120deg, var(--brand), color-mix(in srgb, var(--brand) 55%, var(--secondary))); border-bottom: 0; color: #fff; }
 .shell > .topbar h1, .shell > .topbar h1 small, .shell > .topbar h1 em, .shell > .topbar .burger { color: #fff; }
-.shell > .topbar > button:last-child { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .55); color: #fff; }
+.shell > .topbar > button:not(.burger), .shell > .topbar > .lang-pick { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .55); color: #fff; }
 .shell > .topbar :focus-visible { outline-color: #fff; }
 .side button[aria-current] { background: color-mix(in srgb, var(--brand) 14%, var(--surface)); color: var(--brand); border-left: 4px solid var(--brand); }
 .side { border-radius: 0 1.5rem 1.5rem 0; }
@@ -216,5 +216,8 @@ body { background: linear-gradient(180deg, color-mix(in srgb, var(--sky) 50%, va
 .card { box-shadow: var(--shadow, 0 1px 2px rgb(13 43 54 / .06)); }
 .shell > .topbar .bell-button { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .55); color: #fff; }
 .shell > .topbar .bell-button svg { stroke: currentColor; }
-.shell > .topbar > button:last-child { white-space: nowrap; padding-inline: .75rem; }
+.shell > .topbar > button:not(.burger) { white-space: nowrap; padding-inline: .75rem; }
+.shell > .topbar > .lang-pick option { color: #0b2a2e; background: #fff; }
 @media (max-width: 30rem) { .shell > .topbar { gap: .5rem; } .shell > .topbar .brandmark h1 small { display: none; } }
+
+.lang-pick { width: auto; flex: none; min-height: 2.25rem; padding: 0 .5rem; border: 1px solid var(--border); border-radius: var(--radius-sm, 8px); background: var(--surface); color: var(--text); font: inherit; }

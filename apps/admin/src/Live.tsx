@@ -1,5 +1,6 @@
 // What is moving right now: active orders, their stores, drop points and riders.
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
+import { t, locale } from './i18n'
 import { api, money, label } from './api'
 import { usePolling } from './hooks'
 import type { Target } from './Detail'
@@ -34,11 +35,11 @@ export default function Live({ onOpen }: { onOpen: (target: Target) => void }) {
     if (!feed) return []
     const out = new Map<string, Pin>()
     for (const o of feed.orders) {
-      out.set(`store-${o.store.id}`, { key: `store-${o.store.id}`, kind: 'store', label: 'Store', title: o.store.name, latitude: o.store.latitude, longitude: o.store.longitude })
-      if (o.drop) out.set(`drop-${o.id}`, { key: `drop-${o.id}`, kind: 'drop', label: `#${o.orderNumber.slice(-4)}`, title: `Drop point, order ${o.orderNumber.slice(-6)}`, latitude: o.drop.latitude, longitude: o.drop.longitude, onPick: () => setPick(o.id) })
+      out.set(`store-${o.store.id}`, { key: `store-${o.store.id}`, kind: 'store', label: t('Store'), title: o.store.name, latitude: o.store.latitude, longitude: o.store.longitude })
+      if (o.drop) out.set(`drop-${o.id}`, { key: `drop-${o.id}`, kind: 'drop', label: `#${o.orderNumber.slice(-4)}`, title: t('Drop point, order {n}', { n: o.orderNumber.slice(-6) }), latitude: o.drop.latitude, longitude: o.drop.longitude, onPick: () => setPick(o.id) })
     }
     for (const r of feed.riders) if (r.latitude != null && r.longitude != null)
-      out.set(`rider-${r.id}`, { key: `rider-${r.id}`, kind: r.busy ? 'rider' : 'idle', label: r.name.split(' ')[0].slice(0, 6), title: `${r.name}${r.busy ? ' (on an order)' : ' (free)'}`, latitude: r.latitude, longitude: r.longitude })
+      out.set(`rider-${r.id}`, { key: `rider-${r.id}`, kind: r.busy ? 'rider' : 'idle', label: r.name.split(' ')[0].slice(0, 6), title: `${r.name}${r.busy ? ` (${t('on an order')})` : ` (${t('free')})`}`, latitude: r.latitude, longitude: r.longitude })
     return [...out.values()]
   }, [feed])
 
@@ -47,25 +48,25 @@ export default function Live({ onOpen }: { onOpen: (target: Target) => void }) {
 
   return <section className="live">
     {error && <p className="alert" role="alert">{error}</p>}
-    {!feed && !error && <p className="empty">Loading…</p>}
+    {!feed && !error && <p className="empty">{t('Loading…')}</p>}
     {feed && <>
       <p className="live-summary" role="status">
-        <b>{feed.orders.length}</b> active {feed.orders.length === 1 ? 'order' : 'orders'} · <b>{feed.riders.length}</b> {feed.riders.length === 1 ? 'rider' : 'riders'} online ({shared} sharing location) · updates every 10 seconds
+        <b>{feed.orders.length}</b> {feed.orders.length === 1 ? t('active order') : t('active orders')} · <b>{feed.riders.length}</b> {feed.riders.length === 1 ? t('rider online') : t('riders online')} ({t('{n} sharing location', { n: shared })}) · {t('updates every 10 seconds')}
       </p>
-      <Suspense fallback={<p className="empty">Loading the map…</p>}><LiveMap pins={pins} focus={focus} /></Suspense>
-      <p className="live-key" aria-hidden="true"><i className="pin pin-store">Store</i> store <i className="pin pin-drop">#</i> drop point <i className="pin pin-rider">Rider</i> on an order <i className="pin pin-idle">Rider</i> free</p>
-      <h3>Active orders</h3>
-      {feed.orders.length === 0 ? <p className="empty">Nothing is moving right now.</p> : feed.orders.map(o => <article key={o.id} className={`card live-order${pick === o.id ? ' picked' : ''}`}>
+      <Suspense fallback={<p className="empty">{t('Loading the map…')}</p>}><LiveMap pins={pins} focus={focus} /></Suspense>
+      <p className="live-key" aria-hidden="true"><i className="pin pin-store">{t('Store')}</i> {t('store')} <i className="pin pin-drop">#</i> {t('drop point')} <i className="pin pin-rider">{t('Rider')}</i> {t('on an order')} <i className="pin pin-idle">{t('Rider')}</i> {t('free')}</p>
+      <h3>{t('Active orders')}</h3>
+      {feed.orders.length === 0 ? <p className="empty">{t('Nothing is moving right now.')}</p> : feed.orders.map(o => <article key={o.id} className={`card live-order${pick === o.id ? ' picked' : ''}`}>
         <div>
           <button type="button" className="open" onClick={() => onOpen({ kind: 'order', id: o.id })}>#{o.orderNumber.slice(-6)} · {o.store.name}</button>
-          <small>{o.customer} · {money(o.total)} · {o.deliveryType === 'PICKUP' ? 'Customer collects' : 'Delivery'}{o.scheduledFor ? ` · for ${new Date(o.scheduledFor).toLocaleString('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}` : ''}</small>
+          <small>{o.customer} · {money(o.total)} · {o.deliveryType === 'PICKUP' ? t('Customer collects') : t('Delivery')}{o.scheduledFor ? ` · ${t('for')} ${new Date(o.scheduledFor).toLocaleString(locale(), { weekday: 'short', hour: 'numeric', minute: '2-digit' })}` : ''}</small>
           <small>{o.rider
-            ? <>Rider {o.rider.name}{o.rider.phone ? ` · ${o.rider.phone}` : ''}{o.rider.vehicle ? ` · ${o.rider.vehicle}` : ''} · <span className={stale(o.rider.updatedAt, now) ? 'late' : ''}>{o.rider.latitude != null ? `location ${ago(o.rider.updatedAt, now)}` : 'no location yet'}</span></>
-            : o.deliveryType === 'DELIVERY' ? 'No rider yet' : 'No rider needed'}</small>
+            ? <>{t('Rider')} {o.rider.name}{o.rider.phone ? ` · ${o.rider.phone}` : ''}{o.rider.vehicle ? ` · ${o.rider.vehicle}` : ''} · <span className={stale(o.rider.updatedAt, now) ? 'late' : ''}>{o.rider.latitude != null ? `${t('location')} ${ago(o.rider.updatedAt, now)}` : t('no location yet')}</span></>
+            : o.deliveryType === 'DELIVERY' ? t('No rider yet') : t('No rider needed')}</small>
         </div>
         <div className="live-actions">
           <span className={`chip ${o.status.toLowerCase()}`}>{label(o.status)}</span>
-          {o.drop && <button type="button" onClick={() => setPick(o.id)}>Show on map</button>}
+          {o.drop && <button type="button" onClick={() => setPick(o.id)}>{t('Show on map')}</button>}
         </div>
       </article>)}
     </>}

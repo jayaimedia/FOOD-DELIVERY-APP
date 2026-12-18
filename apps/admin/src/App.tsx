@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { t, locale, LANGS, setLang, useLang } from './i18n'
 import { api, send, session, money, label, errorText, type Auth } from './api'
 import Appearance from './Appearance'
 import GoogleSettings from './GoogleSettings'
@@ -41,7 +42,7 @@ function Brandmark() {
       <rect width="64" height="64" rx="18" fill="var(--brand)" /><path d="M39 10c-10.5 0-18 7.6-18 17.5C21 39 32 48 39 55c7-7 18-16 18-27.500C57 17.600 49.5 10 39 10z" fill="#fff" />
       <circle cx="39" cy="28" r="9" fill="#ff9b45" /><path d="M7 22h10M4 31h13M9 40h11" stroke="#75c5ff" strokeWidth="4.5" strokeLinecap="round" />
     </svg>}
-    <h1>{appName.slice(0, cut)}<em>{appName.slice(cut)}</em> <small>Admin</small></h1>
+    <h1>{appName.slice(0, cut)}<em>{appName.slice(cut)}</em> <small>{t('Admin')}</small></h1>
   </div>
 }
 
@@ -53,7 +54,7 @@ function Login({ onLogin }: { onLogin: (auth: Auth) => void }) {
     setBusy(true)
     try {
       const auth = await send<Auth>('POST', '/auth/login', Object.fromEntries(new FormData(event.currentTarget)))
-      if (auth.user.role !== 'ADMIN') return setError('This account is not an admin')
+      if (auth.user.role !== 'ADMIN') return setError(t('This account is not an admin'))
       session.set(auth); onLogin(auth)
     } catch (e) { setError(errorText(e)) } finally { setBusy(false) }
   }
@@ -61,14 +62,15 @@ function Login({ onLogin }: { onLogin: (auth: Auth) => void }) {
     <Brandmark />
     {error && <p className="alert" role="alert">{error}</p>}
     <form onSubmit={submit}>
-      <label>Email<input name="email" type="email" autoComplete="username" required /></label>
-      <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
-      <button className="primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+      <label>{t('Email')}<input name="email" type="email" autoComplete="username" required /></label>
+      <label>{t('Password')}<input name="password" type="password" autoComplete="current-password" required /></label>
+      <button className="primary" disabled={busy}>{busy ? t('Signing in…') : t('Sign in')}</button>
     </form>
   </main>
 }
 
 function Dashboard({ onSignOut }: { onSignOut: () => void }) {
+  const language = useLang()
   const [tab, setTab] = useHistoryTab<Tab>('Overview')
   const [menuOpen, setMenuOpen] = useState(false)
   const tour = useTour('admin')
@@ -123,66 +125,67 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
 
   return <div className="shell">
     <header className="topbar">
-      <button type="button" className="burger" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><Glyph d="M4 7h16M4 12h16M4 17h10" /></button>
+      <button type="button" className="burger" aria-label={t('Open menu')} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><Glyph d="M4 7h16M4 12h16M4 17h10" /></button>
       <Brandmark />
       <Bell />
-      <button onClick={tour.show}>Quick tour</button>
-      <button onClick={onSignOut}>Sign out</button>
+      <select className="lang-pick" aria-label={t('Language')} value={language} onChange={e => setLang(e.target.value as typeof language)}>{LANGS.map(l => <option key={l.code} value={l.code}>{l.name}</option>)}</select>
+      <button onClick={tour.show}>{t('Quick tour')}</button>
+      <button onClick={onSignOut}>{t('Sign out')}</button>
     </header>
     {tour.open && <Tour steps={ADMIN_TOUR} onClose={tour.close} />}
     {menuOpen && <div className="scrim" onClick={() => setMenuOpen(false)} />}
-    <nav className={menuOpen ? 'side open' : 'side'} aria-label="Sections" onKeyDown={e => e.key === 'Escape' && setMenuOpen(false)}>
-      {TABS.map(t => <button key={t} aria-current={t === tab ? 'page' : undefined} onClick={() => open(t)}><Glyph d={ICONS[t]} />{t}</button>)}
+    <nav className={menuOpen ? 'side open' : 'side'} aria-label={t('Sections')} onKeyDown={e => e.key === 'Escape' && setMenuOpen(false)}>
+      {TABS.map(name => <button key={name} aria-current={name === tab ? 'page' : undefined} onClick={() => open(name)}><Glyph d={ICONS[name]} />{t(name)}</button>)}
     </nav>
     <main>
-      <h2 className="page-title">{tab}</h2>
+      <h2 className="page-title">{t(tab)}</h2>
       {detail && <Detail target={detail} onBack={() => setDetail(undefined)} onOpen={setDetail} />}
       {!detail && <>
-      {(tab === 'Stores' || tab === 'Users' || tab === 'Orders') && <input type="search" className="find" value={query} onChange={e => { setQuery(e.target.value); setUserPages(1) }} placeholder={tab === 'Orders' ? 'Search the orders shown' : `Search ${tab.toLowerCase()}`} aria-label={`Search ${tab.toLowerCase()}`} />}
+      {(tab === 'Stores' || tab === 'Users' || tab === 'Orders') && <input type="search" className="find" value={query} onChange={e => { setQuery(e.target.value); setUserPages(1) }} placeholder={tab === 'Orders' ? t('Search the orders shown') : t('Search {name}', { name: t(tab).toLowerCase() })} aria-label={t('Search {name}', { name: t(tab).toLowerCase() })} />}
       {error && tab !== 'Appearance' && <p className="alert" role="alert">{error}</p>}
-      {loading && !error && <div role="status" aria-label="Loading">{[0, 1, 2].map(i => <div key={i} className="skeleton" />)}</div>}
+      {loading && !error && <div role="status" aria-label={t('Loading')}>{[0, 1, 2].map(i => <div key={i} className="skeleton" />)}</div>}
 
       {tab === 'Overview' && overview && <>
         <section className="stats">
           {([['Users', overview.users, 'Users'], ['Live stores', overview.stores, 'Stores'], ['Stores to approve', overview.pendingStores, 'Stores'], ['Orders', overview.orders, 'Orders'], ['Delivered value', money(overview.deliveredValue), 'Orders']] as const).map(([name, value, goes]) =>
-            <button key={name} type="button" className="card stat" onClick={() => open(goes)}><span><Glyph d={ICONS[goes]} /></span><small>{name}</small><b>{value}</b></button>)}
+            <button key={name} type="button" className="card stat" onClick={() => open(goes)}><span><Glyph d={ICONS[goes]} /></span><small>{t(name)}</small><b>{value}</b></button>)}
         </section>
-        {overview.pendingStores > 0 && <p className="card attention"><b>{overview.pendingStores} {overview.pendingStores === 1 ? 'store is' : 'stores are'} waiting for approval.</b> <button className="primary" onClick={() => open('Stores')}>Review</button></p>}
+        {overview.pendingStores > 0 && <p className="card attention"><b>{overview.pendingStores === 1 ? t('1 store is waiting for approval.') : t('{n} stores are waiting for approval.', { n: overview.pendingStores })}</b> <button className="primary" onClick={() => open('Stores')}>{t('Review')}</button></p>}
         {recent && recent.length > 0 && <section>
-          <h3>Latest orders</h3>
+          <h3>{t('Latest orders')}</h3>
           <div className="table">{recent.map(o => <article key={o.id} className="card row"><div><button type="button" className="open" onClick={() => setDetail({ kind: 'order', id: o.id })}>#{o.orderNumber.slice(-6)} · {o.merchant.name}</button><small>{o.customer.firstName} · {money(o.total)}</small></div>{chip(o.status)}</article>)}</div>
         </section>}
       </>}
 
-      {tab === 'Stores' && shownStores && (shownStores.length === 0 ? <p className="empty">{query ? 'Nothing matches.' : 'No stores yet. They appear here when a partner signs up.'}</p> : shownStores.map(s => <article key={s.id} className="card row">
-        <div><button type="button" className="open" onClick={() => setDetail({ kind: 'store', id: s.id })}>{s.name}</button><small>{s.address} · {s.phone} · {s._count.products} items · {s._count.orders} orders</small></div>
-        <button className={s.isActive ? '' : 'primary'} aria-label={`${s.isActive ? 'Suspend' : 'Approve'} ${s.name}`} onClick={() => (!s.isActive || confirm(`Suspend ${s.name}? Customers will not see it.`)) && act(() => send('PATCH', `/admin/merchants/${s.id}`, { isActive: !s.isActive }))}>{s.isActive ? 'Suspend' : 'Approve'}</button>
+      {tab === 'Stores' && shownStores && (shownStores.length === 0 ? <p className="empty">{query ? t('Nothing matches.') : t('No stores yet. They appear here when a partner signs up.')}</p> : shownStores.map(s => <article key={s.id} className="card row">
+        <div><button type="button" className="open" onClick={() => setDetail({ kind: 'store', id: s.id })}>{s.name}</button><small>{s.address} · {s.phone} · {t('{n} items', { n: s._count.products })} · {t('{n} orders', { n: s._count.orders })}</small></div>
+        <button className={s.isActive ? '' : 'primary'} aria-label={`${s.isActive ? t('Suspend') : t('Approve')} ${s.name}`} onClick={() => (!s.isActive || confirm(t('Suspend {name}? Customers will not see it.', { name: s.name }))) && act(() => send('PATCH', `/admin/merchants/${s.id}`, { isActive: !s.isActive }))}>{s.isActive ? t('Suspend') : t('Approve')}</button>
       </article>))}
 
-      {tab === 'Users' && shownUsers && (shownUsers.length === 0 ? <p className="empty">{query ? 'Nothing matches.' : 'No users yet.'}</p> : shownUsers.map(u => <article key={u.id} className="card row">
+      {tab === 'Users' && shownUsers && (shownUsers.length === 0 ? <p className="empty">{query ? t('Nothing matches.') : t('No users yet.')}</p> : shownUsers.map(u => <article key={u.id} className="card row">
         <div><button type="button" className="open" onClick={() => setDetail({ kind: 'user', id: u.id })}>{u.firstName} {u.lastName}</button><small>{u.email} · {u.phone} · {label(u.role)} · {label(u.status)}{u.driverProfile && ` · ${u.driverProfile.vehicleNumber}`}</small></div>
-        {u.role !== 'ADMIN' && <button className={u.status === 'ACTIVE' ? '' : 'primary'} aria-label={`${u.status === 'ACTIVE' ? 'Suspend' : 'Activate'} ${u.firstName} ${u.lastName}`} onClick={() => (u.status !== 'ACTIVE' || confirm(`Suspend ${u.firstName} ${u.lastName}? They will not be able to use the app.`)) && act(() => send('PATCH', `/admin/users/${u.id}/status`, { status: u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE' }))}>{u.status === 'ACTIVE' ? 'Suspend' : 'Activate'}</button>}
+        {u.role !== 'ADMIN' && <button className={u.status === 'ACTIVE' ? '' : 'primary'} aria-label={`${u.status === 'ACTIVE' ? t('Suspend') : t('Activate')} ${u.firstName} ${u.lastName}`} onClick={() => (u.status !== 'ACTIVE' || confirm(t('Suspend {name}? They will not be able to use the app.', { name: `${u.firstName} ${u.lastName}` }))) && act(() => send('PATCH', `/admin/users/${u.id}/status`, { status: u.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE' }))}>{u.status === 'ACTIVE' ? t('Suspend') : t('Activate')}</button>}
         {u.role === 'DRIVER' && !u.driverProfile && <form className="rider" onSubmit={e => approveRider(e, u.id)}>
-          <label>Vehicle type<select name="vehicleType"><option>BIKE</option><option>SCOOTER</option><option>CYCLE</option><option>CAR</option></select></label>
-          <label>Vehicle number<input name="vehicleNumber" required minLength={4} /></label>
-          <label>Licence number<input name="licenseNumber" required minLength={4} /></label>
-          <button className="primary">Approve rider</button>
+          <label>{t('Vehicle type')}<select name="vehicleType"><option value="BIKE">{t('Bike')}</option><option value="SCOOTER">{t('Scooter')}</option><option value="CYCLE">{t('Cycle')}</option><option value="CAR">{t('Car')}</option></select></label>
+          <label>{t('Vehicle number')}<input name="vehicleNumber" required minLength={4} /></label>
+          <label>{t('Licence number')}<input name="licenseNumber" required minLength={4} /></label>
+          <button className="primary">{t('Approve rider')}</button>
         </form>}
       </article>))}
 
-      {tab === 'Orders' && shownOrders && (shownOrders.length === 0 ? <p className="empty">{query ? 'Nothing matches the orders shown. Try Load more.' : 'No orders yet.'}</p> : shownOrders.map(o => <article key={o.id} className="card row">
+      {tab === 'Orders' && shownOrders && (shownOrders.length === 0 ? <p className="empty">{query ? t('Nothing matches the orders shown. Try Load more.') : t('No orders yet.')}</p> : shownOrders.map(o => <article key={o.id} className="card row">
         <div><button type="button" className="open" onClick={() => setDetail({ kind: 'order', id: o.id })}>#{o.orderNumber.slice(-6)} · {o.merchant.name}</button><small>{o.customer.firstName} · {money(o.total)}</small></div>
         {chip(o.status)}
-        {!['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status) && <button className="danger" aria-label={`Cancel order ${o.orderNumber.slice(-6)}`} onClick={() => confirm('Cancel this order?') && act(() => send('PATCH', `/orders/${o.id}/status`, { status: 'CANCELLED', note: 'Cancelled by admin' }))}>Cancel</button>}
+        {!['DELIVERED', 'CANCELLED', 'REFUNDED'].includes(o.status) && <button className="danger" aria-label={t('Cancel order {n}', { n: o.orderNumber.slice(-6) })} onClick={() => confirm(t('Cancel this order?')) && act(() => send('PATCH', `/orders/${o.id}/status`, { status: 'CANCELLED', note: 'Cancelled by admin' }))}>{t('Cancel')}</button>}
       </article>))}
 
-      {tab === 'Orders' && moreOrders && <button type="button" onClick={() => setOrderPages(orderPages + 1)}>Load more</button>}
+      {tab === 'Orders' && moreOrders && <button type="button" onClick={() => setOrderPages(orderPages + 1)}>{t('Load more')}</button>}
 
-      {tab === 'Users' && users && users.length < userTotal && <button type="button" onClick={() => setUserPages(userPages + 1)}>Load more ({users.length} of {userTotal})</button>}
+      {tab === 'Users' && users && users.length < userTotal && <button type="button" onClick={() => setUserPages(userPages + 1)}>{t('Load more ({n} of {total})', { n: users.length, total: userTotal })}</button>}
 
-      {tab === 'Messages' && messages && (messages.length === 0 ? <p className="empty">No messages yet.</p> : messages.map(msg => <article key={msg.id} className="card">
-        <b>{msg.name} · {msg.kind === 'FRANCHISE' ? 'Franchise' : 'Contact'}</b>
-        <small>{[msg.phone, msg.email, msg.town, new Date(msg.createdAt).toLocaleString('en-IN')].filter(Boolean).join(' · ')}</small>
+      {tab === 'Messages' && messages && (messages.length === 0 ? <p className="empty">{t('No messages yet.')}</p> : messages.map(msg => <article key={msg.id} className="card">
+        <b>{msg.name} · {msg.kind === 'FRANCHISE' ? t('Franchise') : t('Contact')}</b>
+        <small>{[msg.phone, msg.email, msg.town, new Date(msg.createdAt).toLocaleString(locale())].filter(Boolean).join(' · ')}</small>
         <p>{msg.message}</p>
       </article>))}
 

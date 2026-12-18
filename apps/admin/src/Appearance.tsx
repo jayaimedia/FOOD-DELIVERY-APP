@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { t } from './i18n'
 import { errorText } from './api'
 import { contrast, cssVars, defaults, FONTS, loadConfig, loadFonts, saveConfig, scheme, type Config } from './theme'
 
@@ -29,8 +30,8 @@ export default function Appearance() {
 
   if (!draft || !saved) {
     return error
-      ? <div className="alert" role="alert">{error} <button onClick={load}>Try again</button></div>
-      : <div role="status" aria-label="Loading">{[0, 1, 2].map(i => <div key={i} className="skeleton" />)}</div>
+      ? <div className="alert" role="alert">{error} <button onClick={load}>{t('Try again')}</button></div>
+      : <div role="status" aria-label={t('Loading')}>{[0, 1, 2].map(i => <div key={i} className="skeleton" />)}</div>
   }
 
   const change = (patch: Partial<Config>) => { setDraft({ ...draft, ...patch }); setNotice(''); setError('') }
@@ -41,11 +42,11 @@ export default function Appearance() {
     const file = input.files?.[0]
     input.value = ''
     if (!file) return
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) return setError('The logo must be a PNG, JPEG or WebP image')
-    if (file.size > MAX_LOGO) return setError(`The logo is ${Math.ceil(file.size / 1024)} KB; the limit is 200 KB`)
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) return setError(t('The logo must be a PNG, JPEG or WebP image'))
+    if (file.size > MAX_LOGO) return setError(t('The logo is {n} KB; the limit is 200 KB', { n: Math.ceil(file.size / 1024) }))
     const reader = new FileReader()
     reader.onload = () => change({ logoDataUrl: String(reader.result) })
-    reader.onerror = () => setError('Could not read that file')
+    reader.onerror = () => setError(t('Could not read that file'))
     reader.readAsDataURL(file)
   }
 
@@ -58,62 +59,62 @@ export default function Appearance() {
   }
 
   const reset = () => {
-    if (confirm('Reset name, logo, colours and fonts to the defaults for everyone?')) save(defaults, 'Defaults restored')
+    if (confirm(t('Reset name, logo, colours and fonts to the defaults for everyone?'))) save(defaults, t('Defaults restored'))
   }
 
   const textField = (key: 'appName' | 'tagline' | 'city', name: string, max: number) =>
-    <label>{name}<input value={draft[key]} maxLength={max} required onChange={e => change({ [key]: e.target.value })} /></label>
+    <label>{t(name)}<input value={draft[key]} maxLength={max} required onChange={e => change({ [key]: e.target.value })} /></label>
 
   const fontField = (key: 'fontBody' | 'fontDisplay', name: string) =>
-    <label>{name}<select value={draft[key]} onChange={e => change({ [key]: e.target.value })}>{FONTS.map(f => <option key={f}>{f}</option>)}</select></label>
+    <label>{t(name)}<select value={draft[key]} onChange={e => change({ [key]: e.target.value })}>{FONTS.map(f => <option key={f}>{f}</option>)}</select></label>
 
   return <div className="appearance">
-    <form onSubmit={e => { e.preventDefault(); save(draft, 'Saved. Open apps pick it up within a minute.') }}>
+    <form onSubmit={e => { e.preventDefault(); save(draft, t('Saved. Open apps pick it up within a minute.')) }}>
       <fieldset className="card">
-        <legend>Identity</legend>
+        <legend>{t('Identity')}</legend>
         {textField('appName', 'App name', 40)}
         {textField('tagline', 'Tagline', 100)}
         {textField('city', 'City', 80)}
-        <label>Logo (PNG, JPEG or WebP, up to 200 KB)<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => chooseLogo(e.target)} /></label>
+        <label>{t('Logo (PNG, JPEG or WebP, up to 200 KB)')}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => chooseLogo(e.target)} /></label>
         {draft.logoDataUrl && <div className="logo-current">
-          <img src={draft.logoDataUrl} alt="Current logo" />
-          <button type="button" onClick={() => change({ logoDataUrl: null })}>Remove logo</button>
+          <img src={draft.logoDataUrl} alt={t('Current logo')} />
+          <button type="button" onClick={() => change({ logoDataUrl: null })}>{t('Remove logo')}</button>
         </div>}
       </fieldset>
 
       <fieldset className="card">
-        <legend>Colours</legend>
+        <legend>{t('Colours')}</legend>
         <div className="swatches">
-          {COLOURS.map(([key, name]) => <label key={key}>{name}
+          {COLOURS.map(([key, name]) => <label key={key}>{t(name)}
             <span><input type="color" value={draft.colors[key]} onChange={e => change({ colors: { ...draft.colors, [key]: e.target.value } })} /><code>{draft.colors[key]}</code></span>
           </label>)}
         </div>
-        <ul className="contrast" aria-label="Contrast checks">
+        <ul className="contrast" aria-label={t('Contrast checks')}>
           {PAIRS.map(([fg, bg, min, name]) => {
             const ratio = contrast(draft.colors[fg], draft.colors[bg])
-            return <li key={name} className={ratio < min ? 'fail' : 'pass'}>{name}: {ratio.toFixed(2)}:1 — {ratio < min ? `fails, needs ${min}:1` : 'passes'}</li>
+            return <li key={name} className={ratio < min ? 'fail' : 'pass'}>{t(name)}: {ratio.toFixed(2)}:1 — {ratio < min ? t('fails, needs {min}:1', { min }) : t('passes')}</li>
           })}
         </ul>
       </fieldset>
 
       <fieldset className="card">
-        <legend>Type and shape</legend>
+        <legend>{t('Type and shape')}</legend>
         {fontField('fontBody', 'Body font')}
         {fontField('fontDisplay', 'Heading font')}
-        <label>Text size: {Math.round(draft.fontScale * 100)}%<input type="range" min="0.875" max="1.25" step="0.025" value={draft.fontScale} onChange={e => change({ fontScale: Number(e.target.value) })} /></label>
-        <label>Corner radius: {draft.radius}px<input type="range" min="0" max="24" step="1" value={draft.radius} onChange={e => change({ radius: Number(e.target.value) })} /></label>
-        <label>Animation<select value={draft.motion} onChange={e => change({ motion: e.target.value as Config['motion'] })}>
-          <option value="full">Full</option><option value="reduced">Reduced</option><option value="off">Off</option>
+        <label>{t('Text size: {n}%', { n: Math.round(draft.fontScale * 100) })}<input type="range" min="0.875" max="1.25" step="0.025" value={draft.fontScale} onChange={e => change({ fontScale: Number(e.target.value) })} /></label>
+        <label>{t('Corner radius: {n}px', { n: draft.radius })}<input type="range" min="0" max="24" step="1" value={draft.radius} onChange={e => change({ radius: Number(e.target.value) })} /></label>
+        <label>{t('Animation')}<select value={draft.motion} onChange={e => change({ motion: e.target.value as Config['motion'] })}>
+          <option value="full">{t('Full')}</option><option value="reduced">{t('Reduced')}</option><option value="off">{t('Off')}</option>
         </select></label>
       </fieldset>
 
       <div className="save-bar">
         {error && <p className="alert" role="alert">{error}</p>}
-        {failing.length > 0 && <p className="alert" role="alert">Fix the colour contrast before saving.</p>}
-        <p role="status">{notice || (dirty ? 'Unsaved changes' : '')}</p>
-        <button className="primary" disabled={busy || !dirty || failing.length > 0}>{busy ? 'Saving…' : 'Save'}</button>
-        <button type="button" disabled={busy || !dirty} onClick={() => { setDraft(saved); setError(''); setNotice('') }}>Discard changes</button>
-        <button type="button" className="danger" disabled={busy} onClick={reset}>Reset to defaults</button>
+        {failing.length > 0 && <p className="alert" role="alert">{t('Fix the colour contrast before saving.')}</p>}
+        <p role="status">{notice || (dirty ? t('Unsaved changes') : '')}</p>
+        <button className="primary" disabled={busy || !dirty || failing.length > 0}>{busy ? t('Saving…') : t('Save')}</button>
+        <button type="button" disabled={busy || !dirty} onClick={() => { setDraft(saved); setError(''); setNotice('') }}>{t('Discard changes')}</button>
+        <button type="button" className="danger" disabled={busy} onClick={reset}>{t('Reset to defaults')}</button>
       </div>
     </form>
 
@@ -132,8 +133,8 @@ function Preview({ config, savedScale }: { config: Config; savedScale: number })
     colorScheme: scheme(config.colors.bg),
     fontSize: `${config.fontScale / savedScale}rem`,
   } as CSSProperties
-  return <section className="preview" aria-label="Live preview" style={style}>
-    <p className="preview-label">Live preview</p>
+  return <section className="preview" aria-label={t('Live preview')} style={style}>
+    <p className="preview-label">{t('Live preview')}</p>
     <div className="preview-bar">
       {config.logoDataUrl ? <img src={config.logoDataUrl} alt="" /> : <span className="preview-mark">{[...config.appName][0]?.toUpperCase()}</span>}
       <b>{config.appName}</b><span>{config.city}</span>
@@ -141,9 +142,9 @@ function Preview({ config, savedScale }: { config: Config; savedScale: number })
     <p className="preview-title">{config.tagline}</p>
     {/* Keyed by animation level, so changing it replays the entrance. */}
     <div className="preview-card" key={config.motion}>
-      <b>Chicken biryani</b>
-      <small>Spice Kitchen · 25 min</small>
-      <div><strong>₹180</strong><span className="preview-button">Add to cart</span></div>
+      <b>{t('Chicken biryani')}</b>
+      <small>{t('Spice Kitchen · 25 min')}</small>
+      <div><strong>₹180</strong><span className="preview-button">{t('Add to cart')}</span></div>
     </div>
   </section>
 }

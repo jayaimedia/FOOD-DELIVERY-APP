@@ -1,5 +1,6 @@
 // Money from delivered orders, per store and per rider, for a chosen period.
 import { useCallback, useState } from 'react'
+import { t } from './i18n'
 import { api, money } from './api'
 import { usePolling } from './hooks'
 import UpiSettings from './UpiSettings'
@@ -35,9 +36,9 @@ export default function Payouts() {
   const current = report?.period === period ? report : undefined
 
   const table = (title: string, file: string, columns: Columns, rows: Row[], none: string) => <section>
-    <div className="report-head"><h3>{title}</h3>{rows.length > 0 && <button type="button" onClick={() => download(`${file}-${from}-to-${to}.csv`, columns, rows)}>Download spreadsheet</button>}</div>
-    {rows.length === 0 ? <p className="empty">{none}</p> : <div className="card report"><table>
-      <thead><tr><th scope="col">Name</th>{columns.map(c => <th key={c[0]} scope="col">{c[1]}</th>)}</tr></thead>
+    <div className="report-head"><h3>{t(title)}</h3>{rows.length > 0 && <button type="button" onClick={() => download(`${file}-${from}-to-${to}.csv`, columns, rows)}>{t('Download spreadsheet')}</button>}</div>
+    {rows.length === 0 ? <p className="empty">{t(none)}</p> : <div className="card report"><table>
+      <thead><tr><th scope="col">{t('Name')}</th>{columns.map(c => <th key={c[0]} scope="col">{t(c[1])}</th>)}</tr></thead>
       <tbody>{rows.map(r => <tr key={r.id}><th scope="row">{r.name}</th>{columns.map(c => <td key={c[0]}>{show(c[0], r[c[0]] as number)}</td>)}</tr>)}</tbody>
     </table></div>}
   </section>
@@ -45,17 +46,17 @@ export default function Payouts() {
   return <>
     <UpiSettings />
     <div className="period">
-      <label>From<input type="date" value={from} max={to} onChange={e => setFrom(e.target.value)} /></label>
-      <label>To<input type="date" value={to} min={from} onChange={e => setTo(e.target.value)} /></label>
+      <label>{t('From')}<input type="date" value={from} max={to} onChange={e => setFrom(e.target.value)} /></label>
+      <label>{t('To')}<input type="date" value={to} min={from} onChange={e => setTo(e.target.value)} /></label>
     </div>
     {error && <p className="alert" role="alert">{error}</p>}
-    {!current ? !error && <p className="empty">Loading…</p> : <>
+    {!current ? !error && <p className="empty">{t('Loading…')}</p> : <>
       <section className="stats">
-        {STORE_COLUMNS.filter(c => c[0] !== 'cash').map(([key, name]) => <div key={key} className="card stat"><small>{name}</small><b>{show(key, current.totals[key as 'total'])}</b></div>)}
+        {STORE_COLUMNS.filter(c => c[0] !== 'cash').map(([key, name]) => <div key={key} className="card stat"><small>{t(name)}</small><b>{show(key, current.totals[key as 'total'])}</b></div>)}
       </section>
       {table('Stores', 'stores', STORE_COLUMNS, current.stores, 'No delivered orders in this period.')}
       {table('Riders', 'riders', RIDER_COLUMNS, current.riders, 'No deliveries in this period.')}
-      <small>Delivered orders only. Commission uses each store's saved rate (15% unless changed), and store share is food sales less commission. No rider pay rule is set.</small>
+      <small>{t('Delivered orders only. Commission uses each store\'s saved rate (15% unless changed), and store share is food sales less commission. No rider pay rule is set.')}</small>
     </>}
   </>
 }

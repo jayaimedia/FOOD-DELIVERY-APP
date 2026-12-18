@@ -2,11 +2,22 @@
 
 ## Unreleased
 
+### Partner, rider and admin screens in Telugu and Hindi (not live yet)
+- The partner and rider screens (in the main app) and the admin app are now translated like the customer app: menus, orders, forms, buttons, warnings, payouts, offers, appearance, live map and the quick tours. The partner and rider screens follow the language chosen in Settings. The admin app has a language box in its top bar (same saved choice, same browser).
+- Not translated: names and addresses that people type in (stores, dishes, customers), the poster texts (the admin writes those), the long policy and help pages, and server error messages (the admin sees those in English).
+- Fixed on the way: the admin "Quick tour" button had white text on a white button, so it looked empty. It now matches the Sign out button.
+- The Telugu and Hindi texts (about 750 lines now) were written by Claude and need a native speaker's review. The text files exist twice (`apps/web/src/lang-*.ts` and `apps/admin/src/lang-*.ts`) and must be kept the same.
+- Checked in a browser: partner and rider at 390 px and every admin tab in Telugu show no leftover English except data names. Hindi was checked on the customer app only; real phones not tested.
+
 ### Telugu, Hindi, dark mode and filter chips (live, commit 9246d70)
 - **Settings sheet** (menu, Settings): language, Auto/Light/Dark, an accent colour (Sea teal, Ocean blue, Coral, Violet, Leaf green, Plum), text size (Small, Normal, Large, Extra large), Reduce motion, and Reset to default. The accent replaces the brand colour and tints the page; text size scales the whole app. Saved on the device only, so it does not follow the customer to another phone. The store's own theme from the admin Appearance tab is still the starting point.
 - **Language:** the customer app can be switched between English, Telugu and Hindi in the menu (it remembers the choice on the device). Covered: home, search and suggestions, store and menu, cart, checkout, orders and tracking, sign-in, location sheet, quick tour, footer and menu links. Dates follow the language; amounts stay in ₹ with normal digits. Voice search now listens in the chosen language (the separate EN/Telugu voice switch is gone). Texts live in `apps/web/src/lang-te.ts` and `lang-hi.ts`, keyed by the English text; anything missing shows in English. Not translated: store, dish and cuisine names (they come from the stores), the long policy and help pages, and the partner, rider and admin screens. The translations were written by Claude and need a native speaker's review before the pilot.
 - **Dark mode:** menu choice Auto (follows the phone), Light or Dark, saved on the device. Night colours are made from the teal brand colour. Checked on home, store, location sheet and search suggestions at 390 px; checkout, tracking, partner, rider and admin in dark are not checked.
 - **Filter chips:** small chips above the store list (Open now, Rating 4.0+, Under 30 min, Free delivery, Top rated, Fastest) and above a store's dishes (Veg, Under ₹100, Under ₹200, Spicy, Rating 4.0+), with Clear filters. They filter the stores or dishes already loaded.
+
+### More cuisine photos (not live yet)
+- Photos for Andhra, Bakery, Beverages, Chinese, Indian and North Indian too (free licence from Wikimedia Commons: CC0,
+  CC BY or CC BY-SA), so all eight home circles show real photos. Credits are on `/photo-credits.html`.
 
 ### Cuisine photos (live, commit 9246d70)
 - Free-licence photos (Wikimedia Commons, CC BY-SA 4.0) for the Seafood (Rohu fish fry, Nellore), South Indian

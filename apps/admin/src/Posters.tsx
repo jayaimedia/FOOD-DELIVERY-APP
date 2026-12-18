@@ -1,5 +1,6 @@
 // Poster maker: drawn in the browser and saved as a picture. Nothing is uploaded to the server.
 import { useEffect, useRef, useState } from 'react'
+import { t } from './i18n'
 import { useBrand } from './theme'
 
 const SIZES = { story: ['Phone status / story', 1080, 1920], square: ['Square post', 1080, 1080], wide: ['Website / Facebook banner', 1200, 628] } as const
@@ -131,29 +132,29 @@ export default function Posters() {
   const addPhoto = async (file?: File) => {
     setProblem('')
     if (!file) return setPhoto(null)
-    try { setPhoto(await createImageBitmap(file)) } catch { setProblem('That file is not a picture this browser can read.') }
+    try { setPhoto(await createImageBitmap(file)) } catch { setProblem(t('That file is not a picture this browser can read.')) }
   }
   const download = () => canvas.current!.toBlob(blob => {
-    if (!blob) return setProblem('Could not create the picture.')
+    if (!blob) return setProblem(t('Could not create the picture.'))
     const link = document.createElement('a')
     link.href = URL.createObjectURL(blob); link.download = `${appName}-${template}-${size}.png`.toLowerCase(); link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
   }, 'image/png')
-  const field = (key: keyof Words, label: string, max: number) => <label>{label}<input value={words[key]} maxLength={max} onChange={e => setWords({ ...words, [key]: e.target.value })} /></label>
+  const field = (key: keyof Words, label: string, max: number) => <label>{t(label)}<input value={words[key]} maxLength={max} onChange={e => setWords({ ...words, [key]: e.target.value })} /></label>
 
   return <div className="posters">
     <div className="card poster-form">
       {problem && <p className="alert" role="alert">{problem}</p>}
-      <label>Poster<select value={template} onChange={e => pick(e.target.value as Template)}>{Object.entries(TEMPLATES).map(([id, t]) => <option key={id} value={id}>{t.name}</option>)}</select></label>
-      <label>Size<select value={size} onChange={e => setSize(e.target.value as Size)}>{Object.entries(SIZES).map(([id, s]) => <option key={id} value={id}>{s[0]} ({s[1]}×{s[2]})</option>)}</select></label>
-      <label>Colour<select value={colour} onChange={e => setColour(e.target.value as Colour)}>{Object.entries(COLOURS).map(([id, c]) => <option key={id} value={id}>{c[0]}</option>)}</select></label>
+      <label>{t('Poster')}<select value={template} onChange={e => pick(e.target.value as Template)}>{Object.entries(TEMPLATES).map(([id, t]) => <option key={id} value={id}>{t.name}</option>)}</select></label>
+      <label>{t('Size')}<select value={size} onChange={e => setSize(e.target.value as Size)}>{Object.entries(SIZES).map(([id, s]) => <option key={id} value={id}>{t(s[0])} ({s[1]}×{s[2]})</option>)}</select></label>
+      <label>{t('Colour')}<select value={colour} onChange={e => setColour(e.target.value as Colour)}>{Object.entries(COLOURS).map(([id, c]) => <option key={id} value={id}>{t(c[0])}</option>)}</select></label>
       {field('top', 'Small line on top', 60)}
       {field('big', 'Big headline', 60)}
       {field('sub', 'Details', 160)}
       {field('foot', 'Bottom line (website or phone)', 60)}
-      <label>Your photo (optional)<input type="file" accept="image/*" onChange={e => addPhoto(e.target.files?.[0])} /></label>
-      <button type="button" className="primary" onClick={download}>Download picture</button>
-      <small>Use only photos you have permission to use, and state earnings or offers only if they are true.</small>
+      <label>{t('Your photo (optional)')}<input type="file" accept="image/*" onChange={e => addPhoto(e.target.files?.[0])} /></label>
+      <button type="button" className="primary" onClick={download}>{t('Download picture')}</button>
+      <small>{t('Use only photos you have permission to use, and state earnings or offers only if they are true.')}</small>
     </div>
     <div className="poster-view"><canvas ref={canvas} role="img" aria-label={`Preview: ${words.top}. ${words.big}. ${words.sub}`} /></div>
   </div>

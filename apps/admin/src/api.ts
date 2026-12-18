@@ -1,3 +1,4 @@
+import { t } from './i18n'
 export type User = { firstName?: string; role: string; status?: string }
 export type Auth = { accessToken: string; refreshToken?: string; user: User }
 
@@ -34,7 +35,7 @@ export async function api<T>(path: string, options: RequestInit = {}, retry = tr
   const response = await fetch(`${API}${path}`, { ...options, headers })
   if (response.status === 401 && token && retry && !path.startsWith('/auth/') && await refresh()) return api<T>(path, options, false)
   const body = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(body.message || 'Something went wrong')
+  if (!response.ok) throw new Error(body.message || t('Something went wrong'))
   return body as T
 }
 
@@ -42,5 +43,5 @@ export const send = <T,>(method: string, path: string, data?: unknown) =>
   api<T>(path, { method, body: data === undefined ? undefined : JSON.stringify(data) })
 
 export const money = (value = 0) => `₹${value.toLocaleString('en-IN')}`
-export const errorText = (error: unknown) => error instanceof Error ? error.message : 'Something went wrong'
-export const label = (status: string) => status.toLowerCase().replaceAll('_', ' ')
+export const errorText = (error: unknown) => error instanceof Error ? error.message : t('Something went wrong')
+export const label = (status: string) => t(status.toLowerCase().replaceAll('_', ' '))

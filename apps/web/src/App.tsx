@@ -281,7 +281,7 @@ function App() {
     <Footer />
   </div>
   if (auth && role !== 'CUSTOMER') return <div className="app">
-    <header className="topbar"><span className="brand">{brandMark}<span className="role-tag">{role === 'MERCHANT' ? 'Partner' : role === 'DRIVER' ? 'Rider' : 'Admin'}</span></span><div className="top-actions"><Bell /><button className="ghost" onClick={tour.show}>{t('Quick tour')}</button><button className="ghost" onClick={signOut}>{t('Sign out')}</button></div></header>
+    <header className="topbar"><span className="brand">{brandMark}<span className="role-tag">{role === 'MERCHANT' ? t('Partner') : role === 'DRIVER' ? t('Rider') : t('Admin')}</span></span><div className="top-actions"><Bell /><button className="ghost" onClick={tour.show}>{t('Quick tour')}</button><button className="ghost" onClick={signOut}>{t('Sign out')}</button></div></header>
     {auth.user.status === 'PENDING_VERIFICATION'
       ? <main className="page narrow"><h2>{t('Verify your account to continue')}</h2><button className="primary" onClick={() => setVerifyOpen(true)}>{t('Enter code')}</button></main>
       : role === 'MERCHANT' ? <Partner /> : role === 'DRIVER' ? <Rider /> : <main className="page narrow"><h2>Opening the admin portal…</h2><p><a href="/admin/">{t('Continue to admin')}</a></p></main>}
