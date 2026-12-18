@@ -28,7 +28,8 @@ Not tried on a real phone. No photography yet.
 ## Features
 Sign-up, admin activation, store approval, menus, cart, cash orders (delivery and pickup), rider jobs,
 location picker with area search, nearby stores, live rider map, photo upload from the phone,
-veg-only filter, order again, automatic opening hours, theme settings in admin.
+veg-only filter, order again, automatic opening hours, theme settings in admin. A moving seaside welcome
+and sign-in screen opens first in the phone app.
 
 ## Open
 | Item | Note |

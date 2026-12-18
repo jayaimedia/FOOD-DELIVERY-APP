@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 2026-12-18 (seventeenth release, live)
+- New welcome screen for the phone app: when the app opens and nobody is signed in, it shows a
+  moving seaside scene (sun, waves, floating seafood, groceries and dishes) with Sign in, Create account and
+  "Look around first". It does not show on the website in a normal browser. Add `?app=1` to the address to try it.
+  Looking around hides it until the app is opened again.
+
 ## 2026-12-18 (sixteenth release, live)
 - The "Sign in" button at the top right is removed for visitors who are not signed in. They sign
   in from the menu, or when they add to cart. Signed-in users still see My orders and Profile.

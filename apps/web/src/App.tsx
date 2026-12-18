@@ -11,6 +11,7 @@ import { Cuisines, DishSheet, Profile } from './Shop'
 import Bell from './Bell'
 import { stopAlerts } from './Notify'
 import { Slider, SideMenu, Rail } from './Premium'
+import { Welcome } from './Welcome'
 import { Logo } from './Logo'
 import { Photos } from './Photos'
 import { api, session, money, errorText, type Auth } from './api'
@@ -35,6 +36,9 @@ type CartItem = { id: string; quantity: number; notes?: string; product: Product
 type Cart = { items: CartItem[]; total?: number; itemCount?: number }
 
 const KINDS = ['All', 'Food', 'Grocery']
+// True inside the Android app (or an installed home-screen app); add ?app=1 to the address to try it in a browser.
+const inApp = () => !!(window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()
+  || /; wv\)/.test(navigator.userAgent) || matchMedia('(display-mode: standalone)').matches || new URLSearchParams(location.search).has('app')
 const kindOf = (m: Merchant) => m.cuisineTypes?.includes('Grocery') ? 'Grocery' : 'Food'
 const fee = (value?: number) => value ? `${money(value)} delivery` : 'Free delivery'
 
@@ -68,6 +72,8 @@ function App() {
   const [conflict, setConflict] = useState<Product | null>(null)
   const [toast, setToast] = useState<{ text: string; bad?: boolean } | null>(null)
   const [authOpen, setAuthOpen] = useState(false)
+  // The phone app opens on a welcome screen until the person signs in or chooses to look around.
+  const [welcome, setWelcome] = useState(() => !session.get() && !location.hash && !sessionStorage.getItem('oorilo-welcome') && inApp())
   const [place, setPlace] = useState<Place | null>(savedPlace.get)
   const [placeOpen, setPlaceOpen] = useState(false)
   const [vegOnly, setVegOnly] = useState(false)
@@ -261,6 +267,9 @@ function App() {
 
   return <LazyMotion features={domAnimation} strict><MotionConfig reducedMotion="user"><div className={`app has-nav${cartBar ? ' has-bar' : ''}`}>
     <a className="skip" href="#content">Skip to content</a>
+    {welcome && !auth && <Welcome appName={brand.appName} tagline={brand.tagline}
+      onSignIn={() => { setAuthMode('login'); setAuthOpen(true) }} onRegister={() => { setAuthMode('register'); setAuthOpen(true) }}
+      onSkip={() => { sessionStorage.setItem('oorilo-welcome', '1'); setWelcome(false) }} />}
     <header className="topbar">
       <button type="button" className="menu-button orders-button" onClick={openOrders} aria-label="My orders"><Icon name="receipt" /></button>
       <button type="button" className="menu-button" onClick={() => setMenuOpen(true)} aria-label="Open menu"><Icon name="menu" /></button>
