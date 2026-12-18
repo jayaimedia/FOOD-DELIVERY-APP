@@ -1,76 +1,81 @@
 # Changelog
 
 ## Unreleased
+- Nothing yet.
 
-### Search suggestions, quick tour, delivery map (not live yet)
+## 18 December 2026, evening: coastal look, account menu, one-app admin, scheduled orders (live)
+
+## 2026-12-18 (nineteenth release, live, `d29309c`)
+
+### Search suggestions, quick tour, delivery map
 - **Search suggestions:** typing in the home search shows, after a short pause, matching cuisines, stores and dishes (with photo or first letter, price and store), and a "Search for ..." row. Arrow keys, Enter and Esc work; tapping a store or dish opens that store, a cuisine filters the list. New public endpoint `GET /api/v1/search/suggest` (1 to 40 characters, only active stores and available dishes, limited to stores that deliver to the chosen place).
 - **Quick tour:** a five-step (customer), four-step (partner and rider) and six-step (admin) walkthrough opens once per device on first use, can be skipped, and reopens from the menu (customer) or the Quick tour button (partner, rider, admin).
 - **Delivery map after ordering:** placing an order now goes straight to the tracking page. It shows a plain status line (store accepting, preparing, packed, rider on the way to the store, rider on the way to you), the map with store, you and rider, straight-line distances (store to you, rider to store or to you), when the rider's position last updated, and an Open route in Maps link. A rider now shares location from the moment they accept (before: only after pickup). Distances are straight-line, not by road, and no arrival time is invented.
 - Removed the arrow buttons on the home carousels; they scroll or swipe, and the slide dots stay.
 
-### Live updates in all four portals (not live yet)
+### Live updates in all four portals
 - Customer, partner, rider and admin screens now update at once when something changes, instead of waiting up to 10 seconds: new and changed orders, rider jobs appearing or taken, rider location on the tracking page and admin Live map, and new notices in the bell. In the local demo an order placed by a customer showed in the admin Live tab in about half a second.
 - How: each signed-in page keeps one stream open (`GET /api/v1/events`, Server-Sent Events, sign-in required, up to 5 pages per user). It only says *what* changed ("order", "location", "notice", "jobs"), never private details; the page then reloads through the normal permission-checked endpoints. It reconnects by itself and catches up after a break. The old 10-second refresh stays as a safety net and slows to once a minute while the stream is connected.
 - Fix found on the way: a rider's position was only saved when going online, so the admin map and nearby-job search used an old position during a delivery. It is now saved with every location update.
-- Server file `infrastructure/Caddyfile`: the stream is excluded from compression and flushed at once. **Check with `caddy validate` on the server before restarting the proxy.**
+- Server file `infrastructure/Caddyfile`: the stream is excluded from compression and flushed at once. Checked with `caddy validate` on the server before the proxy restarted.
 - Limits: one server process only (fine for the pilot; many servers would need a shared channel such as Redis). A phone whose browser is put to sleep still falls back to the normal refresh, and push alerts when the app is closed still need Firebase.
 - Tests: 80 pass (new: stream needs sign-in; admin and customer are told when an order is placed).
 
-### Admin Live map (not live yet)
+### Admin Live map
 - New **Live** tab in admin: a map of every store with an active order, each delivery drop point, and every online rider (teal = on an order, grey = free), refreshed every 10 seconds. Under it, each active order with status, rider name, phone, vehicle, and how long ago the rider's location was updated (red after 2 minutes). "Show on map" centres the drop point; the order name opens the full order page.
 - New admin-only feed `GET /admin/live` (customers, partners and riders get 403; only the customer's first name is included). Test added to the four-roles test.
 - Added the `leaflet` map library to the admin app (already used in the customer app), loaded only when the Live tab opens.
 - Limits: rider location only exists while a rider is online and sharing it; the map shows nothing for a rider who has not shared. In the local demo the sample store sits near Hyderabad and the drops near Bapatla, so the demo map is zoomed out.
 
-### Voice search and more rider detail for admin (not live yet)
+### Voice search and more rider detail for admin
 - A microphone button in the home search box (English, or Telugu with the EN/తె switch). It uses the phone browser's own speech recognition, so nothing is recorded by us. It only appears where the browser supports it; the Android app's built-in browser may not, so test on a real phone.
 - Admin order page now also shows the scheduled time, rider phone and vehicle, and the rider's latest location with an Open on map link and the time it was updated.
 
-### Schedule an order for later (not live yet)
+### Schedule an order for later
 - At checkout the customer can choose **As soon as possible** or a time: every 30 minutes, at least 45 minutes ahead, up to the day after tomorrow, only inside the store's opening hours. When the store is closed now, only times are offered.
 - The order is saved with its time (`scheduledFor`, one new empty-by-default column; migration `20261218000000_scheduled_orders` runs on deploy, existing orders are untouched). The server re-checks the time, so a wrong or old time is refused.
 - Partner: a new **Later** column holds booked orders and moves them to **New** 30 minutes before their time. Tickets show "Deliver/Collect <day time>".
 - Customer: My orders and the tracking page show "Scheduled for ...".
 - Tests: 78 pass (new: booking rules, and one end-to-end booking). Also made the service-area test count only new notices (the list shows the newest 30).
 - Not done: a reminder alert to the partner at release time, and rider jobs are unchanged (they appear when the store marks the order ready).
-- Coastal redesign, step 1 (not live yet; teal palette kept): the home highlight slides no longer move by
+- Coastal redesign, step 1 (live; teal palette kept): the home highlight slides no longer move by
   themselves (the card rails neither). They have a wave edge, a 01/03 counter, arrows on wide screens and
   lighter teal colours instead of dark navy and orange. A slide can show a real photo from `public/photos/`
   (see `CREDITS.md` there); until photos are added the drawn art stays. No photos are bundled yet.
-- Profile and information pages (not live yet): the profile page opens with a teal card showing your initial,
+- Profile and information pages: the profile page opens with a teal card showing your initial,
   name, email and phone (the repeated line under the name form is gone); its panels, and the information
   pages' panels, have a teal top edge and seafoam wash. Behaviour unchanged.
-- My orders and order tracking (not live yet): order cards have a teal edge and seafoam wash, the progress bar
+- My orders and order tracking: order cards have a teal edge and seafoam wash, the progress bar
   and the current step use teal, and the steps card and bill have a teal top edge. Layout, map and live data
   are unchanged.
-- Checkout (not live yet): panels have a teal top edge and a faint seafoam wash, the chosen address or payment
+- Checkout: panels have a teal top edge and a faint seafoam wash, the chosen address or payment
   is tinted seafoam, the delivery-time box is styled like the other fields, and the order-placed tick has a
   soft sea ring. Layout and behaviour unchanged.
-- Admin (not live yet): coastal teal top bar, seafoam page tint, softer stat tiles and status chips, sand
+- Admin: coastal teal top bar, seafoam page tint, softer stat tiles and status chips, sand
   "needs attention" box, a wave on the sign-in card and a rounded search box. Layout and behaviour unchanged.
-- Partner and rider screens (not live yet): coastal teal header with a wave edge, seafoam page tint, sand
+- Partner and rider screens: coastal teal header with a wave edge, seafoam page tint, sand
   "waiting for approval" box, teal instead of near-black for new-order counts, alert bar, current step and
   focus ring, and rounded filter pills. Layout and behaviour are unchanged.
 - Cuisine circles on the home screen can show a real photo from `public/photos/cuisines/<name>.webp`; without
-  the file the drawn art stays (not live yet, no photos bundled).
-- Wide screens (not live yet): the page, top bar and footer now grow with the window (1400 px from 1500 px
+  the file the drawn art stays (live, no photos bundled).
+- Wide screens: the page, top bar and footer now grow with the window (1400 px from 1500 px
   wide, 1600 px from 1800 px) instead of stopping at 1180 px; the home slide is taller and store cards show
   five across at 1920 px.
 - The phone app's welcome screen is now still: the moving waves, pulsing sun and floating food are gone
   (no animated backgrounds). It shows a still sea scene, or a real photo if `public/photos/welcome.webp` is
-  added (not live yet).
-- The round account button keeps its small look but now has a full 44 px tap area (not live yet).
-- Delivery area (not live yet): the "Where should we deliver?" sheet now suggests our towns (Bapatla, Chirala,
+  added.
+- The round account button keeps its small look but now has a full 44 px tap area.
+- Delivery area: the "Where should we deliver?" sheet now suggests our towns (Bapatla, Chirala,
   Ponnur, Repalle, Vinukonda, Addanki, Macherla, Piduguralla) and narrows them as you type. A place more than
   20 km from every town shows "Coming soon", is not chosen, and the admin gets a bell notice ("Someone outside
   our area") with the place and distance, at most once a day per place. New public `GET /service-areas` and
   `POST /service-areas/outside`. The town list is in `apps/backend/src/modules/areas/routes.ts`; change it when a
   town opens. 3 new tests (74 pass).
-- One app for all four portals (not live yet): customer, store partner and rider already opened from the same
+- One app for all four portals: customer, store partner and rider already opened from the same
   sign-in by role. Now an admin who signs in on oorilo.in is moved straight to the admin screens at
   oorilo.in/admin/, with no second sign-in. admin.oorilo.in keeps working as before. Needs a rebuild of the web
   proxy (new admin build served under /admin/ and a new Caddy rule).
-- Top bar reworked (not live yet): the three-lines and orders icons on the left are gone. The logo and the
+- Top bar reworked: the three-lines and orders icons on the left are gone. The logo and the
   delivery place are on the left; the bell, Cart and a smaller round account button are on the right. The account
   button opens a panel that slides in from the right (Home, Change location, My orders, Cart, then Edit my details, Change password
   and Sign out, or Sign in and Create account for visitors, then the policy links). The Profile page has a new
