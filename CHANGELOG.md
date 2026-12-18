@@ -3,8 +3,6 @@
 ## Unreleased
 - Nothing yet.
 
-## 18 December 2026, evening: coastal look, account menu, one-app admin, scheduled orders (live)
-
 ## 2026-12-18 (nineteenth release, live, `d29309c`)
 
 ### Search suggestions, quick tour, delivery map
