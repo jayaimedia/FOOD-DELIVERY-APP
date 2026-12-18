@@ -46,6 +46,7 @@ type CartItem = { id: string; quantity: number; notes?: string; product: Product
 type Cart = { items: CartItem[]; total?: number; itemCount?: number }
 
 const KINDS = ['All', 'Food', 'Grocery']
+const SEARCH_HINTS = ['biryani', 'dosa', 'milk', 'fruits', 'coffee']
 // True inside the Android app (or an installed home-screen app); add ?app=1 to the address to try it in a browser.
 const inApp = () => !!(window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()
   || /; wv\)/.test(navigator.userAgent) || matchMedia('(display-mode: standalone)').matches || new URLSearchParams(location.search).has('app')
@@ -53,6 +54,14 @@ const kindOf = (m: Merchant) => m.cuisineTypes?.includes('Grocery') ? 'Grocery' 
 const fee = (value?: number) => value ? t('{amount} delivery', { amount: money(value) }) : t('Free delivery')
 
 function App() {
+  const [hintAt, setHintAt] = useState(0)
+  const [activeCat, setActiveCat] = useState('')
+  const [cartSheet, setCartSheet] = useState(false)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const id = setInterval(() => setHintAt(n => (n + 1) % SEARCH_HINTS.length), 3000)
+    return () => clearInterval(id)
+  }, [])
   // Scroll effects: the bottom bar slips away while reading downwards, and photos drift slightly (both off with reduced motion).
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -257,6 +266,12 @@ function App() {
 
   const count = cart.items.reduce((sum, item) => sum + item.quantity, 0)
   const total = cart.total || 0
+  const renderProduct = (product: Product) => {
+    const inCart = cart.items.find(item => item.product.id === product.id)
+    return <ProductCard key={product.id} product={product} closed={merchant?.isOpen === false} busy={pending === product.id}
+      quantity={inCart?.quantity || 0} onAdd={() => addToCart(product)}
+      onChange={quantity => inCart && updateQuantity(inCart, quantity)} onOpen={() => setDish(product)} />
+  }
 
   const signedIn = (value: Auth) => {
     session.set(value); setAuth(value); setAuthOpen(false)
@@ -345,6 +360,9 @@ function App() {
     under100: p => p.price <= 100, under200: p => p.price <= 200, spicy: p => !!p.isSpicy, rated: p => (p.rating ?? 0) >= 4,
   }
   const menu = products.filter(p => (!vegOnly || p.isVegetarian) && menuFlags.every(f => menuTests[f]?.(p) ?? true))
+  // With no category chosen, the menu is shown in sections (one per category) and the tabs follow the scroll.
+  const grouped = !selectedCategory && (merchant?.categories?.length || 0) > 1 && menu.length > 0 && menu.every(item => item.category)
+  const groups = (merchant?.categories || []).map(category => ({ category, items: menu.filter(item => item.category?.id === category.id) })).filter(group => group.items.length)
   const menuChips: ChipItem[] = [
     { key: 'veg', label: t('Veg'), on: vegOnly, toggle: () => setVegOnly(!vegOnly) },
     { key: 'under100', label: t('Under ₹100'), on: menuFlags.includes('under100'), toggle: () => flip(menuFlags, setMenuFlags, 'under100') },
@@ -397,7 +415,7 @@ function App() {
               else if (suggestions.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); setSuggestAt((suggestAt + (e.key === 'ArrowDown' ? 1 : -1) + suggestions.length) % suggestions.length) }
               else if (e.key === 'Enter' && suggestAt >= 0 && suggestions[suggestAt]) { e.preventDefault(); pickSuggestion(suggestions[suggestAt]) }
             }}
-            placeholder={t('Search stores, dishes or cuisines')} aria-label={t('Search stores, dishes or cuisines')} enterKeyHint="search" />
+            placeholder={searchFocus || search ? t('Search stores, dishes or cuisines') : t('Search “{item}”', { item: SEARCH_HINTS[hintAt] })} aria-label={t('Search stores, dishes or cuisines')} enterKeyHint="search" />
           <VoiceButton onHeard={text => { recentSearches.add(text); setSearch(text); loadMerchants(text) }} />
           <button className="primary" type="submit">{t('Search')}</button>
           <Suggestions id="suggest-list" items={suggestions} active={suggestAt} onHover={setSuggestAt} onPick={pickSuggestion} />
@@ -477,8 +495,11 @@ function App() {
         </div>}
         <div ref={menuTop} className="anchor" />
         {!!merchant.categories?.length && <nav className="category-bar" aria-label={t('Menu categories')}>
-          {[{ id: '', name: t('All items') }, ...merchant.categories].map(category => <button key={category.id} className="category" aria-pressed={selectedCategory === category.id}
-            onClick={() => selectCategory(category.id)}>{category.name}</button>)}
+          {[{ id: '', name: t('All items') }, ...merchant.categories].map(category => <button key={category.id} className="category" aria-pressed={grouped ? activeCat === category.id : selectedCategory === category.id}
+            onClick={() => {
+              const target = category.id ? document.getElementById(`cat-${category.id}`) : menuTop.current
+              if (grouped && target) { setActiveCat(category.id); target.scrollIntoView({ behavior: 'smooth', block: 'start' }) } else selectCategory(category.id)
+            }}>{category.name}</button>)}
         </nav>}
         <h2 className="visually-hidden">{t('Menu')}</h2>
         <button type="button" className="veg-toggle" role="switch" aria-checked={vegOnly} onClick={() => setVegOnly(!vegOnly)}><i aria-hidden="true" />{t('Veg only')}</button>
@@ -486,12 +507,8 @@ function App() {
         {menuLoading ? <Skeleton kind="product" count={4} />
           : menuError ? <Empty icon="alert" title={t('Could not load the menu')} text={menuError}><button className="primary" onClick={() => loadMenu(merchant.id, selectedCategory, true)}>{t('Try again')}</button></Empty>
           : !menu.length ? <Empty icon="bag" title={vegOnly && products.length ? t('No veg items here') : t('Nothing here yet')} text={vegOnly && products.length ? t('Turn off "Veg only" to see everything.') : t('This store has not added items to this section.')} />
-          : <div className="product-grid">{menu.map(product => {
-            const inCart = cart.items.find(item => item.product.id === product.id)
-            return <ProductCard key={product.id} product={product} closed={merchant.isOpen === false} busy={pending === product.id}
-              quantity={inCart?.quantity || 0} onAdd={() => addToCart(product)}
-              onChange={quantity => inCart && updateQuantity(inCart, quantity)} onOpen={() => setDish(product)} />
-          })}</div>}
+          : grouped ? <GroupedMenu groups={groups} onActive={setActiveCat}>{renderProduct}</GroupedMenu>
+          : <div className="product-grid">{menu.map(renderProduct)}</div>}
         <LoadMore show={!menuLoading && !menuError && moreMenu} onClick={() => loadMenu(merchant.id, selectedCategory, false, menuPages + 1)} />
         {!selectedCategory && !menuLoading && menu.length > 2 && <Rail key={merchant.id} label={t('Dishes from {name}', { name: merchant.name })}>
           {menu.slice(0, 10).map((item, i) => <button key={item.id} type="button" style={{ '--i': Math.min(i, 5) } as React.CSSProperties} onClick={() => setDish(item)}>
@@ -525,11 +542,14 @@ function App() {
       }} />}
     </div>
 
+    {cartSheet && count > 0 && <CartSheet cart={cart} busy={pending} onChange={updateQuantity} onClose={() => setCartSheet(false)}
+      onFull={() => { setCartSheet(false); openCart() }} onCheckout={() => { setCartSheet(false); go('checkout') }} />}
+
     <Footer />
 
     <AnimatePresence>
       {cartBar && <m.div className="bar-holder" initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }}>
-        <button className="cart-bar" onClick={openCart}>
+        <button className="cart-bar" onClick={() => setCartSheet(true)}>
           <span key={count} className="bump"><b>{count} {count === 1 ? 'item' : 'items'}</b> · {money(total)}</span><span>View cart →</span>
         </button>
       </m.div>}
@@ -604,6 +624,47 @@ function Stepper({ name, quantity, busy, onChange }: { name: string; quantity: n
     <span key={quantity} aria-live="polite">{quantity}</span>
     <button onClick={() => onChange(quantity + 1)} disabled={busy} aria-label={t('One more {name}', { name })}>+</button>
   </div>
+}
+
+/** Menu sections, one per category. The tab bar highlights the section that is on screen. */
+function GroupedMenu({ groups, onActive, children }: { groups: { category: Category; items: Product[] }[]; onActive: (id: string) => void; children: (product: Product) => React.ReactNode }) {
+  useEffect(() => {
+    const seen = new Map<string, number>()
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) seen.set(entry.target.id.replace('cat-', ''), entry.isIntersecting ? entry.boundingClientRect.top : Infinity)
+      const top = [...seen.entries()].filter(([, y]) => y !== Infinity).sort((a, b) => a[1] - b[1])[0]
+      if (top) onActive(top[0])
+    }, { rootMargin: '-130px 0px -60% 0px' })
+    document.querySelectorAll('.menu-section').forEach(el => observer.observe(el))
+    return () => observer.disconnect()
+  }, [groups, onActive])
+  return <>{groups.map(({ category, items }) => <section key={category.id} id={`cat-${category.id}`} className="menu-section" aria-label={category.name}>
+    <h3 className="menu-section-title">{category.name}<small>{items.length}</small></h3>
+    <div className="product-grid">{items.map(children)}</div>
+  </section>)}</>
+}
+
+/** The cart bar opens this sheet: items with steppers, the total, and how far the minimum order is. */
+function CartSheet({ cart, busy, onChange, onClose, onFull, onCheckout }: { cart: Cart; busy: string; onChange: (item: CartItem, qty: number) => void; onClose: () => void; onFull: () => void; onCheckout: () => void }) {
+  const store = cart.items[0]?.product.merchant
+  const total = cart.total || 0
+  const min = store?.minOrderAmount || 0
+  const short = Math.max(0, min - total)
+  const mixed = cart.items.some(item => item.product.merchant.id !== store?.id)
+  return <Sheet className="cart-sheet" title={t('Your cart')} eyebrow={store ? t('From {store}', { store: store.name }) : undefined} onClose={onClose}>
+    <ul className="sheet-lines">{cart.items.map(item => <li key={item.id}>
+      <span>{item.product.name}<small>{money(item.product.price)}</small></span>
+      <Stepper name={item.product.name} quantity={item.quantity} busy={busy === item.product.id} onChange={qty => onChange(item, qty)} />
+    </li>)}</ul>
+    {min > 0 && <div className="min-progress" role="status">
+      <div className="bar"><i style={{ transform: `scaleX(${Math.min(1, total / min)})` }} /></div>
+      <small>{short > 0 ? t('Add {amount} more to reach the minimum order', { amount: money(short) }) : t('Minimum order reached')}</small>
+    </div>}
+    <div className="line grand"><span>{t('Subtotal')}</span><span>{money(total)}</span></div>
+    {mixed && <div className="notice">{t('Your cart has items from more than one store. Remove some to check out.')}</div>}
+    <button className="primary full" disabled={mixed || short > 0} onClick={onCheckout}>{t('Checkout')}</button>
+    <button className="text-button" onClick={onFull}>{t('View full cart')}</button>
+  </Sheet>
 }
 
 function ProductCard({ product, quantity, busy, closed, onAdd, onChange, onOpen }: { product: Product; quantity: number; busy: boolean; closed: boolean; onAdd: () => void; onChange: (quantity: number) => void; onOpen: () => void }) {

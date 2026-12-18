@@ -266,3 +266,62 @@ html { scroll-behavior: smooth; }
 /* tidy: search field never crowds its buttons */
 .has-nav .search input { text-overflow: ellipsis; min-width: 0; }
 .has-nav .card-media .eta { right: auto; width: auto; max-width: calc(100% - 1.5rem); top: auto; }
+
+/* ---------- trending-app patterns: category photo grid, sticky search, Add on photo, sticky menu tabs, cart sheet, map tracking ---------- */
+/* 1. category tiles: a grid of rounded photo squares (Blinkit, Zepto) */
+.has-nav .cuisines { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .875rem .625rem; overflow: visible; padding: .25rem 0 .5rem; }
+.has-nav .cuisines button { min-width: 0; gap: .45rem; text-align: center; line-height: 1.2; }
+.has-nav .cuisines span { width: 100%; height: auto; aspect-ratio: 1; border: 0; border-radius: 1.25rem; box-shadow: 0 8px 18px rgb(10 74 83 / .14); }
+.has-nav .cuisines [aria-pressed="true"] span { outline: 3px solid var(--hot); outline-offset: 2px; background: var(--surface); }
+.has-nav .cuisines [aria-pressed="true"] { color: var(--hot); }
+@media (min-width: 701px) { .has-nav .cuisines { grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); } }
+
+/* 2. search stays under the top bar while scrolling (Swiggy, Zepto) */
+.has-nav .home-search { position: sticky; top: calc(var(--top) + env(safe-area-inset-top)); z-index: 7; margin-block: 0 .75rem; padding-block: .5rem; background: linear-gradient(180deg, var(--bg) 70%, transparent); }
+
+/* 6. Add button floats on the bottom edge of the dish photo (Swiggy, Zomato) */
+.has-nav .product-side { position: relative; padding-bottom: 1.25rem; }
+.has-nav .product-side > .add, .has-nav .product-side > .stepper { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); min-width: 6rem; box-shadow: 0 8px 18px rgb(10 74 83 / .25); background: var(--surface); }
+.has-nav .product-side > .add { border: 1.5px solid var(--hot); color: var(--hot); font-weight: 800; border-radius: var(--radius-pill); }
+.has-nav .product-side > .add:hover:not(:disabled) { background: var(--hot); color: #fff; }
+.has-nav .product-side > .stepper { border-radius: var(--radius-pill); }
+.has-nav .product-card { padding-bottom: 1.5rem; }
+
+/* 7. menu tabs stay under the top bar; sections are headed and tracked (Zomato) */
+.has-nav .category-bar { position: sticky; top: calc(var(--top) + env(safe-area-inset-top)); z-index: 6; overflow-x: auto; background: linear-gradient(180deg, var(--bg) 80%, transparent); scrollbar-width: none; }
+.has-nav .menu-section { scroll-margin-top: calc(var(--top) + 4.5rem); }
+.has-nav .menu-section-title { display: flex; align-items: baseline; gap: .5rem; margin: 1.5rem 0 .75rem; font-family: var(--font-display); font-size: 1.375rem; }
+.has-nav .menu-section-title small { color: var(--muted); font-family: var(--font-body); font-size: .875rem; }
+
+/* 8. cart sheet (Zepto, Blinkit) */
+.cart-sheet .sheet-lines { display: grid; gap: .75rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.cart-sheet .sheet-lines li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.cart-sheet .sheet-lines li > span { display: grid; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.cart-sheet .sheet-lines small { color: var(--muted); font-weight: 500; }
+.cart-sheet .min-progress { display: grid; gap: .35rem; margin: 0 0 1rem; padding: .75rem 1rem; border-radius: 1rem; background: color-mix(in srgb, var(--offer) 40%, var(--surface)); }
+.cart-sheet .min-progress .bar { height: .5rem; overflow: hidden; border-radius: 99px; background: rgb(0 0 0 / .08); }
+.cart-sheet .min-progress .bar i { display: block; height: 100%; width: 100%; transform-origin: left; border-radius: 99px; background: linear-gradient(90deg, var(--hot), var(--brand)); transition: transform .4s var(--ease); }
+.cart-sheet .line.grand { margin: .5rem 0 1rem; font-family: var(--font-display); font-size: 1.25rem; }
+.cart-sheet .primary.full { width: 100%; min-height: 3.25rem; border-radius: var(--radius-pill); }
+.cart-sheet .text-button { display: block; margin: .5rem auto 0; }
+@media (max-width: 700px) {
+  dialog.sheet.cart-sheet { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 1.75rem 1.75rem 0 0; padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+  dialog.sheet.cart-sheet[open] { animation: sheet-up .35s var(--ease); }
+}
+@keyframes sheet-up { from { transform: translateY(100%); } }
+
+/* 10. tracking: the map fills the top of the phone screen and the details slide up over it (Swiggy, Zomato) */
+@media (max-width: 700px) {
+  .has-nav .page.slim:has(.live-map) { display: flex; flex-direction: column; padding-top: 0; }
+  .has-nav .page.slim:has(.live-map) > * { order: 5; }
+  .has-nav .page.slim:has(.live-map) > .back { order: 0; position: absolute; top: calc(var(--top) + 1rem); left: 1rem; z-index: 3; width: 2.75rem; height: 2.75rem; padding: 0; justify-content: center; border-radius: 50%; background: var(--surface); box-shadow: 0 6px 16px rgb(0 0 0 / .25); font-size: 0; }
+  .has-nav .page.slim:has(.live-map) > .tracking, .has-nav .page.slim:has(.live-map) > .tracking-status, .has-nav .page.slim:has(.live-map) > :has(> .live-map) { order: 1; }
+  .has-nav .page.slim:has(.live-map) .live-map { height: 50dvh; border-radius: 0 0 1.75rem 1.75rem; margin: 0; box-shadow: 0 12px 28px rgb(10 74 83 / .2); }
+  .has-nav .page.slim:has(.live-map) > .eyebrow { order: 2; margin-top: 1.25rem; }
+  .has-nav .page.slim:has(.live-map) > h1, .has-nav .page.slim:has(.live-map) > .progress, .has-nav .page.slim:has(.live-map) > .track, .has-nav .page.slim:has(.live-map) > .panel { order: 3; }
+}
+@media (max-width: 700px) {
+  .has-nav .page.slim:has(.live-map) > :not(.tracking):not(.back) { margin-inline: 1rem; }
+  .has-nav .page.slim:has(.live-map) > .tracking > :not(.live-map) { margin-inline: 1rem; }
+  .has-nav .page.slim:has(.live-map) > .tracking > .tracking-status { margin-top: calc(var(--top) + 1rem); margin-left: 4.25rem; }
+}

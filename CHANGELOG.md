@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Trending-app patterns: category tiles, sticky search, Add on photo, menu sections, cart sheet, map tracking (live 19 Dec 2026)
+- Category tiles on home are a grid of rounded photo squares (Blinkit/Zepto style), the chosen one outlined in the accent colour.
+- Search stays under the top bar while scrolling; its hint rotates (biryani, dosa, milk, fruits, coffee) until the customer taps or types.
+- Dish cards: the Add button (orange outline) sits on the bottom edge of the dish photo and turns into − 1 + once added.
+- Store menu: when a store has two or more categories and no category is picked, the menu shows one titled section per category; the tab bar sticks under the top bar, follows the scroll, and tapping a tab scrolls to that section. Stores with no categories look as before.
+- Cart bar now opens a bottom sheet (items with steppers, subtotal, Checkout, View full cart). The progress bar shows how close the subtotal is to the store's own minimum order; nothing is invented (no free-delivery threshold exists in the data).
+- Order tracking on phones: the map fills the top half of the screen with a round back button over it, details follow below.
+- New Telugu and Hindi text for the hint, the minimum-order lines and "View full cart" (needs a native check).
+- Checked in the local preview at phone width: rotating hint, sticky search, Order again rail, Add on the photo, cart sheet (items, minimum order bar, Checkout). Not seen: the category tiles with more than two cuisines (demo has two), the menu sections and tab tracking (demo stores have no categories), the final spacing of the tracking page (last fix built, but the preview's request limit blocked the reload), tablet and desktop, light/dark switch, real devices.
+- Deployed 19 Dec 2026 (front end only; no database change).
+
 ### Premium pass 2: accent, splash, big photo cards, smooth motion (live 19 Dec 2026)
 - New bold accent colour `--hot` (orange-red, in `tokens.css`) on the carousel button, delivery-time and open badges and section title underlines; teal stays the main colour.
 - Splash: a short branded opening screen (coastal photo, name, tagline) once per visit, then it fades; the welcome photo slowly zooms. Both are short or still with reduced motion.
