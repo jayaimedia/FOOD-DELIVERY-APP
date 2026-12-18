@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### Free sign-in with an email code (not live yet, and off until a mail account is connected)
+### Free sign-in with an email code (code live, commit 1389cde; switched off until a mail account is connected on the server)
 - Customers can sign in or create an account with just their email: the app emails a 6-digit code (works 10 minutes), they type it, and they are in. No password, no SMS cost. New customers are made active at once (the code proves the email), then the app asks for a mobile number as it does after Google sign-in.
 - Rules: a code can be tried 5 times; one address can ask for a code once a minute and 5 times an hour; the code is kept only as a hash, in memory (a server restart forgets unused codes). Store, rider and admin accounts still use passwords. If a password account was made with an email nobody had proven, signing in with the code cancels that password, so a stranger who registered someone else's email cannot keep access.
 - The email is sent through any SMTP account set in the server settings (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` in `infrastructure/.env.production`, never in the repository). While `SMTP_HOST` is empty the feature is off and the old password sign-in shows as before. A free plan such as Brevo (300 emails a day) is enough for the pilot.
@@ -22,6 +22,14 @@
 - **Language:** the customer app can be switched between English, Telugu and Hindi in the menu (it remembers the choice on the device). Covered: home, search and suggestions, store and menu, cart, checkout, orders and tracking, sign-in, location sheet, quick tour, footer and menu links. Dates follow the language; amounts stay in ₹ with normal digits. Voice search now listens in the chosen language (the separate EN/Telugu voice switch is gone). Texts live in `apps/web/src/lang-te.ts` and `lang-hi.ts`, keyed by the English text; anything missing shows in English. Not translated: store, dish and cuisine names (they come from the stores), the long policy and help pages, and the partner, rider and admin screens. The translations were written by Claude and need a native speaker's review before the pilot.
 - **Dark mode:** menu choice Auto (follows the phone), Light or Dark, saved on the device. Night colours are made from the teal brand colour. Checked on home, store, location sheet and search suggestions at 390 px; checkout, tracking, partner, rider and admin in dark are not checked.
 - **Filter chips:** small chips above the store list (Open now, Rating 4.0+, Under 30 min, Free delivery, Top rated, Fastest) and above a store's dishes (Veg, Under ₹100, Under ₹200, Spicy, Rating 4.0+), with Clear filters. They filter the stores or dishes already loaded.
+
+### Offer codes can have a picture (not live yet)
+- New optional field `Coupon.imageKey` (migration `20261218100000_offer_photo`, adds one empty column; nothing is changed or reset). Approved by the owner.
+- Admin, Offers: a "Picture on the home banner" choice of the six saved photos when creating a code.
+- New public list `GET /api/v1/offers` (only codes that are on, not ended and have a picture; shows code, kind, value, smallest order, picture; never uses or amounts given).
+- Customer home: each such code becomes a banner slide ("20% off - CODE"). No code with a picture means no extra slide, so nothing is made up.
+- The stock photos on slides get a stronger teal wash so the text is readable.
+- Tests: new offer-picture test; backend 16 files, 85 tests pass.
 
 ### Two more home slides (not live yet)
 - The home banner now has five slides. New: "Fresh fish and seafood from the coast" (opens the Seafood stores) and "Fruit and vegetables from the market" (opens Grocery), with the saved photos. No offers or prices are shown.
