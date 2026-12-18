@@ -2,6 +2,41 @@
 
 ## Unreleased
 
+### Admin portal redesign (not live yet)
+- In `apps/admin/src/App.css` (a new block at the end): the top bar is a deep-teal hero with a soft saffron circle and rounded bottom corners; cards, stat tiles and order rows are soft borderless cards; the side menu is pill items with the chosen one filled; buttons are pills and the main one is the teal gradient; inputs are rounder; report table headers are tinted. Styles only; no code or text changed.
+- Checked on a desktop width in the local preview (demo admin, dark/light not switched): Overview with stat tiles and latest orders. The big "Delivered value" number was clipped, so the stat numbers now scale down a little (that last fix was built but not looked at again because the test server's request limit blocked the reload). Not looked at: Live, Stores, Users, Orders, Payouts, Offers, Messages, Posters, Appearance, sign-in, phone width. Build, type check and lint pass (lint shows only older warnings).
+- Not committed or deployed yet.
+
+### Partner and rider portals redesign (not live yet)
+- In `apps/web/src/redesign.css` (rules start with `.ops`, so the customer screens are not touched): the header is a deep-teal hero with one saffron circle and rounded bottom corners; orders, stats and job cards are soft cards without borders; the order status filter is pills with the chosen one filled; buttons are pills and the main one is the deep-teal gradient; form fields are rounder; the rider's route steps and bottom action bar use the brand colours. Styles only; no code or text changed.
+- Checked on a phone-size screen in the local preview, dark theme only: partner orders (signed in as the demo partner) and the rider's job list (demo rider). Found and fixed two dark-theme problems: the "Partner" label in the header was dark on blue, and the chosen filter pill had unreadable text. The partner Menu tab, the forms, a desktop width and the light theme were not looked at. Build, type check and lint pass.
+- Not committed or deployed yet.
+
+### Order tracking redesign (not live yet)
+- In `apps/web/src/redesign.css`: the order number is a small pill above a big serif status headline; the live map is rounded with a soft shadow and the status line above it is a tinted chip; the progress bar and the steps card are soft (steps done are filled teal); the rider card has the avatar, name and a round Call button; the order summary is a soft card with a larger serif total. Styles only; no code or text changed.
+- Checked on a phone-size screen in the local preview, with a demo order "Packed and ready" (dark theme only): headline, progress bar, steps, map, distance chip and order summary. The rider card was not seen (that order had no rider yet) and a desktop width and the light theme were not checked. Build, type check and lint pass.
+- Not committed or deployed yet.
+
+### Cart and checkout redesign (not live yet)
+- In `apps/web/src/redesign.css`: the cart shows "From <store>" as a pill and one soft card per item (rounded picture, tinted quantity stepper); the bill, delivery-time and address panels on the cart and checkout pages are plain soft cards (the coloured top edge is gone) with serif headings; the coupon box has a dashed teal pill border; the chosen delivery option is outlined in teal; "Continue to checkout" and "Place order" are deep-teal gradient pills. Styles only; no code or text changed.
+- Checked on a phone-size screen in the local preview (signed in as the demo customer, two dishes in the cart, then the checkout page) in the dark theme only. The checkout lower half (coupon, bill) was not seen: the preview's request limit blocked the address list. Build, type check and lint pass.
+- Not committed or deployed yet.
+
+### Store menu redesign (not live yet)
+- In `apps/web/src/redesign.css`: the store card floats over a rounded cover and reads left to right (open badge, serif name, rating, time and fee on one line); menu sections are pills (the chosen one filled teal); each dish is its own soft card with the picture on the right and a pill Add button or stepper under it; the cart bar is a deep-teal gradient pill. Styles only; no code or text changed.
+- Checked on a phone-size screen with the local preview. The preview screenshots showed only the left part of the page, so the right edge was checked with measurements (no sideways overflow), not by eye. Build, type check and lint pass.
+- Not committed or deployed yet.
+
+### Home screen redesign, first step (not live yet)
+- New `apps/web/src/redesign.css` (loaded after `premium.css`) restyles the customer home: a softer pill search box, a rounder offer carousel with a saffron circle on drawn slides, centred dots, larger category circles, serif section titles, and on phones the store cards become a picture tile beside the name, rating and delivery details.
+- The offer carousel now has Previous and Next arrow buttons on every screen size (they sat on the left and right only for desktop hover before; none were in the page). Texts added in Telugu and Hindi.
+- Checked on a phone-size screen with the local preview; build and lint pass. Design drafts live on the Claude Design canvas. The other screens (store, cart, tracking, partner, rider, admin) are not changed yet.
+- Not committed or deployed yet.
+
+### Partner and rider top bar fits small phones (not live yet)
+- On a phone about 390 px wide the top bar of the partner and rider screens ran off the right edge ("Quick tour" wrapped and "Sign out" was cut off). The OORILO word is now hidden on phones up to 480 px (the logo and the Partner or Rider tag stay), the buttons stay on one line, and on very small phones (340 px or less) the spacing is tighter. Checked at 320, 360, 390, 430, 480 and 768 px: nothing goes past the screen edge.
+- Not committed or deployed yet.
+
 ### Live order card on the home screen, bike on the tracking map, smaller fixes (live 18 Dec)
 - Home screen: a customer with an order on its way now sees a card at the top (store, order number, current step, progress bar, "Track"). It appears the moment the order is placed, updates by itself at each step and disappears once delivered. Tapping it opens the tracking page.
 - Tracking page: once a rider is assigned the map moves to the top, under the status line, so it is seen without scrolling. The rider is now a bike icon.

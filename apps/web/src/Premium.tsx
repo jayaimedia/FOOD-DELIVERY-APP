@@ -2,6 +2,7 @@
 import { t } from './i18n'
 import { useRef, useState } from 'react'
 import './premium.css'
+import './redesign.css'
 import { FoodArt } from './art'
 import { Sheet, Icon } from './Customer'
 import { INFO_PAGES } from './Info'
@@ -29,6 +30,10 @@ export function Slider({ slides }: { slides: Slide[] }) {
         <span className="slide-art"><FoodArt name={slide.art} /></span>
       </button>)}
     </div>
+    {slides.length > 1 && <>
+      <button type="button" className="arrow prev" aria-label={t('Previous slide')} onClick={() => show((at - 1 + slides.length) % slides.length)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <button type="button" className="arrow next" aria-label={t('Next slide')} onClick={() => show((at + 1) % slides.length)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+    </>}
     <svg className="slide-wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24c120 22 240 22 360 0s240-22 360 0 240 22 360 0 240-22 360 0v24H0z" /></svg>
     <span className="slide-count" aria-hidden="true">{String(at + 1).padStart(2, '0')}<i>/{String(slides.length).padStart(2, '0')}</i></span>
     <div className="dots">{slides.map((slide, i) => <button key={slide.title} type="button" aria-label={t('Show slide {n}', { n: i + 1 })} aria-current={i === at ? 'true' : undefined} onClick={() => show(i)}><i /></button>)}</div>

@@ -24,6 +24,7 @@ Nightly database backup, restore tested once (see `DEPLOY.md`).
 ## UI redesign
 All four portals, ratings, extra dish photos, information pages and the admin poster maker are live (`ff4aeeb`).
 Not tried on a real phone. No photography yet.
+A second, more premium look is being applied screen by screen (drafts on the Claude Design canvas). All customer screens that were planned (home, store menu, cart, checkout, order tracking) are done in code (`redesign.css`, not live yet); the partner, rider and admin portals are restyled too (admin in `apps/admin/src/App.css`). All of it is in code only, not live yet.
 
 ## Features
 Sign-up, admin activation, store approval, menus, cart, cash orders (delivery and pickup), rider jobs,

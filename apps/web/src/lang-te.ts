@@ -531,6 +531,8 @@ export const te: Record<string, string> = {
   "Show all stores": "అన్ని స్టోర్లు చూపించు",
   "Show on map": "మ్యాప్‌లో చూపించు",
   "Show slide {n}": "స్లైడ్ {n} చూపించు",
+  "Previous slide": "ముందు స్లైడ్",
+  "Next slide": "తదుపరి స్లైడ్",
   "Shown at checkout": "చెక్‌అవుట్‌లో చూపబడుతుంది",
   "Sign in": "సైన్ ఇన్",
   "Sign in or create account": "సైన్ ఇన్ లేదా ఖాతా సృష్టించండి",

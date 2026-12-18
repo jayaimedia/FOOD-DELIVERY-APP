@@ -1,0 +1,184 @@
+/* Home redesign (Dec 2026): premium teal look. Loaded after premium.css, so it only overrides.
+   Uses the theme tokens, so the admin's colour settings still apply. */
+
+/* ---------- search: one soft pill ---------- */
+.has-nav .home-search { min-height: 3.5rem; padding-inline: 1.125rem .5rem; border: 1.5px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); box-shadow: 0 8px 24px rgb(14 110 120 / .08); }
+.has-nav .home-search .primary { min-height: 2.75rem; border-radius: var(--radius-pill); padding-inline: 1.25rem; }
+
+/* ---------- offer carousel ---------- */
+.has-nav .slides { border-radius: 1.75rem; box-shadow: 0 14px 30px rgb(10 74 83 / .25); }
+.has-nav .slide { min-height: 12rem; }
+.has-nav .slide-text b { font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.25rem); letter-spacing: -.01em; }
+.has-nav .slide-text > span { min-height: 2.75rem; display: inline-flex; align-items: center; padding-inline: 1.25rem; font-weight: 700; box-shadow: 0 6px 14px rgb(0 0 0 / .18); }
+/* drawn slides get two soft circles; photo slides stay clean */
+.has-nav .slide:not(:has(.slide-photo))::after { content: ''; position: absolute; right: -2.5rem; top: -2.5rem; width: 10rem; height: 10rem; border-radius: 50%; background: color-mix(in srgb, var(--offer) 92%, transparent); pointer-events: none; }
+.has-nav .slide:not(:has(.slide-photo)) .slide-art { z-index: 1; }
+/* arrows on every screen size, dots centred under the slide */
+.has-nav .slider .arrow { display: grid; top: calc(50% - 20px); width: 2.5rem; height: 2.5rem; color: var(--text); opacity: .92; box-shadow: 0 4px 12px rgb(0 0 0 / .18); }
+.has-nav .slider .arrow .icon, .has-nav .slider .arrow svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+/* both arrows sit together at the bottom right, clear of the headline */
+.has-nav .slider .arrow { top: auto; bottom: 2.25rem; width: 2.75rem; height: 2.75rem; }
+.has-nav .slider .arrow.prev { left: auto; right: 4rem; }
+.has-nav .slider .arrow.next { right: .75rem; transform: none; }
+.has-nav .dots { left: 50%; transform: translateX(-50%); bottom: .15rem; }
+.has-nav .dots i { height: .5rem; width: .5rem; }
+.has-nav .dots [aria-current] i { width: 1.5rem; }
+.has-nav .slide-count { display: none; }
+.has-nav .slide-wave { display: none; }
+.has-nav .slider { padding-bottom: 1.5rem; }
+.has-nav .dots { bottom: -.1rem; }
+.has-nav .dots i { background: color-mix(in srgb, var(--brand) 28%, var(--surface)); }
+.has-nav .dots [aria-current] i { background: var(--brand); }
+
+/* ---------- category circles ---------- */
+.has-nav .cuisines button { font-weight: 600; color: var(--text); }
+.has-nav .cuisines span { box-shadow: 0 4px 12px rgb(14 110 120 / .12); }
+.has-nav .cuisines [aria-pressed="true"] { color: var(--accent-ink); font-weight: 700; }
+
+/* ---------- section titles ---------- */
+.has-nav .section-head h2 { font-family: var(--font-display); font-size: 1.375rem; font-weight: 700; letter-spacing: -.01em; }
+.has-nav .section-head .muted { font-size: var(--fs-small); }
+
+/* ---------- store cards on phones: a picture tile beside the details ---------- */
+@media (max-width: 600px) {
+  .has-nav .merchant-grid { gap: .75rem; }
+  .has-nav .merchant-card { flex-direction: row; align-items: center; gap: .875rem; padding: .75rem; border-radius: 1.25rem; box-shadow: 0 1px 0 var(--border), 0 8px 24px rgb(14 110 120 / .07); }
+  .has-nav .card-media { flex: none; width: 6.5rem; height: 6.5rem; border-radius: 1rem; }
+  .has-nav .card-media .card-image { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+  .has-nav .card-media .badge { display: none; }
+  .has-nav .is-closed .card-media .badge { display: inline-block; top: .35rem; left: .35rem; max-width: 5.8rem; font-size: .6875rem; }
+  .has-nav .card-media .eta { display: none; }
+  .has-nav .card-content { flex: 1; min-width: 0; min-height: 0; padding: 0; justify-content: center; }
+  .has-nav .card-title { flex-direction: column; align-items: flex-start; gap: .25rem; font-size: 1.125rem; padding-right: 2.5rem; }
+  .has-nav .merchant-wrap > .heart { top: .5rem; right: .5rem; width: 2.75rem; height: 2.75rem; background: transparent; box-shadow: none; }
+}
+
+/* ---------- store menu ---------- */
+/* the store card floats over the cover and reads left to right */
+.has-nav .store-cover { border-radius: 0 0 1.75rem 1.75rem; }
+.has-nav .store-info { margin: -3rem .25rem 0; padding: 1.125rem 1.25rem; border: 0; border-radius: 1.5rem; background: var(--surface); box-shadow: 0 14px 34px rgb(10 74 83 / .16); text-align: left; }
+.has-nav .store-info h1 { font-family: var(--font-display); font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.25rem); letter-spacing: -.01em; }
+.has-nav .store-info .badge.open { display: inline-block; padding: .25rem .625rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--success) 14%, var(--surface)); }
+.has-nav .store-info .meta { justify-content: flex-start; gap: .5rem; margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--border); }
+.has-nav .store-info .meta > * { border: 0; padding: 0 .75rem 0 0; min-height: 0; font-size: var(--fs-small); }
+
+/* menu sections: pills instead of underlined tabs */
+.has-nav .category-bar { gap: .5rem; margin-top: 1rem; padding: .625rem 1rem; border-bottom: 0; }
+.has-nav .category { min-height: 2.75rem; padding: 0 1.125rem; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-family: var(--font-body); font-size: var(--fs-small); font-weight: 700; box-shadow: 0 1px 0 var(--border); }
+.has-nav .category[aria-pressed="true"] { border-color: var(--brand); background: var(--brand); color: var(--brand-contrast); }
+
+/* dishes: one soft card each, picture on the right with the Add button under it */
+.has-nav .product-grid { column-gap: 1rem; row-gap: .875rem; margin-top: .75rem; padding-bottom: .875rem; }
+.has-nav .product-grid .product-card { padding: .75rem .75rem 1.5rem 1rem; border: 0; border-radius: 1.25rem; background: var(--surface); box-shadow: 0 1px 0 var(--border), 0 8px 24px rgb(14 110 120 / .07); }
+.has-nav .product-grid .product-card.picked { box-shadow: 0 0 0 2px var(--brand), 0 8px 24px rgb(14 110 120 / .1); }
+.has-nav .product-grid .product-card:hover { transform: none; }
+.has-nav .product-image { border-radius: 1.125rem; }
+.has-nav .product-grid .product-card .product-body > b { color: var(--text); font-size: 1.0625rem; }
+.has-nav .product-side > .add, .has-nav .product-side > .stepper { min-height: 2.75rem; box-shadow: 0 6px 14px rgb(10 74 83 / .16); }
+.has-nav .product-side > .add { border: 1.5px solid var(--brand); color: var(--accent-ink); font-weight: 800; }
+.has-nav .product-side > .stepper { background: var(--brand); }
+
+/* floating cart bar: deep-teal gradient pill */
+.has-nav .cart-bar { background: linear-gradient(100deg, var(--secondary), var(--brand)); border: 0; color: var(--brand-contrast); box-shadow: 0 14px 30px rgb(10 74 83 / .35); }
+.has-nav .cart-bar > span:last-child { background: rgb(255 255 255 / .18); color: inherit; }
+
+/* ---------- cart and checkout ---------- */
+.has-nav .narrow h1 { font-family: var(--font-display); letter-spacing: -.01em; }
+.has-nav .back { min-width: 44px; color: var(--accent-ink); }
+
+/* cart: who it is from, then one soft card per item */
+.has-nav .cart-store { padding-bottom: .75rem; border-bottom: 0; }
+.has-nav .cart-store .muted { padding: .3rem .75rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--sky) 55%, var(--surface)); color: var(--accent-ink); font-weight: 700; }
+.has-nav .cart-item { margin: 0 0 .75rem; padding: .75rem; border: 0; border-radius: 1.375rem; background: var(--surface); box-shadow: 0 1px 0 var(--border), 0 8px 24px rgb(14 110 120 / .07); }
+.has-nav .cart-thumb { width: 3.5rem; height: 3.5rem; flex: none; border-radius: 1rem; overflow: hidden; }
+.has-nav .cart-item .stepper { width: 7.5rem; border: 0; background: color-mix(in srgb, var(--sky) 55%, var(--surface)); color: var(--accent-ink); }
+.has-nav .cart-item .stepper button { font-size: 1.375rem; }
+
+/* bill panels: plain soft cards (no coloured top edge), serif headings */
+.has-nav .split:has(.cart-item) > aside.panel,
+.has-nav .split:has(.coupon) .panel,
+.has-nav .split:has(.coupon) aside .panel { border: 0; border-radius: 1.5rem; background: var(--surface); box-shadow: 0 1px 0 var(--border), 0 8px 24px rgb(14 110 120 / .07); }
+.has-nav .split:has(.coupon) h3 { font-family: var(--font-display); font-size: 1.1875rem; }
+.has-nav .line.grand { border-top: 1px dashed var(--border); }
+.has-nav .split:has(.coupon) .line.grand span:last-child { font-family: var(--font-display); font-size: 1.375rem; }
+
+/* coupon box and delivery choices */
+.has-nav .coupon { padding: .25rem .25rem .25rem 0; }
+.has-nav .coupon input { min-height: 3.5rem; border: 1.5px dashed var(--brand); border-radius: var(--radius-pill); background: var(--surface); }
+.has-nav .coupon button { min-height: 2.75rem; border-radius: var(--radius-pill); }
+.has-nav .split:has(.coupon) .choice { border-radius: 1rem; }
+.has-nav .split:has(.coupon) .choice:has(:checked) { background: color-mix(in srgb, var(--sky) 45%, var(--surface)); box-shadow: inset 0 0 0 1.5px var(--brand); }
+
+/* the main buttons: deep-teal gradient pill */
+.has-nav .split:has(.cart-item) > aside.panel > .primary,
+.has-nav .split:has(.coupon) aside .checkout-form > .primary { border-radius: var(--radius-pill); background: linear-gradient(100deg, var(--secondary), var(--brand)); color: var(--brand-contrast); font-weight: 700; box-shadow: 0 12px 24px rgb(10 74 83 / .3); }
+.has-nav .split:has(.coupon) aside .checkout-form > .primary:disabled { background: var(--border); color: var(--muted); box-shadow: none; }
+
+/* ---------- order tracking ---------- */
+.has-nav .page.slim .eyebrow { display: inline-block; padding: .3rem .75rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--sky) 55%, var(--surface)); color: var(--accent-ink); font-weight: 700; }
+.has-nav .page.slim h1[aria-live] { font-family: var(--font-display); font-size: clamp(1.875rem, 1.4rem + 2vw, 2.5rem); line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; }
+
+/* the live map: rounded, with the status above it as a soft chip */
+.has-nav .tracking { gap: .875rem; }
+.has-nav .tracking-status { padding: .75rem 1rem; border-radius: 1.25rem; background: color-mix(in srgb, var(--success) 12%, var(--surface)); color: var(--text); }
+.has-nav .live-map { border: 0; border-radius: 1.75rem; box-shadow: 0 14px 34px rgb(10 74 83 / .18); }
+.has-nav .tracking-facts li { border: 0; border-radius: 1.125rem; box-shadow: 0 1px 0 var(--border); }
+.has-nav .tracking a.secondary { border-radius: var(--radius-pill); }
+
+/* progress bar and steps */
+.has-nav .progress { height: .5rem; border-radius: var(--radius-pill); overflow: hidden; }
+.has-nav .progress i { border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--secondary), var(--brand)); }
+.has-nav .track { border: 0; border-top: 0; border-radius: 1.5rem; background: var(--surface); box-shadow: 0 1px 0 var(--border), 0 8px 24px rgb(14 110 120 / .07); }
+.has-nav .track .done .dot { border-color: var(--brand); background: var(--brand); }
+.has-nav .track .done::after { background: var(--brand); }
+.has-nav .track .now b { font-family: var(--font-body); font-size: var(--fs-body); font-weight: 800; }
+
+/* rider card: avatar, name, round call button */
+.has-nav .page.slim > .panel.person { display: flex; align-items: center; gap: .75rem; padding: .875rem; border: 0; border-top: 0; border-radius: 1.5rem; background: var(--surface); box-shadow: 0 1px 0 var(--border), 0 8px 24px rgb(14 110 120 / .07); }
+.has-nav .panel.person .avatar { flex: none; width: 3rem; height: 3rem; border-radius: 50%; }
+.has-nav .panel.person > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.has-nav .panel.person a.secondary { flex: none; min-width: 3rem; min-height: 3rem; padding: 0 1rem; border: 0; border-radius: var(--radius-pill); background: var(--brand); color: var(--brand-contrast); font-weight: 700; text-decoration: none; }
+
+/* order summary */
+.has-nav .track ~ .panel:not(.person) { border: 0; border-radius: 1.5rem; background: var(--surface); box-shadow: 0 1px 0 var(--border), 0 8px 24px rgb(14 110 120 / .07); }
+.has-nav .track ~ .panel .line.grand span:last-child { font-family: var(--font-display); font-size: 1.375rem; }
+
+/* ---------- partner and rider portals ---------- */
+/* header: deep-teal hero with one saffron circle, rounded at the bottom */
+.ops .ops-head { padding: 1.375rem 1.25rem 1.5rem; border-radius: 0 0 1.75rem 1.75rem; background: linear-gradient(150deg, color-mix(in srgb, var(--brand) 35%, #05262c), color-mix(in srgb, var(--brand) 72%, #05262c)); box-shadow: 0 14px 30px rgb(10 74 83 / .22); }
+.ops .ops-head::after { display: none; }
+.ops .ops-head::before { content: ''; position: absolute; right: -2.5rem; top: -3rem; z-index: -1; width: 9rem; height: 9rem; border-radius: 50%; background: color-mix(in srgb, var(--offer) 85%, transparent); }
+.ops .ops-head h1 { font-family: var(--font-display); letter-spacing: -.01em; }
+
+/* soft cards */
+.ops .ops-card, .ops .ops-state, .ops .ops-waiting { border: 0; border-radius: 1.375rem; background: var(--surface); box-shadow: 0 1px 0 var(--border), 0 8px 24px rgb(14 110 120 / .07); }
+.ops .ops-waiting { background: color-mix(in srgb, var(--offer) 35%, var(--surface)); }
+.ops .ops-fresh { box-shadow: 0 0 0 2px var(--brand), 0 8px 24px rgb(14 110 120 / .12); }
+.ops .ops-stat { border: 0; border-top: 0; border-radius: 1.375rem; background: var(--surface); box-shadow: 0 1px 0 var(--border), 0 8px 24px rgb(14 110 120 / .07); }
+.ops .ops-stat b, .ops .ops-total, .ops .ops-cash b { font-family: var(--font-display); }
+.ops .ops-empty { border-radius: 1.375rem; }
+
+/* order status filter: pills, the chosen one filled teal */
+.ops .ops-filter { gap: .375rem; }
+.ops .ops-filter button { border: 1px solid var(--border); border-radius: 1.125rem; }
+.app .ops .ops-filter button[aria-pressed='true'] { border-color: var(--brand); background: var(--brand); color: var(--brand-contrast); }
+.app .ops .ops-filter button[aria-pressed='true'] .ops-count { border-color: transparent; }
+
+/* buttons: pills; the main one is the deep-teal gradient */
+.ops .ops-primary, .ops .ops-secondary, .ops .ops-danger { border-radius: var(--radius-pill); }
+.ops button.ops-primary { background: linear-gradient(100deg, var(--secondary), var(--brand)); box-shadow: 0 12px 24px rgb(10 74 83 / .28); }
+.ops .ops-secondary { border: 1.5px solid var(--border); }
+.ops .ops-head .ops-switch { box-shadow: 0 4px 12px rgb(0 0 0 / .15); }
+
+/* form fields */
+.ops input, .ops select { border: 1.5px solid var(--border); border-radius: 1rem; min-height: 3rem; }
+.ops input:focus, .ops select:focus { border-color: var(--brand); }
+
+/* rider: numbered route steps in brand colours */
+.ops .ops-timeline li::before { border-color: var(--border); }
+.ops .ops-timeline .ops-done::before { background: var(--brand); border-color: var(--brand); }
+.ops .ops-timeline .ops-done:not(:last-child)::after { background: var(--brand); }
+.ops .ops-action { border-top: 0; box-shadow: 0 -10px 30px rgb(10 74 83 / .12); border-radius: 1.5rem 1.5rem 0 0; }
+
+/* header labels stay light on the deep-teal hero in every theme */
+.app .ops .ops-head .ops-kicker, .app .ops .ops-head .ops-muted, .app .ops .ops-head small { color: rgb(255 255 255 / .85); }

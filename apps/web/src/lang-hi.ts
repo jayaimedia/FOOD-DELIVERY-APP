@@ -531,6 +531,8 @@ export const hi: Record<string, string> = {
   "Show all stores": "सभी स्टोर दिखाएं",
   "Show on map": "मैप पर दिखाएं",
   "Show slide {n}": "स्लाइड {n} दिखाएं",
+  "Previous slide": "पिछली स्लाइड",
+  "Next slide": "अगली स्लाइड",
   "Shown at checkout": "चेकआउट पर दिखाया जाएगा",
   "Sign in": "साइन इन",
   "Sign in or create account": "साइन इन करें या खाता बनाएं",

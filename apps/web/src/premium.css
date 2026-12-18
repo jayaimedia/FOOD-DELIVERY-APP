@@ -547,3 +547,17 @@ footer.site-footer span:first-child { color: inherit; font-weight: 400; }
 
 /* Busy market photos (offer slides): a stronger wash so the white text stays readable. */
 .slide:has(.slide-photo[src*="/banners/"])::before { background: linear-gradient(90deg, color-mix(in srgb, var(--brand) 94%, transparent), color-mix(in srgb, var(--brand) 62%, transparent) 65%, color-mix(in srgb, var(--brand) 25%, transparent)); }
+
+/* Partner and rider top bar on small phones: everything stays on one line and inside the screen. */
+@media (max-width: 480px) {
+  .topbar:not(:has(.location)) { gap: .25rem; padding-inline: .75rem; }
+  .topbar:not(:has(.location)) .brand-name { display: none; }
+  .topbar:not(:has(.location)) .top-actions { gap: 0; flex-shrink: 0; }
+  .topbar:not(:has(.location)) .top-actions .ghost { white-space: nowrap; padding-inline: .5rem; font-size: .9rem; }
+}
+@media (max-width: 340px) {
+  .topbar:not(:has(.location)) { padding-inline: .5rem; }
+  .topbar:not(:has(.location)) .top-actions .ghost { padding-inline: .3rem; font-size: .8rem; }
+  .topbar:not(:has(.location)) .role-tag { padding-inline: .4rem; }
+  .topbar:not(:has(.location)) .brand { gap: .25rem; }
+}
