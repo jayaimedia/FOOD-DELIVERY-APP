@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Second test pass: notifications and a few texts now follow the chosen language (not live yet)
+- Tested the whole order journey in the local preview (sign in with an email code, order, store, rider, delivered) and then the customer, store, rider and admin screens in Telugu and dark mode: no sideways scrolling, no broken layout.
+- Found and fixed: bell notifications ("New order", "Order placed", "Your order is on the way"...) and the store's "Opening hours" line stayed in English. The notice texts, the offer-picture form and the new home slides now have Telugu and Hindi (`notice.ts` in web and admin).
+- Admin has no dark mode (it stays light); only the language applies there.
+
 ### Free sign-in with an email code (code live, commit 1389cde; switched off until a mail account is connected on the server)
 - Customers can sign in or create an account with just their email: the app emails a 6-digit code (works 10 minutes), they type it, and they are in. No password, no SMS cost. New customers are made active at once (the code proves the email), then the app asks for a mobile number as it does after Google sign-in.
 - Rules: a code can be tried 5 times; one address can ask for a code once a minute and 5 times an hour; the code is kept only as a hash, in memory (a server restart forgets unused codes). Store, rider and admin accounts still use passwords. If a password account was made with an email nobody had proven, signing in with the code cancels that password, so a stranger who registered someone else's email cannot keep access.

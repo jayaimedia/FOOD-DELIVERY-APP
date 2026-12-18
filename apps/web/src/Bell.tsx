@@ -1,5 +1,6 @@
 // Order notices inside the app: a bell with a count, a list, and a short pop-up when one arrives.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { noticeTitle, noticeBody } from './notice'
 import { t } from './i18n'
 import { api, send } from './api'
 import { usePolling } from './hooks'
@@ -43,10 +44,10 @@ export default function Bell() {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4" /></svg>
       {unread > 0 && <b>{unread > 9 ? '9+' : unread}</b>}
     </button>
-    {popup && <div className="bell-popup" role="status"><b>{popup.title}</b><small>{popup.body}</small></div>}
+    {popup && <div className="bell-popup" role="status"><b>{noticeTitle(popup.title)}</b><small>{noticeBody(popup.body)}</small></div>}
     <div className="bell-panel" hidden={!open}>
       <Notify />
-      {notices.length === 0 ? <p>{t('No notifications yet.')}</p> : <ul>{notices.map(n => <li key={n.id} className={n.read ? '' : 'new'}><b>{n.title}</b><span>{n.body}</span><small>{time(n.at)}</small></li>)}</ul>}
+      {notices.length === 0 ? <p>{t('No notifications yet.')}</p> : <ul>{notices.map(n => <li key={n.id} className={n.read ? '' : 'new'}><b>{noticeTitle(n.title)}</b><span>{noticeBody(n.body)}</span><small>{time(n.at)}</small></li>)}</ul>}
     </div>
   </div>
 }

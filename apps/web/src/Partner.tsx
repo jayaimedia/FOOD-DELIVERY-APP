@@ -258,7 +258,7 @@ export default function Partner() {
 
       {tab === 'menu' && (products === null ? <Skeleton /> : <div className="ops-menu">
         <details className="ops-card ops-add">
-          <summary>Opening hours: {clock(store.opensAt)} to {clock(store.closesAt)}</summary>
+          <summary>{t('Opening hours: {from} to {to}', { from: clock(store.opensAt), to: clock(store.closesAt) })}</summary>
           <form className="ops-form" key={store.opensAt + store.closesAt} onSubmit={saveHours}>
             <div className="ops-pair">
               <label>{t('Opens')}<input name="opensAt" type="time" defaultValue={store.opensAt} required /></label>
