@@ -37,7 +37,7 @@ and sign-in screen opens first in the phone app. All four portals update live th
 | Offer pictures, five home slides, banner photos | Built and tested, not live yet. Needs a deploy; the migration `20261218100000_offer_photo` adds one empty column to `Coupon`. |
 | Real pilot data and a test on real phones | No real stores or riders yet |
 | Email sign-in code works but has limits | Live since 18 Dec 2026 through a free Brevo account (300 emails a day). A real code was sent and arrived. The sender is a Gmail address, so codes may land in spam; a sender on oorilo.in with DKIM is better later. The server has the mail settings in its private `.env.production`. SMS codes are paid (DLT) and not planned |
-| Phone sign-in by Firebase SMS | Deployed 18 Dec 2026 but off (`phoneCode: null`). To switch on: enable Phone sign-in and add `oorilo.in` as an authorized domain in the Firebase console (project `oorilo-3655c`); use the Blaze plan for real SMS (a few a day only on the free plan); add `FIREBASE_PROJECT_ID`, `FIREBASE_WEB_API_KEY`, `FIREBASE_APP_ID` to the server's private `.env.production` and restart the API (the new Caddyfile security rules are already deployed). Test with Firebase test numbers first. Not shown in the Android app |
+| Phone sign-in by Firebase SMS | Deployed and shown on the sign-in sheet since 18 Dec 2026 (Firebase values are on the server), but **SMS cannot be sent yet** until these console steps are done: enable Phone sign-in and add `oorilo.in` as an authorized domain in the Firebase console (project `oorilo-3655c`); use the Blaze plan for real SMS (a few a day only on the free plan); the server settings and Caddyfile rules are already in place. To hide the option again, remove the `FIREBASE_*` lines from the server's `.env.production` and restart the API. Test with Firebase test numbers first. Not shown in the Android app |
 | Password reset is off | Needs code delivery and a per-account attempt limit |
 | No online payments | Cash only |
 | Rider location | Website: only while the screen is on. Android app: also with the screen off (not tried on a phone) |
@@ -84,7 +84,7 @@ My orders and tracking done (live).
 Next: sign-in and location. Icons and the Play Store banner are in sea colours (live); the Play Store phone screenshots are still the old look. Home banners are still to become small pills.
 
 Sign-in: phone or email with password, and Google for customers (live, button off until a client ID is saved). Google needs the owner's
-OAuth client ID; phone codes (Firebase) are deployed but off; email codes are live.
+OAuth client ID; phone codes (Firebase) are deployed and shown, waiting for the Firebase console steps; email codes are live.
 
 ## Demo data
 `DEMO=1` on `preview/server.mjs` adds sample stores and 1000 orders, locally only. Load more on long lists is live.

@@ -4,11 +4,11 @@
 
 ## 2026-12-18
 
-### Sign in with a mobile number and an SMS code from Firebase (deployed, but the button is off until Firebase is set up)
+### Sign in with a mobile number and an SMS code from Firebase (deployed; Firebase values on the server, console steps still open)
 - Customers can enter their mobile number, get a 6-digit SMS from Firebase (Google sends and checks it, so we need no SMS provider or DLT) and sign in. New customers are created from the number; an existing account with that number signs in. Store, rider and admin accounts stay on passwords. A password set on a number before it was proven is cancelled, as with email codes.
 - Our server holds no Firebase private key: it only checks Firebase's signed proof (`/auth/phone`). It must be fresh (10 minutes), from the phone method, for this Firebase project and an Indian number.
-- Deployed 18 Dec 2026 after a pre-deploy backup; the API is ready and `/auth/options` shows `phoneCode: null`, so nothing changes for customers yet.
-- The button stays off until `FIREBASE_PROJECT_ID`, `FIREBASE_WEB_API_KEY` and `FIREBASE_APP_ID` are set on the server (none is secret). Not shown inside the Android app.
+- Deployed 18 Dec 2026 after a pre-deploy backup. The same day the Firebase web values (project `oorilo-3655c`) were added to the server's private `.env.production` and the compose file now passes them to the API; `/auth/options` returns them, so the phone option shows first on the sign-in sheet. It cannot send an SMS until Phone sign-in is enabled in the Firebase console, so customers who try it see "We could not send the code" for now. Not shown inside the Android app.
+- Remove the three `FIREBASE_*` values from the server file and restart the API to hide the option again.
 - New texts in Telugu and Hindi. The site security rules (`Caddyfile`) now allow Firebase and Google's robot check.
 - New customers get a stand-in email `<number>@phone.oorilo.invalid` until they add a real one.
 - Tests: 88 backend tests pass (6 new for this), web build passes.
