@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Cart and tracking polish (live 19 Dec)
+- Cart quantity buttons are solid teal with white numbers (they looked washed out). "Open route in Maps" no longer runs past the screen edge on phones.
+
 ### "Sea Breeze" look: sea-photo top, sea teal actions, cool white ground (live 19 Dec)
 - Chosen from three Subframe home designs (project OORILO app redesign, canvas "OORILO new theme"). Home, landing, sign in, cart, tracking, partner, rider and admin overview were designed there; the app uses the same colours, photo crown and cards (layouts of cart, tracking and sign in were not rebuilt one for one).
 - Sea photo crowns every customer screen and fades into the page; buttons and ratings are sea teal; coral for food tags. The stepper after Add stays teal with white numbers. Admin top bar wraps on phones (it overlapped before).

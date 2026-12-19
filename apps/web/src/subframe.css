@@ -261,3 +261,18 @@ html body .topbar > button:not(.account-button):not(.bell-button):not(.cart-butt
 html body .topbar .bell svg, html body .topbar > button svg { stroke: #fff; }
 html body .topbar .top-actions .ghost, html body .topbar .top-actions button { color: #fff; }
 html body .topbar .top-actions .bell-button svg, html body .topbar .top-actions svg { stroke: #fff; color: #fff; }
+
+/* ---- Cart, tracking (Sea Breeze design) ---- */
+html body .cart-item .stepper, html body .cart-sheet .stepper, html body .cart-item .stepper:disabled { background: var(--gold); color: #fff; opacity: 1; }
+html body .cart-item .stepper *, html body .cart-sheet .stepper * { color: #fff; opacity: 1; }
+html body .cart-item .stepper button:disabled { opacity: .55; }
+html body .cart-store { padding: 1rem; margin-bottom: .75rem; }
+html body .cart-item { border-bottom: 1px solid var(--border); padding: .9rem 1rem; margin: 0 0 .5rem; }
+html body .cart-item img, html body .cart-item .thumb { border-radius: .9rem; }
+html body a.secondary.full, html body .secondary.full { max-width: 100%; box-sizing: border-box; border-radius: 1rem; border: 1.5px solid var(--gold); color: var(--gold-text); background: #fff; }
+html body .track h1, html body .track h2 { letter-spacing: -.02em; }
+html body .track .eyebrow, html body .track .badge { background: #dff1f2; color: #087174; }
+html body .track-status, html body .status-card { background: #fff; border-radius: 1.25rem; box-shadow: var(--soft-shadow); }
+html body .has-nav .cart-item .stepper, html body .has-nav .cart-sheet .stepper { background: var(--gold); color: #fff; border-color: var(--gold); }
+html body .has-nav .cart-item .stepper button, html body .has-nav .cart-item .stepper span, html body .has-nav .cart-sheet .stepper button, html body .has-nav .cart-sheet .stepper span { color: #fff; opacity: 1; }
+html body .has-nav .cart-item .stepper button:disabled { opacity: .6; }
