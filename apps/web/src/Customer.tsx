@@ -429,7 +429,7 @@ export function LiveOrders({ onTrack }: { onTrack: (id: string) => void }) {
           <b aria-live="polite">{t(steps[at]?.[1] || label(o.status))}</b>
           <i className="live-bar" aria-hidden="true"><u style={{ transform: `scaleX(${(at + 1) / steps.length})` }} /></i>
         </span>
-        <span className="live-go">{t('Track')}<Icon name="back" /></span>
+        <span className="live-go"><span className="visually-hidden">{t('Track')}</span><Icon name="back" /></span>
       </button>
     })}
   </section>

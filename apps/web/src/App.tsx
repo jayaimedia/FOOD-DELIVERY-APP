@@ -406,7 +406,7 @@ function App() {
             }}
             placeholder={searchFocus || search ? t('Search stores, dishes or cuisines') : t('Search “{item}”', { item: SEARCH_HINTS[hintAt] })} aria-label={t('Search stores, dishes or cuisines')} enterKeyHint="search" />
           <VoiceButton onHeard={text => { recentSearches.add(text); setSearch(text); loadMerchants(text) }} />
-          <button className="primary" type="submit">{t('Search')}</button>
+          <button className="primary search-go" type="submit" aria-label={t('Search')}><Icon name="search" /></button>
           <Suggestions id="suggest-list" items={suggestions} active={suggestAt} onHover={setSuggestAt} onPick={pickSuggestion} />
         </form>
         {!searched && <Slider slides={[

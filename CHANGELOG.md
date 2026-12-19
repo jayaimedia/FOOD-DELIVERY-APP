@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Phone fixes (live 19 Dec)
+- Order cards on home: Track is an arrow icon, no longer cut off.
+- Home search: round search icon button; typing shows suggestions below the bar to pick a store, dish or cuisine.
+- Checkout: Place order button sits after the order notes instead of floating over them.
+
 ### Admin top bar: decorative blob removed (live 19 Dec)
 ### Sign in and create account sheet matches the Sea Breeze design (live 19 Dec)
 - Sea photo crown with "Welcome to OORILO", dark heading below, white fields, big teal button. Only styles changed. Checked on a phone-size screen for the email-code view; password and create-account views use the same style but were not looked at.

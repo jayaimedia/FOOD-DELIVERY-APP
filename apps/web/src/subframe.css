@@ -287,3 +287,22 @@ html body .sheet.auth .sheet-close { color: var(--text); background: rgb(255 255
 html body .sheet.auth input { background: #fff; border: 1px solid var(--border); border-radius: .85rem; min-height: 3rem; }
 html body .sheet.auth .primary { border-radius: 1rem; min-height: 3.5rem; }
 html body .sheet.auth .text-button { color: var(--gold-text); font-weight: 600; justify-self: center; }
+
+/* ---- Phone fixes: Track is an icon button, Search is an icon button, Place order stays in the page flow ---- */
+html body .live-order .live-go { flex: none; width: 2.75rem; height: 2.75rem; min-width: 2.75rem; padding: 0; display: inline-grid; place-items: center; border-radius: 50%; font-size: 0; gap: 0; }
+html body .live-order .live-go svg { width: 1.25rem; height: 1.25rem; transform: rotate(180deg); }
+html body .live-order { min-width: 0; }
+html body .live-order .live-text { min-width: 0; }
+html body .has-nav .home-search .search-go { flex: none; width: 2.75rem; height: 2.75rem; min-width: 2.75rem; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; }
+html body .has-nav .home-search .search-go svg { width: 1.3rem; height: 1.3rem; stroke: #fff; color: #fff; }
+html body .has-nav .home-search > svg:first-child { display: none; }
+html body .has-nav .home-search input { min-width: 0; padding-left: 1.1rem; text-overflow: ellipsis; }
+html body .has-nav .home-search .suggest { background: #fff; border: 1px solid var(--border); border-radius: 1.25rem; box-shadow: 0 16px 40px rgb(11 79 108 / .22); z-index: 40; }
+@media (max-width: 800px) {
+  html body .has-nav .split:has(.coupon) aside .checkout-form > .primary { position: static; left: auto; right: auto; bottom: auto; width: 100%; box-shadow: 0 10px 22px rgb(11 138 141 / .3); }
+  html body .has-nav .split:has(.coupon) { padding-bottom: 6rem; }
+}
+/* Suggestions drop down below the search pill (they were pushed into the row by an older rule). */
+html body .has-nav .home-search > .suggest { position: absolute; left: var(--gutter, 1.25rem); right: var(--gutter, 1.25rem); top: calc(100% - .35rem); width: auto; max-height: min(24rem, 55vh); }
+html body .has-nav .home-search > .suggest .suggest-row { min-width: 0; }
+html body .has-nav .home-search > .suggest .suggest-main { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
