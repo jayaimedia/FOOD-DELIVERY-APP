@@ -276,3 +276,14 @@ html body .track-status, html body .status-card { background: #fff; border-radiu
 html body .has-nav .cart-item .stepper, html body .has-nav .cart-sheet .stepper { background: var(--gold); color: #fff; border-color: var(--gold); }
 html body .has-nav .cart-item .stepper button, html body .has-nav .cart-item .stepper span, html body .has-nav .cart-sheet .stepper button, html body .has-nav .cart-sheet .stepper span { color: #fff; opacity: 1; }
 html body .has-nav .cart-item .stepper button:disabled { opacity: .6; }
+
+/* ---- Sign in and sign up (Sea Breeze design): sea crown with the name, then a calm form on a pale sheet ---- */
+html body .sheet.auth { background: #f4fafb; }
+html body .sheet.auth .sheet-body { padding-top: 1.25rem; background: #f4fafb; }
+html body .sheet.auth .sheet-body::before { height: 11rem; border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0; background: linear-gradient(180deg, rgb(11 138 141 / .3) 0, rgb(244 250 251 / 0) 45%, #f4fafb 100%), url(/photos/slide-coast.webp) center / cover no-repeat; }
+html body .sheet.auth .eyebrow { color: #fff; font-size: 1.5rem; font-weight: 800; letter-spacing: -.01em; text-transform: none; text-shadow: 0 1px 8px rgb(6 47 54 / .45); margin: 0 0 6rem; }
+html body .sheet.auth h2 { color: var(--text); font-size: 1.625rem; margin: 0 0 .75rem; }
+html body .sheet.auth .sheet-close { color: var(--text); background: rgb(255 255 255 / .85); }
+html body .sheet.auth input { background: #fff; border: 1px solid var(--border); border-radius: .85rem; min-height: 3rem; }
+html body .sheet.auth .primary { border-radius: 1rem; min-height: 3.5rem; }
+html body .sheet.auth .text-button { color: var(--gold-text); font-weight: 600; justify-self: center; }

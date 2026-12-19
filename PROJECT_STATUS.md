@@ -85,7 +85,7 @@ Heavy traffic still needs a paid map provider (`apps/web/src/maps.ts`) and, with
 
 Restyle to `DESIGN_SYSTEM.md` (sea palette, live): tokens, shared pieces, Home, and Store and menu done (live). Cart done (live). Checkout done (live).
 My orders and tracking done (live). Also live (18 Dec): a live order card on the home screen and a bike on the tracking map (tested with three browser windows locally, not on a phone). Redesign (19 Dec): Active and Past tabs on My orders, soft profile cards, notification cards, photo sign-in top, green "On the way" pill, photo admin side menu; matches the design canvas (screens not yet re-checked on real phones or in dark theme).
-Sea Breeze look (19 Dec): sea-photo top on customer screens, sea teal buttons, white cards, compact partner menu rows, admin in teal. Chosen from Subframe (only home designed there). First look parts are live; this later colour change is NOT live yet. Cart, tracking sheet, sign-in, rider and admin overview layouts keep the old layout in new colours.
+Sea Breeze look (19 Dec): sea-photo top on customer screens, sea teal buttons, white cards, compact partner menu rows, admin in teal. Chosen from Subframe (only home designed there). Cart, tracking, sign-in sheet, rider and admin follow the Subframe designs (colours, photo crown, cards).
 Next: sign-in and location. Icons and the Play Store banner are in sea colours (live); the Play Store phone screenshots are still the old look. Home banners are still to become small pills.
 
 Sign-in: phone or email with password, and Google for customers (live, button off until a client ID is saved). Google needs the owner's

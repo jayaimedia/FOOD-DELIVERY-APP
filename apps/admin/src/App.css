@@ -287,3 +287,6 @@ html body .report thead th { background: #e3f1ef; color: #062f36; }
   html body .shell > .topbar > .lang-pick, html body .shell > .topbar > button:not(.burger) { min-width: 0; flex: 0 1 auto; }
   html body .shell > .topbar > button:nth-last-child(2) { display: none; }
 }
+
+/* Sea Breeze: no decorative blob in the top bar. */
+html body .shell > .topbar::before { display: none; }

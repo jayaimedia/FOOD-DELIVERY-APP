@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Admin top bar: decorative blob removed (live 19 Dec)
+### Sign in and create account sheet matches the Sea Breeze design (live 19 Dec)
+- Sea photo crown with "Welcome to OORILO", dark heading below, white fields, big teal button. Only styles changed. Checked on a phone-size screen for the email-code view; password and create-account views use the same style but were not looked at.
+
 ### Cart and tracking polish (live 19 Dec)
 - Cart quantity buttons are solid teal with white numbers (they looked washed out). "Open route in Maps" no longer runs past the screen edge on phones.
 
