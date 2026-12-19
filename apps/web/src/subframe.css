@@ -306,3 +306,65 @@ html body .has-nav .home-search .suggest { background: #fff; border: 1px solid v
 html body .has-nav .home-search > .suggest { position: absolute; left: var(--gutter, 1.25rem); right: var(--gutter, 1.25rem); top: calc(100% - .35rem); width: auto; max-height: min(24rem, 55vh); }
 html body .has-nav .home-search > .suggest .suggest-row { min-width: 0; }
 html body .has-nav .home-search > .suggest .suggest-main { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- Subframe screens: account menu, settings ---- */
+html body .sheet.side { background: #f4fafb; }
+html body .sheet.side .sheet-body { position: relative; padding: 8.75rem 1rem 1.5rem; background: linear-gradient(180deg, rgb(8 90 98 / .3), rgb(8 90 98 / .8)) top / 100% 7.5rem no-repeat, url(/photos/slide-coast.webp) top / 100% 7.5rem no-repeat, #f4fafb; }
+html body .sheet.side .sheet-body > .eyebrow { position: absolute; top: 3.75rem; left: 1rem; right: 3rem; margin: 0; padding: 0; color: rgb(255 255 255 / .9); font-size: .8125rem; font-weight: 600; letter-spacing: 0; }
+html body .sheet.side .sheet-body > h2 { position: absolute; top: 5rem; left: 1rem; right: 3rem; margin: 0; color: #fff; font-size: 1.5rem; line-height: 1.2; }
+html body .sheet.side .sheet-close { position: absolute; top: .6rem; right: .6rem; color: #fff; background: rgb(255 255 255 / .18); z-index: 2; }
+html body .sheet.side .side-links { margin: 0; padding: .35rem; gap: 0; background: #fff; border-radius: 1.25rem; box-shadow: 0 6px 20px rgb(11 79 108 / .1); }
+html body .sheet.side .side-links button { color: var(--text); border-radius: .9rem; }
+html body .sheet.side .side-small { border-top: 0; margin-top: 1rem; }
+html body .sheet:has(.swatches) { background: #f4fafb; }
+html body .sheet:has(.swatches) .prefs { margin-top: 0; padding-top: 0; border-top: 0; gap: .75rem; }
+html body .sheet:has(.swatches) .prefs > div, html body .sheet:has(.swatches) .prefs > .veg-toggle { padding: .9rem 1rem; background: #fff; border-radius: 1.25rem; box-shadow: 0 4px 16px rgb(11 79 108 / .08); }
+html body .sheet:has(.swatches) .prefs-label { color: var(--text); font-weight: 800; }
+
+/* ---- Notifications panel (Subframe: pale card list, round icon tiles) ---- */
+html body .bell-panel { background: #f4fafb; color: var(--text); border: 0; border-radius: 1.5rem; box-shadow: 0 18px 44px rgb(11 79 108 / .24); padding: .5rem; }
+html body .bell-panel > p { color: var(--muted); text-align: center; }
+html body .bell-panel .notify { padding: .5rem; }
+html body .bell-panel .notify .ghost { width: 100%; min-height: 2.75rem; border: 0; border-radius: 99px; background: #e3f1ef; color: var(--gold-text, #087174); font-weight: 700; }
+html body .bell-panel li { background: #fff; border-radius: 1.1rem; box-shadow: 0 2px 10px rgb(11 79 108 / .08); }
+html body .bell-panel li b, html body .bell-panel li .txt { color: var(--text); }
+html body .bell-panel li .ch { background: #e3f1ef; color: #087174; font-weight: 800; }
+html body .bell-panel li.new { background: #fff; box-shadow: inset 3px 0 0 var(--gold), 0 2px 10px rgb(11 79 108 / .08); }
+html body .bell-popup { background: #fff; color: var(--text); border: 0; border-left: 4px solid var(--gold); border-radius: 1.1rem; }
+html body .bell-popup small { color: var(--muted); }
+html body .bell-panel, html body .bell-panel li, html body .bell-panel li .txt, html body .bell-panel li b { color: var(--text) !important; }
+html body .bell-panel > p, html body .bell-panel li .txt span, html body .bell-panel li small { color: var(--muted) !important; }
+html body .bell-panel .notify .ghost { color: #087174 !important; }
+html body .bell-popup, html body .bell-popup b { color: var(--text) !important; }
+
+/* ---- Dish detail (Subframe): photo with rounded lower corners, soft white panel ---- */
+html body .has-nav .sheet.drawer:has(.dish-photo) { background: #fff; border-radius: 1.75rem 1.75rem 0 0; overflow: hidden auto; }
+html body .has-nav .sheet.drawer:has(.dish-photo) .dish-photo { border-radius: 0 0 1.75rem 1.75rem; }
+html body .has-nav .sheet.drawer:has(.dish-photo) .tags span { border-radius: 99px; background: #e3f1ef; color: #087174; border-color: transparent; }
+html body .has-nav .sheet.drawer:has(.dish-photo) .tags .veg { background: #e6f5d3; color: #3f6e17; }
+html body .has-nav .sheet.drawer:has(.dish-photo) .dish-buy b { font-size: 1.5rem; color: var(--text); }
+
+/* ---- Quick tour (Subframe): full-screen sea photo, white text, pill buttons at the bottom ---- */
+html body dialog.tour[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 2rem 1.5rem 7rem; border-radius: 0; text-align: center; color: #fff; background: linear-gradient(180deg, rgb(8 90 98 / .72), rgb(8 90 98 / .9)), url(/photos/slide-coast.webp) center / cover; box-shadow: none; }
+html body .tour .tour-icon { width: 7rem; height: 7rem; padding: 2rem; background: rgb(255 255 255 / .16); stroke: #fff; }
+html body .tour .tour-count { color: rgb(255 255 255 / .75); }
+html body .tour h2 { color: #fff; font-size: 1.75rem; }
+html body .tour p { color: rgb(255 255 255 / .9); max-width: 20rem; }
+html body .tour .tour-skip { top: 1rem; right: 1rem; color: #fff; }
+html body .tour .tour-dots { position: absolute; left: 1.5rem; bottom: 2.25rem; margin: 0; }
+html body .tour .tour-dots i { background: rgb(255 255 255 / .4); }
+html body .tour .tour-dots i.on { background: #fff; }
+html body .tour .tour-actions { position: absolute; left: 1.5rem; right: 1.5rem; bottom: 1.25rem; justify-content: flex-end; }
+html body .tour .tour-actions button { flex: none; min-width: 6.5rem; padding: 0 1.5rem; border-color: rgb(255 255 255 / .5); color: #fff; }
+html body .tour .tour-actions .tour-next { background: #fff; color: #087174; border-color: #fff; }
+html body .tour .tour-actions .tour-back { display: none; }
+html body .tour .tour-dots { bottom: 2.4rem; }
+
+/* ---- Location sheet (Subframe): soft map strip with a pin above the choices ---- */
+html body .sheet:has(input[placeholder*="Area"]) { background: #fff; border-radius: 1.75rem 1.75rem 0 0; }
+html body .sheet:has(input[placeholder*="Area"]) .sheet-body { position: relative; padding-top: 7.75rem; }
+html body .sheet:has(input[placeholder*="Area"]) .sheet-body::after { content: ''; position: absolute; top: 1.25rem; left: 1.25rem; right: 3.75rem; height: 5.5rem; border-radius: 1.25rem; background:
+  radial-gradient(circle at 50% 42%, #0b8a8d 0 .55rem, #fff .55rem .8rem, transparent .85rem),
+  linear-gradient(90deg, transparent 28%, #fff 28% 31%, transparent 31% 68%, #fff 68% 70%, transparent 70%),
+  linear-gradient(0deg, transparent 30%, #fff 30% 36%, transparent 36% 74%, #fff 74% 78%, transparent 78%), #dff1f2; }
+html body .sheet:has(input[placeholder*="Area"]) .sheet-body > h2 { position: relative; }

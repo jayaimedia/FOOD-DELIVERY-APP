@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Screens match the Subframe designs (live 19 Dec)
+- Account menu: sea photo header with the name, white rounded list.
+- Settings: each group (language, appearance, colour, text size, motion) is its own white card.
+- Notifications panel: readable (text was white on white), pale card list.
+- Dish detail: photo with rounded lower corners, soft tag chips, bigger price.
+- Quick tour: full-screen sea photo, white text, Next pill at the bottom (Back button hidden).
+- Location sheet: map strip with a pin above the choices.
+- Rider home already matched; no change.
+
 ### Phone fixes (live 19 Dec)
 - Order cards on home: Track is an arrow icon, no longer cut off.
 - Home search: round search icon button; typing shows suggestions below the bar to pick a store, dish or cuisine.
